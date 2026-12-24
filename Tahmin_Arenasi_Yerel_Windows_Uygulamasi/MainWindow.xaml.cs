@@ -49,7 +49,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
-        LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); ApplyTheme(); ShowSetup();
+        LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); LoadEconomy(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
     void LoadPreferences(){try{var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(dataDir,"settings.json")));if(p!=null){secondsPerTurn=p.Seconds;darkTheme=p.Dark;soundsEnabled=p.Sounds;musicEnabled=p.Music;doubleFinal=p.DoubleFinal;countdownSoundsEnabled=p.CountdownSounds; if(p.RankPoints!=null && p.RankPoints.Length>0){rankPoints=Enumerable.Range(0,10).Select(i=>i<p.RankPoints.Length?p.RankPoints[i]:0).ToArray();}}}catch{}}
@@ -283,6 +283,10 @@ public partial class MainWindow : Window
             s.Children.Add(addCustom);
         });
 
+        Section("SANAL PARA VE OYUNCU BAKİYELERİ","Oyuncuların bakiyelerini görüntüle ve yönet. Değişiklikler kalıcı kaydedilir.",s=>{
+            RenderEconomySettings(s);
+        });
+
         Section("KAZANILAN ÖDÜLLER","Her oyuncunun ödülleri burada ayrı ayrı görünür; tek tek veya topluca silebilirsin.",s=>{
             RenderRewardInventory(s);
         });
@@ -342,6 +346,8 @@ public partial class MainWindow : Window
             .OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase).ToList();
         SavePlayerNames();
         if(players.Select(x=>x.ToLowerInvariant()).Distinct().Count()!=players.Count){MessageBox.Show("Oyuncu isimleri farklı olmalı.");return;}
+        if(!CollectPlayerBets()) return;
+        economySettled=false;
         totalRounds=int.Parse(questionCountBox?.SelectedItem?.ToString()??"10");
         eliminatedPlayers.Clear(); teamAssignments.Clear();
         if(gameMode=="Maraton" || gameMode=="Hayatta Kalma" || gameMode=="Eleme")totalRounds=Math.Max(totalRounds,50);
@@ -518,7 +524,7 @@ public partial class MainWindow : Window
         return grid;
     }
 
-    void FinishGame(){StopTimer();ResolveTieBreak();Root.Children.Clear();page=NewPage();Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());page.Children.Add(TitleBlock("YARIŞMA TAMAMLANDI","🏆 Şampiyon belli oldu!","Tebrikler! Sonuçlar kaydedildi."));var card=Card();page.Children.Add(card);var sp=new StackPanel();card.Child=sp;var sorted=players.Select((p,i)=>new{Name=p,Score=scores[i]}).OrderByDescending(x=>x.Score).ToList();for(int i=0;i<sorted.Count;i++){var r=sorted[i];sp.Children.Add(Text($"{(i==0?"🏆":"")}{i+1}. {r.Name}   ·   {r.Score} PUAN",20,i==0?Accent:TextMain,true));if(!stats.ContainsKey(r.Name))stats[r.Name]=new();stats[r.Name].Games++;stats[r.Name].Points+=r.Score;if(i==0)stats[r.Name].Wins++;}SaveStats();
+    void FinishGame(){StopTimer();ResolveTieBreak();SettlePlayerBets();Root.Children.Clear();page=NewPage();Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());page.Children.Add(TitleBlock("YARIŞMA TAMAMLANDI","🏆 Şampiyon belli oldu!","Tebrikler! Sonuçlar kaydedildi."));var card=Card();page.Children.Add(card);var sp=new StackPanel();card.Child=sp;var sorted=players.Select((p,i)=>new{Name=p,Score=scores[i]}).OrderByDescending(x=>x.Score).ToList();for(int i=0;i<sorted.Count;i++){var r=sorted[i];sp.Children.Add(Text($"{(i==0?"🏆":"")}{i+1}. {r.Name}   ·   {r.Score} PUAN",20,i==0?Accent:TextMain,true));if(!stats.ContainsKey(r.Name))stats[r.Name]=new();stats[r.Name].Games++;stats[r.Name].Points+=r.Score;if(i==0)stats[r.Name].Wins++;}SaveStats();
         // Şampiyon ödül çarkı: kazanılan ödül sonraki maç için oyuncunun özel envanterine kaydedilir.
         var wheelCard=Card();wheelCard.Margin=new Thickness(0,16,0,0);var wheelStack=new StackPanel();wheelCard.Child=wheelStack;page.Children.Add(wheelCard);
         wheelStack.Children.Add(Text("🏆 ŞAMPİYONUN ÖDÜL ÇARKI",18,BrushFrom("#FFD783"),true));
