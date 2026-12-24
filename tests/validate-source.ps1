@@ -28,7 +28,7 @@ Assert-Contains "backup archive is created" 'ZipFile\.Open\(dlg\.FileName'
 Assert-Contains "answer timer auto-locks" 'SubmitGuess\(true\)'
 Assert-Contains "risk mode scoring exists" 'gameMode\.StartsWith\("Risk"'
 Assert-Contains "final round double scoring exists" 'doubleFinal\s*&&\s*round\s*==\s*totalRounds\s*-\s*1'
-Assert-Contains "cancelled rival selection cannot target self" 'return\s+MessageBoxResult\.Yes\s*\?\s*rivals\[0\]\s*:\s*-1'
-if ($source -match 'return\s+MessageBoxResult\.Yes\s*\?\s*rivals\[0\]\s*:\s*idx') { throw "Unsafe rival-cancel fallback detected." }
+Assert-Contains "cancelled rival selection cannot target self" 'int Rival\(\).*?return choice\s*==\s*MessageBoxResult\.Yes\s*\?\s*rivals\[0\]\s*:\s*-1'
+if ($source -match 'int Rival\(\).*?return choice\s*==\s*MessageBoxResult\.Yes\s*\?\s*rivals\[0\]\s*:\s*idx') { throw "Unsafe rival-cancel fallback detected." }
 
 Write-Host "All source-integrity checks passed."
