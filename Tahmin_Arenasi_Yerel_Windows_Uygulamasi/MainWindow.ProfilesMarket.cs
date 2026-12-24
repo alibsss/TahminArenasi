@@ -201,7 +201,16 @@ public partial class MainWindow
             "fr26" => "ruby",
             "fr27" => "diamond",
             "fr28" => "gold",
-            _ => item.Kind == "effect" ? item.Id switch { "ef01" => "fire", "ef02" => "ice", "ef03" => "steel", "ef05" => "diamond", _ => "galaxy" } : "avatar"
+            _ => item.Kind == "effect" ? item.Id switch { "ef01" => "fire", "ef02" => "ice", "ef03" => "steel", "ef05" => "diamond", _ => "galaxy" } :
+                 item.Kind == "avatar" ? item.Id switch {
+                    "av03" or "av04" or "av05" or "av14" or "av19" => "fire",
+                    "av06" or "av13" => "ice",
+                    "av07" or "av08" or "av17" => "steel",
+                    "av10" or "av15" => "galaxy",
+                    "av11" or "av20" => "emerald",
+                    "av18" => "gold",
+                    _ => "avatar"
+                 } : "avatar"
         };
         var palette = material switch
         {
