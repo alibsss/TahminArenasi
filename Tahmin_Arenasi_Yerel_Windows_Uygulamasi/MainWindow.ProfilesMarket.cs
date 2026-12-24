@@ -20,33 +20,33 @@ public partial class MainWindow
     static readonly MarketItem[] MarketCatalog =
     {
         new("av00","Standart Avatar","🙂",0,"avatar","Ücretsiz başlangıç avatarı"), new("fr00","Standart Çerçeve","▫️",0,"frame","Ücretsiz başlangıç çerçevesi"), new("ef00","Efekt Yok","—",0,"effect","Standart görünüm"),
-        new("av01","Kâşif","🧭",100,"avatar","Meraklı gezgin"), new("av02","Şampiyon","🏆",150,"avatar","Zafer ruhu"),
-        new("av03","Tilki","🦊",200,"avatar","Kurnaz ve hızlı"), new("av04","Kurt","🐺",250,"avatar","Gece avcısı"),
-        new("av05","Aslan","🦁",300,"avatar","Cesur lider"), new("av06","Panda","🐼",150,"avatar","Sakin güç"),
-        new("av07","Robot","🤖",350,"avatar","Gelecekten geldi"), new("av08","Astronot","👨‍🚀",400,"avatar","Uzay kaşifi"),
-        new("av09","Ninja","🥷",450,"avatar","Sessiz hamle"), new("av10","Büyücü","🧙",500,"avatar","Gizemli zihin"),
-        new("av11","Ejder","🐉",650,"avatar","Efsanevi güç"), new("av12","Korsan","🏴‍☠️",300,"avatar","Hazine avcısı"),
-        new("av13","Penguen","🐧",120,"avatar","Buz gibi sakin"), new("av14","Kaplan","🐯",450,"avatar","Keskin odak"),
-        new("av15","Baykuş","🦉",250,"avatar","Bilge oyuncu"), new("av16","Ahtapot","🐙",550,"avatar","Çok yönlü"),
-        new("av17","Uzaylı","👽",600,"avatar","Başka dünyadan"), new("av18","Şövalye","🛡️",700,"avatar","Onurlu savaşçı"),
-        new("av19","Anka","🔥",900,"avatar","Küllerinden doğar"), new("av20","Kristal","💎",1100,"avatar","Nadir parıltı"),
-        new("fr01","Alev Çemberi","🔥",300,"frame","Kor gibi parlayan"), new("fr02","Buz Kristali","❄️",350,"frame","Soğuk mavi ışık"),
-        new("fr03","Yıldırım","⚡",400,"frame","Enerji halkası"), new("fr04","Örümcek Ağı","🕸️",450,"frame","Ağ dokulu çerçeve"),
-        new("fr05","Elmas","💎",600,"frame","Keskin kristal"), new("fr06","Altın","👑",750,"frame","Altın işlemeli"),
-        new("fr07","Gümüş","🌙",250,"frame","Ay ışığı"), new("fr08","Zümrüt","💚",500,"frame","Yeşil taşlar"),
-        new("fr09","Galaksi","🌌",800,"frame","Yıldız tozu"), new("fr10","Neon","💠",550,"frame","Elektrik mavisi"),
-        new("fr11","Lav","🌋",650,"frame","Volkanik parıltı"), new("fr12","Okyanus","🌊",300,"frame","Dalga desenli"),
-        new("fr13","Gökkuşağı","🌈",500,"frame","Renk geçişli"), new("fr14","Gölge","🌑",450,"frame","Karanlık aura"),
-        new("fr15","Çiçek","🌸",250,"frame","Bahar motifli"), new("fr16","Mekanik","⚙️",700,"frame","Metal dişliler"),
-        new("fr17","Rün","🔮",850,"frame","Kadim semboller"), new("fr18","Güneş","☀️",600,"frame","Işıltılı halka"),
-        new("fr19","Kutup","🧊",900,"frame","Buzlu kenarlar"), new("fr20","Efsane","✨",1250,"frame","Özel ışık efekti"),
-        new("fr21","Dövme Demir","⚒",620,"frame","Koyu dövme demir, perçinli kenar"), new("fr22","Bakır Ustalığı","♨",680,"frame","Sıcak bakır ve oksit detayları"),
-        new("fr23","Kadim Ahşap","✥",420,"frame","Oyma ahşap ve damar dokusu"), new("fr24","Granit","⬡",480,"frame","Çatlak taş ve kaya dokusu"),
-        new("fr25","Karbon Yarığı","裂",820,"frame","Karbon lifleri ve beyaz enerji çatlakları"), new("fr26","Yakut","◆",900,"frame","Kırmızı değerli taş kakmalar"),
-        new("fr27","Buz Elması","❖",980,"frame","Keskin kristal ve soğuk parıltı"), new("fr28","Kraliyet Altını","♛",1150,"frame","Katmanlı altın işlemeler"),
-        new("ef01","Alev Efekti","🔥",500,"effect","Sıranda alev parıltısı"), new("ef02","Buz Efekti","❄️",550,"effect","Buz kristali parıltısı"),
-        new("ef03","Şimşek Efekti","⚡",650,"effect","Elektrik kıvılcımları"), new("ef04","Ağ Efekti","🕸️",700,"effect","Örümcek ağı parıltısı"),
-        new("ef05","Elmas Efekti","💎",1000,"effect","Kristal parıltıları"), new("ef06","Galaksi Efekti","🌌",1500,"effect","Yıldızlı aura"), new("ef07","Kıvılcım Yağmuru","✧",720,"effect","Sıra boyunca yükselen kıvılcımlar"), new("ef08","Buz Buharı","❄",760,"effect","Soğuk sis ve buz zerrecikleri"), new("ef09","Beyaz Enerji","✦",880,"effect","Çatlaklardan yayılan enerji"), new("ef10","Kor Patlaması","🔥",940,"effect","Aralıklı alev patlamaları")
+        new("av01","Kâşif","🧭",120,"avatar","Meraklı gezgin"), new("av02","Şampiyon","🏆",180,"avatar","Zafer ruhu"),
+        new("av03","Tilki","🦊",260,"avatar","Kurnaz ve hızlı"), new("av04","Kurt","🐺",420,"avatar","Gece avcısı"),
+        new("av05","Aslan","🦁",520,"avatar","Cesur lider"), new("av06","Panda","🐼",140,"avatar","Sakin güç"),
+        new("av07","Robot","🤖",650,"avatar","Gelecekten geldi"), new("av08","Astronot","👨‍🚀",780,"avatar","Uzay kaşifi"),
+        new("av09","Ninja","🥷",1800,"avatar","Sessiz hamle"), new("av10","Büyücü","🧙",1950,"avatar","Gizemli zihin"),
+        new("av11","Ejder","🐉",2400,"avatar","Efsanevi güç"), new("av12","Korsan","🏴‍☠️",480,"avatar","Hazine avcısı"),
+        new("av13","Penguen","🐧",160,"avatar","Buz gibi sakin"), new("av14","Kaplan","🐯",850,"avatar","Keskin odak"),
+        new("av15","Baykuş","🦉",390,"avatar","Bilge oyuncu"), new("av16","Ahtapot","🐙",1100,"avatar","Çok yönlü"),
+        new("av17","Uzaylı","👽",1250,"avatar","Başka dünyadan"), new("av18","Şövalye","🛡️",1450,"avatar","Onurlu savaşçı"),
+        new("av19","Anka","🔥",2100,"avatar","Küllerinden doğar"), new("av20","Kristal","💎",2600,"avatar","Nadir parıltı"),
+        new("fr01","Alev Çemberi","🔥",520,"frame","Kor gibi parlayan"), new("fr02","Buz Kristali","❄️",580,"frame","Soğuk mavi ışık"),
+        new("fr03","Yıldırım","⚡",760,"frame","Enerji halkası"), new("fr04","Örümcek Ağı","🕸️",620,"frame","Ağ dokulu çerçeve"),
+        new("fr05","Elmas","💎",1250,"frame","Keskin kristal"), new("fr06","Altın","👑",1550,"frame","Altın işlemeli"),
+        new("fr07","Gümüş","🌙",220,"frame","Ay ışığı"), new("fr08","Zümrüt","💚",900,"frame","Yeşil taşlar"),
+        new("fr09","Galaksi","🌌",1850,"frame","Yıldız tozu"), new("fr10","Neon","💠",820,"frame","Elektrik mavisi"),
+        new("fr11","Lav","🌋",1050,"frame","Volkanik parıltı"), new("fr12","Okyanus","🌊",360,"frame","Dalga desenli"),
+        new("fr13","Gökkuşağı","🌈",680,"frame","Renk geçişli"), new("fr14","Gölge","🌑",740,"frame","Karanlık aura"),
+        new("fr15","Çiçek","🌸",240,"frame","Bahar motifli"), new("fr16","Mekanik","⚙️",1200,"frame","Metal dişliler"),
+        new("fr17","Rün","🔮",1950,"frame","Kadim semboller"), new("fr18","Güneş","☀️",980,"frame","Işıltılı halka"),
+        new("fr19","Kutup","🧊",2100,"frame","Buzlu kenarlar"), new("fr20","Efsane","✨",2800,"frame","Özel ışık efekti"),
+        new("fr21","Dövme Demir","⚒",1100,"frame","Koyu dövme demir, perçinli kenar"), new("fr22","Bakır Ustalığı","♨",1180,"frame","Sıcak bakır ve oksit detayları"),
+        new("fr23","Kadim Ahşap","✥",390,"frame","Oyma ahşap ve damar dokusu"), new("fr24","Granit","⬡",460,"frame","Çatlak taş ve kaya dokusu"),
+        new("fr25","Karbon Yarığı","裂",2250,"frame","Karbon lifleri ve beyaz enerji çatlakları"), new("fr26","Yakut","◆",1700,"frame","Kırmızı değerli taş kakmalar"),
+        new("fr27","Buz Elması","❖",2350,"frame","Keskin kristal ve soğuk parıltı"), new("fr28","Kraliyet Altını","♛",2900,"frame","Katmanlı altın işlemeler"),
+        new("ef01","Alev Efekti","🔥",850,"effect","Sıranda alev parıltısı"), new("ef02","Buz Efekti","❄️",900,"effect","Buz kristali parıltısı"),
+        new("ef03","Şimşek Efekti","⚡",1250,"effect","Elektrik kıvılcımları"), new("ef04","Ağ Efekti","🕸️",1050,"effect","Örümcek ağı parıltısı"),
+        new("ef05","Elmas Efekti","💎",1900,"effect","Kristal parıltıları"), new("ef06","Galaksi Efekti","🌌",2800,"effect","Yıldızlı aura"), new("ef07","Kıvılcım Yağmuru","✧",1450,"effect","Sıra boyunca yükselen kıvılcımlar"), new("ef08","Buz Buharı","❄",1550,"effect","Soğuk sis ve buz zerrecikleri"), new("ef09","Beyaz Enerji","✦",2200,"effect","Çatlaklardan yayılan enerji"), new("ef10","Kor Patlaması","🔥",1750,"effect","Aralıklı alev patlamaları")
     };
 
     void LoadProfiles()
@@ -315,7 +315,7 @@ public partial class MainWindow
             if (playerBox.SelectedItem is not string name) { balanceText.Text = "ÖNCE OYUNCU EKLE"; return; }
             var profile = EnsureProfile(name);
             balanceText.Text = "KULLANILABİLİR BAKİYE  ·  " + (playerBalances.TryGetValue(name, out var b) ? b : 200).ToString("N0") + " TL";
-            foreach (var item in MarketCatalog.Where(x => x.Kind == selectedKind))
+            foreach (var item in MarketCatalog.Where(x => x.Kind == selectedKind).OrderBy(x => x.Price))
             {
                 bool owned = profile.Owned.Contains(item.Id);
                 bool equipped = item.Kind == "avatar" ? item.Id == profile.AvatarId : item.Kind == "frame" ? item.Id == profile.FrameId : item.Id == profile.EffectId;
@@ -330,6 +330,9 @@ public partial class MainWindow
                 content.Children.Add(BuildCosmeticPreview(item));
                 content.Children.Add(Text(item.Name, 13, TextMain, true));
                 content.Children.Add(Text(item.Description, 10, Muted, false));
+                string rarity = item.Price >= 2200 ? "EFSANEVİ" : item.Price >= 1450 ? "DESTANSI" : item.Price >= 850 ? "NADİR" : item.Price >= 450 ? "ALIŞILMADIK" : "YAYGIN";
+                var rarityColor = item.Price >= 2200 ? "#FF7BC8" : item.Price >= 1450 ? "#B99BFF" : item.Price >= 850 ? "#62D6FF" : item.Price >= 450 ? "#75DDAA" : "#AAB6CC";
+                content.Children.Add(Text("✦ " + rarity, 10, BrushFrom(rarityColor), true));
                 content.Children.Add(Text(item.Price == 0 ? "ÜCRETSİZ" : item.Price.ToString("N0") + " TL", 12, BrushFrom(darkTheme ? "#F3D27A" : "#806000"), true));
                 var action = ActionButton(equipped ? "KUŞANILDI" : owned ? "KUŞAN" : "SATIN AL", true);
                 action.Height = 36; action.FontSize = 10; action.Margin = new Thickness(0, 7, 0, 0);
