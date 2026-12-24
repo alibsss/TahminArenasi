@@ -49,7 +49,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
-        LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); LoadEconomy(); ApplyTheme(); ShowSetup();
+        LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); LoadEconomy(); LoadProfiles(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
     void LoadPreferences(){try{var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(dataDir,"settings.json")));if(p!=null){secondsPerTurn=p.Seconds;darkTheme=p.Dark;soundsEnabled=p.Sounds;musicEnabled=p.Music;doubleFinal=p.DoubleFinal;countdownSoundsEnabled=p.CountdownSounds; if(p.RankPoints!=null && p.RankPoints.Length>0){rankPoints=Enumerable.Range(0,10).Select(i=>i<p.RankPoints.Length?p.RankPoints[i]:0).ToArray();}}}catch{}}
