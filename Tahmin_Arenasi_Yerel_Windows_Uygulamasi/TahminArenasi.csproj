@@ -22,6 +22,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>Always</CopyToPublishDirectory>
     </Content>
+    <EmbeddedResource Include="questions.json" LogicalName="TahminArenasi.questions.json" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="lock.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
