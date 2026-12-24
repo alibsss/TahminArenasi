@@ -574,9 +574,9 @@ public partial class MainWindow : Window
         questionEffectGlyph.Text=styles.Item4;
         questionEffectGlyph.Foreground=BrushFrom(styles.Item2.Trim());
         questionEffectGlyph.Opacity=string.IsNullOrEmpty(styles.Item4)?0:.22;
-        questionEffectGlyph.RenderTransform=new RotateTransform(-12);
+        var glyphRotation=new RotateTransform(-12);questionEffectGlyph.RenderTransform=glyphRotation;
+        glyphRotation.BeginAnimation(RotateTransform.AngleProperty,new DoubleAnimation(-12,12,TimeSpan.FromMilliseconds(id=="ef03"?240:850)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
         questionEffectGlyph.BeginAnimation(OpacityProperty,new DoubleAnimation(.12,.48,TimeSpan.FromMilliseconds(id=="ef03"?240:850)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
-        questionEffectGlyph.BeginAnimation(RenderTransformProperty,new RotateTransform(12));
         questionStage.BeginAnimation(OpacityProperty,new DoubleAnimation(.94,1.0,TimeSpan.FromMilliseconds(id=="ef03"?260:780)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
         if(id=="ef00")
         {
