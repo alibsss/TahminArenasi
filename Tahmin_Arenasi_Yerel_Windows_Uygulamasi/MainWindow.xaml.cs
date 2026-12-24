@@ -42,7 +42,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent(); Title = "TAHMİN ARENASI 1.3 · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); Directory.CreateDirectory(dataDir);
+        InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); Directory.CreateDirectory(dataDir);
         LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
