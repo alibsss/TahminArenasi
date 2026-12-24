@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using Microsoft.Win32;
 
 namespace TahminArenasi;
 
@@ -145,6 +147,20 @@ public partial class MainWindow
         root.Children.Add(Label("PROFİL RESMİ")); var avatar = Picker("avatar", p.AvatarId); root.Children.Add(avatar);
         root.Children.Add(Label("ÇERÇEVE")); var frame = Picker("frame", p.FrameId); root.Children.Add(frame);
         root.Children.Add(Label("SIRA EFEKTİ")); var effect = Picker("effect", p.EffectId); root.Children.Add(effect);
+        var photoButton = ActionButton("KENDİ FOTOĞRAFINI YÜKLE", false); photoButton.Height=34; photoButton.Margin=new Thickness(0,0,0,8); root.Children.Add(photoButton);
+        photoButton.Click += (s,e) =>
+        {
+            var picker = new OpenFileDialog { Title="Profil fotoğrafı seç", Filter="Görseller|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
+            if (picker.ShowDialog(dlg) != true) return;
+            try
+            {
+                var folder=Path.Combine(dataDir,"avatars"); Directory.CreateDirectory(folder);
+                var target=Path.Combine(folder, NormalizePlayerName(name).Replace(" ","_") + Path.GetExtension(picker.FileName).ToLowerInvariant());
+                File.Copy(picker.FileName,target,true); p.CustomAvatarPath=target; SaveProfiles();
+                MessageBox.Show("Profil fotoğrafı kaydedildi. Bu fotoğraf bu cihazdaki oyuncu profilinde kullanılacak.");
+            }
+            catch(Exception ex){MessageBox.Show("Fotoğraf yüklenemedi: "+ex.Message);}
+        };
         root.Children.Add(Text("Sahip olunan ürün sayısı: " + p.Owned.Count, 12, Accent, true));
         var save = ActionButton("DEĞİŞİKLİKLERİ KAYDET", true); save.Margin = new Thickness(0, 12, 0, 0); root.Children.Add(save);
         save.Click += (s, e) =>
@@ -383,8 +399,13 @@ public partial class MainWindow
         frameRing.Margin = new Thickness(48, 0, 48, 0);
         preview.Children.Add(frameRing);
         stack.Children.Add(preview);
+        if (!string.IsNullOrWhiteSpace(p.CustomAvatarPath) && File.Exists(p.CustomAvatarPath))
+        {
+            try { var photo=new System.Windows.Controls.Image { Source=new System.Windows.Media.Imaging.BitmapImage(new Uri(p.CustomAvatarPath)), Width=72, Height=72, Stretch=System.Windows.Media.Stretch.UniformToFill, HorizontalAlignment=HorizontalAlignment.Center }; stack.Children.Add(photo); } catch { }
+        }
         stack.Children.Add(Text(name, 17, Brushes.White, true));
         stack.Children.Add(Text(effectItem.Icon + "  " + effectItem.Name.ToUpperInvariant(), 10, BrushFrom("#FFE19A"), true));
+        var liveEffect=BuildCosmeticPreview(effectItem); liveEffect.Height=72; liveEffect.Margin=new Thickness(0,6,0,0); stack.Children.Add(liveEffect);
         panel.Child = stack;
         Root.Children.Add(panel); activeProfileCard = panel;
         var pulse = new DoubleAnimation(0.84, 1.0, TimeSpan.FromMilliseconds(900)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
@@ -403,6 +424,7 @@ public partial class MainWindow
         public string FrameId { get; set; } = "fr00";
         public string EffectId { get; set; } = "ef00";
         public string AvatarIcon { get; set; } = "🙂";
+        public string? CustomAvatarPath { get; set; }
         public HashSet<string> Owned { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 }
