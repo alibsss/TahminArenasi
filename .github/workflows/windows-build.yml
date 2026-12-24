@@ -51,6 +51,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TahminArenasi-Kurulum-x64
-          path: installer-output/TahminArenasi_Kurulum_v1.1.0_x64.exe
+          path: installer-output/TahminArenasi_Kurulum_v1.2.0_x64.exe
           if-no-files-found: error
           retention-days: 30
