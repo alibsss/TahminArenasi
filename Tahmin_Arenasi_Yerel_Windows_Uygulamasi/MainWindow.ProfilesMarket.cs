@@ -159,9 +159,54 @@ public partial class MainWindow
         if (dlg.ShowDialog() == true) ShowSetup();
     }
 
+    FrameworkElement BuildCosmeticPreview(MarketItem item)
+    {
+        var accent = item.Kind switch
+        {
+            "avatar" => item.Id switch { "av02" or "av05" or "av18" => "#E9B94F", "av04" => "#75DDFB", "av10" or "av17" => "#B58BFF", "av19" => "#FF713D", _ => "#4DA9FF" },
+            "frame" => item.Id switch { "fr01" or "fr11" => "#FF713D", "fr02" or "fr19" => "#75DDFB", "fr03" or "fr10" => "#5A9BFF", "fr06" or "fr18" => "#F5D64E", "fr08" or "fr15" => "#67D69A", "fr09" or "fr17" or "fr20" => "#B58BFF", _ => "#E9A7FF" },
+            _ => item.Id switch { "ef01" => "#FF713D", "ef02" => "#75DDFB", "ef03" => "#F5D64E", "ef05" => "#8BDFFF", _ => "#B58BFF" }
+        };
+        var shell = new Border
+        {
+            Height = 112, CornerRadius = new CornerRadius(12),
+            Background = new LinearGradientBrush(ColorFrom("#24395D"), ColorFrom("#101A2D"), 35),
+            Margin = new Thickness(0, 0, 0, 9), ClipToBounds = true
+        };
+        var canvas = new Grid();
+        shell.Child = canvas;
+        var glow = new Border
+        {
+            Width = 82, Height = 82, CornerRadius = new CornerRadius(41),
+            BorderThickness = new Thickness(item.Kind == "frame" ? 7 : 2),
+            BorderBrush = new LinearGradientBrush(ColorFrom(accent), ColorFrom("#FFFFFF"), 35),
+            Background = item.Kind == "frame" ? Brushes.Transparent : new RadialGradientBrush(ColorFrom(accent), ColorFrom("#111A2B")),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+        };
+        canvas.Children.Add(glow);
+        var inner = new Border
+        {
+            Width = item.Kind == "frame" ? 58 : 68, Height = item.Kind == "frame" ? 58 : 68,
+            CornerRadius = new CornerRadius(40),
+            BorderThickness = new Thickness(item.Kind == "frame" ? 2 : 0),
+            BorderBrush = new SolidColorBrush(ColorFrom(accent)),
+            Background = item.Kind == "frame" ? new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)) : new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock { Text = item.Icon, FontSize = item.Kind == "avatar" ? 39 : 29, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = ColorFrom(accent), BlurRadius = 16, ShadowDepth = 0, Opacity = 0.9 } }
+        };
+        canvas.Children.Add(inner);
+        if (item.Kind == "frame")
+        {
+            var crown = new TextBlock { Text = "✦", FontSize = 22, Foreground = new SolidColorBrush(ColorFrom(accent)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) };
+            canvas.Children.Add(crown);
+        }
+        var pulse = new DoubleAnimation(0.72, 1.0, TimeSpan.FromMilliseconds(1150)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+        glow.BeginAnimation(OpacityProperty, pulse);
+        return shell;
+    }
+
     void ShowMarket()
     {
-        // Market üç kompakt kategori düğmesiyle açılır; yalnızca seçilen kategori gösterilir.
         var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24) };
         page.Children.Add(Header());
         page.Children.Add(TitleBlock("OYUNCU KOZMETİKLERİ", "TAHMİN MARKET", "Avatarını, çerçeveni ve sıra efektini keşfet. Satın aldıkların kalıcıdır."));
@@ -173,39 +218,18 @@ public partial class MainWindow
         var playerBox = new ComboBox { ItemsSource = previousPlayerNames.ToList(), SelectedIndex = previousPlayerNames.Count > 0 ? 0 : -1, Height = 38, Width = 210, Background = Panel, Foreground = TextMain, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
         Grid.SetColumn(playerBox, 1); top.Children.Add(playerBox); page.Children.Add(top);
 
-        var balanceCard = Card(); balanceCard.Padding = new Thickness(14, 10, 14, 10); balanceCard.Margin = new Thickness(0, 0, 0, 14);
-        var balanceText = Text("BAKİYE: —", 15, BrushFrom("#E7C77A"), true); balanceCard.Child = balanceText; page.Children.Add(balanceCard);
+        var balanceCard = Card();
+        balanceCard.Padding = new Thickness(14, 10, 14, 10);
+        balanceCard.Margin = new Thickness(0, 0, 0, 14);
+        var balanceText = Text("BAKİYE: —", 15, BrushFrom(darkTheme ? "#F3D27A" : "#806000"), true);
+        balanceCard.Child = balanceText; page.Children.Add(balanceCard);
 
         var categories = new[] { ("avatar", "AVATAR"), ("frame", "ÇERÇEVE"), ("effect", "EFEKT") };
         var tabs = new Grid { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 14) };
         for (int i = 0; i < 3; i++) tabs.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var listHost = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
+        var listHost = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center };
         var scroller = new ScrollViewer { Content = listHost, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, MinHeight = 260, MaxHeight = 520 };
         var selectedKind = "avatar";
-        void SelectCategory(string kind)
-        {
-            selectedKind = kind;
-            for (int i = 0; i < 3; i++)
-            {
-                var button = (Button)tabs.Children[i];
-                button.Background = categories[i].Item1 == selectedKind ? Accent : Panel;
-                button.BorderBrush = categories[i].Item1 == selectedKind ? Accent : BrushFrom("#34415E");
-            }
-            Refresh();
-        }
-        for (int i = 0; i < categories.Length; i++)
-        {
-            int index = i;
-            var button = ActionButton(categories[i].Item2, i == 0);
-            button.Width = 148; button.Height = 46; button.Margin = new Thickness(i == 0 ? 0 : 7, 0, i == 2 ? 0 : 7, 0);
-            button.FontSize = 12; Grid.SetColumn(button, i); tabs.Children.Add(button);
-            button.Click += (s, e) => SelectCategory(categories[index].Item1);
-        }
-        page.Children.Add(tabs);
-        page.Children.Add(scroller);
-        var back = ActionButton("← ANA MENÜ", false); back.HorizontalAlignment = HorizontalAlignment.Left; back.Margin = new Thickness(0, 14, 0, 0);
-        back.Click += (s, e) => ShowSetup(); page.Children.Add(back);
-
         void Refresh()
         {
             listHost.Children.Clear();
@@ -215,23 +239,34 @@ public partial class MainWindow
             foreach (var item in MarketCatalog.Where(x => x.Kind == selectedKind))
             {
                 bool owned = profile.Owned.Contains(item.Id);
-                bool equipped = item.Id == profile.AvatarId || item.Id == profile.FrameId || item.Id == profile.EffectId;
-                var card = new Border { Width = 205, Background = BrushFrom(darkTheme ? "#101A2C" : "#F7F8FC"), BorderBrush = BrushFrom(equipped ? "#8B7CFF" : "#34415E"), BorderThickness = new Thickness(equipped ? 2 : 1), CornerRadius = new CornerRadius(13), Padding = new Thickness(12), Margin = new Thickness(0, 0, 10, 10) };
+                bool equipped = item.Kind == "avatar" ? item.Id == profile.AvatarId : item.Kind == "frame" ? item.Id == profile.FrameId : item.Id == profile.EffectId;
+                var card = new Border
+                {
+                    Width = 205, Background = BrushFrom(darkTheme ? "#101A2C" : "#FFFFFF"),
+                    BorderBrush = BrushFrom(equipped ? "#8B7CFF" : (darkTheme ? "#465574" : "#AAB5C8")),
+                    BorderThickness = new Thickness(equipped ? 2 : 1), CornerRadius = new CornerRadius(13),
+                    Padding = new Thickness(12), Margin = new Thickness(0, 0, 10, 10)
+                };
                 var content = new StackPanel(); card.Child = content;
-                var preview = new Border { Height = 94, CornerRadius = new CornerRadius(10), Background = BrushFrom("#202D48"), Child = Text(item.Icon, 43, TextMain, true), Margin = new Thickness(0, 0, 0, 8) };
-                content.Children.Add(preview);
+                content.Children.Add(BuildCosmeticPreview(item));
                 content.Children.Add(Text(item.Name, 13, TextMain, true));
                 content.Children.Add(Text(item.Description, 10, Muted, false));
-                content.Children.Add(Text(item.Price == 0 ? "ÜCRETSİZ" : item.Price.ToString("N0") + " TL", 12, BrushFrom("#E7C77A"), true));
-                var action = ActionButton(equipped ? "KUŞANILDI" : owned ? "KUŞAN" : "SATIN AL", !equipped);
-                action.Height = 34; action.FontSize = 10; action.Margin = new Thickness(0, 7, 0, 0); action.IsEnabled = !equipped; content.Children.Add(action);
+                content.Children.Add(Text(item.Price == 0 ? "ÜCRETSİZ" : item.Price.ToString("N0") + " TL", 12, BrushFrom(darkTheme ? "#F3D27A" : "#806000"), true));
+                var action = ActionButton(equipped ? "KUŞANILDI" : owned ? "KUŞAN" : "SATIN AL", true);
+                action.Height = 36; action.FontSize = 10; action.Margin = new Thickness(0, 7, 0, 0);
+                action.IsEnabled = !equipped;
+                action.Background = equipped ? BrushFrom("#16865D") : Accent;
+                action.BorderBrush = action.Background;
+                action.Foreground = Brushes.White;
+                content.Children.Add(action);
                 action.Click += (s, e) =>
                 {
                     if (!owned)
                     {
                         int balance = playerBalances.TryGetValue(name, out var current) ? current : 200;
                         if (balance < item.Price) { MessageBox.Show("Bu ürün için yeterli sanal paran yok.", "Tahmin Market", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-                        playerBalances[name] = balance - item.Price; profile.Owned.Add(item.Id);
+                        playerBalances[name] = balance - item.Price;
+                        profile.Owned.Add(item.Id);
                     }
                     if (item.Kind == "avatar") { profile.AvatarId = item.Id; profile.AvatarIcon = item.Icon; }
                     else if (item.Kind == "frame") profile.FrameId = item.Id;
@@ -241,6 +276,35 @@ public partial class MainWindow
                 listHost.Children.Add(card);
             }
         }
+        void SelectCategory(string kind)
+        {
+            selectedKind = kind;
+            for (int i = 0; i < 3; i++)
+            {
+                var button = (Button)tabs.Children[i];
+                bool selected = categories[i].Item1 == selectedKind;
+                button.Background = selected ? Accent : Panel;
+                button.BorderBrush = selected ? Accent : BrushFrom(darkTheme ? "#53617C" : "#AAB5C8");
+                button.Foreground = selected ? Brushes.White : TextMain;
+                button.FontWeight = FontWeights.Bold;
+            }
+            Refresh();
+        }
+        for (int i = 0; i < categories.Length; i++)
+        {
+            int index = i;
+            var button = ActionButton(categories[i].Item2, false);
+            button.Width = 148; button.Height = 46;
+            button.Margin = new Thickness(i == 0 ? 0 : 7, 0, i == 2 ? 0 : 7, 0);
+            button.FontSize = 12; button.FontWeight = FontWeights.Bold;
+            Grid.SetColumn(button, i); tabs.Children.Add(button);
+            button.Click += (s, e) => SelectCategory(categories[index].Item1);
+        }
+        page.Children.Add(tabs);
+        page.Children.Add(scroller);
+        var back = ActionButton("← ANA MENÜ", false);
+        back.HorizontalAlignment = HorizontalAlignment.Left; back.Margin = new Thickness(0, 14, 0, 0);
+        back.Click += (s, e) => ShowSetup(); page.Children.Add(back);
         playerBox.SelectionChanged += (s, e) => Refresh();
         Root.Children.Clear();
         Root.Children.Add(new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = true });
@@ -251,16 +315,30 @@ public partial class MainWindow
     {
         RemoveActiveProfile();
         var p = EnsureProfile(name);
-        var frame = MarketCatalog.FirstOrDefault(x => x.Id == p.FrameId);
-        var effect = MarketCatalog.FirstOrDefault(x => x.Id == p.EffectId);
-        var border = new Border { Width = 205, Padding = new Thickness(12), CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(3), BorderBrush = BrushFrom(p.FrameId == "fr00" ? "#8795AD" : FrameColor(p.FrameId)), Background = new SolidColorBrush(Color.FromArgb(238, 18, 29, 49)), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 24, 24), IsHitTestVisible = false };
+        var avatarItem = MarketCatalog.FirstOrDefault(x => x.Id == p.AvatarId);
+        var frameItem = MarketCatalog.FirstOrDefault(x => x.Id == p.FrameId);
+        var effectItem = MarketCatalog.FirstOrDefault(x => x.Id == p.EffectId);
+        var panel = new Border
+        {
+            Width = 220, Padding = new Thickness(12), CornerRadius = new CornerRadius(18),
+            BorderThickness = new Thickness(2), BorderBrush = BrushFrom(darkTheme ? "#8B7CFF" : "#6554D9"),
+            Background = new SolidColorBrush(Color.FromArgb(242, 18, 29, 49)),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 24, 24), IsHitTestVisible = false
+        };
         var stack = new StackPanel();
-        stack.Children.Add(Text(p.AvatarIcon + "  " + name, 18, TextMain, true));
-        stack.Children.Add(Text(effect.Id == null ? "SIRASI SENDE" : effect.Icon + "  " + effect.Name.ToUpperInvariant(), 10, BrushFrom("#FFE19A"), true));
-        border.Child = stack;
-        Root.Children.Add(border); activeProfileCard = border;
-        var pulse = new DoubleAnimation(0.72, 1.0, TimeSpan.FromMilliseconds(850)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
-        border.BeginAnimation(OpacityProperty, pulse);
+        var preview = new Grid { Height = 112 };
+        preview.Children.Add(BuildCosmeticPreview(avatarItem));
+        var frameRing = BuildCosmeticPreview(frameItem);
+        frameRing.Margin = new Thickness(48, 0, 48, 0);
+        preview.Children.Add(frameRing);
+        stack.Children.Add(preview);
+        stack.Children.Add(Text(name, 17, Brushes.White, true));
+        stack.Children.Add(Text(effectItem.Icon + "  " + effectItem.Name.ToUpperInvariant(), 10, BrushFrom("#FFE19A"), true));
+        panel.Child = stack;
+        Root.Children.Add(panel); activeProfileCard = panel;
+        var pulse = new DoubleAnimation(0.84, 1.0, TimeSpan.FromMilliseconds(900)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+        panel.BeginAnimation(OpacityProperty, pulse);
     }
 
     string FrameColor(string id) => id switch { "fr01" => "#FF713D", "fr02" => "#75DDFB", "fr03" => "#F5D64E", "fr05" => "#78E8FF", "fr06" => "#E9B94F", "fr09" => "#9D7CFF", "fr11" => "#E65C38", "fr20" => "#E9A7FF", _ => "#8B7CFF" };
