@@ -6,6 +6,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using System.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 
 namespace TahminArenasi;
 
@@ -272,14 +274,62 @@ public partial class MainWindow : Window
         var ok=ActionButton("TAHMİNİ KİLİTLE",true); ok.Click+=(s,e)=>{ if(double.TryParse(input.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var v) || double.TryParse(input.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out v)){dlg.Tag=v;dlg.DialogResult=true;}else MessageBox.Show("Geçerli bir sayı gir.");}; panel.Children.Add(ok); dlg.Content=panel; return dlg.ShowDialog()==true ? (double)dlg.Tag : null;
     }
 
+    Grid BuildPrizeWheel(out RotateTransform rotation){
+        const double size=340, center=170, radius=151;
+        var canvas=new Canvas{Width=size,Height=size,ClipToBounds=false};
+        var palette=new[]{"#F97316","#0EA5E9","#8B5CF6","#10B981","#E11D48","#D97706","#2563EB","#059669","#DB2777","#7C3AED","#0891B2"};
+        double sweep=360.0/wheelRewards.Length;
+        for(int i=0;i<wheelRewards.Length;i++){
+            double start=-90+i*sweep, end=start+sweep;
+            Point P(double angle)=>new(center+radius*Math.Cos(angle*Math.PI/180),center+radius*Math.Sin(angle*Math.PI/180));
+            var figure=new PathFigure{StartPoint=new Point(center,center),IsClosed=true};
+            figure.Segments.Add(new LineSegment(P(start),true));
+            figure.Segments.Add(new ArcSegment(P(end),new Size(radius,radius),0,false,SweepDirection.Clockwise,true));
+            var geometry=new PathGeometry();geometry.Figures.Add(figure);
+            canvas.Children.Add(new System.Windows.Shapes.Path{Data=geometry,Fill=BrushFrom(palette[i%palette.Length]),Stroke=BrushFrom("#FFF2CC"),StrokeThickness=2});
+            double mid=(start+end)/2*Math.PI/180;
+            var label=new TextBlock{Text=wheelRewards[i],Width=100,Height=32,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,FontSize=10,FontWeight=FontWeights.Bold,Foreground=BrushFrom("#FFFFFF"),Effect=new System.Windows.Media.Effects.DropShadowEffect{BlurRadius=3,ShadowDepth=1,Opacity=.7}};
+            double lx=center+Math.Cos(mid)*92-50,ly=center+Math.Sin(mid)*92-16;
+            Canvas.SetLeft(label,lx);Canvas.SetTop(label,ly);canvas.Children.Add(label);
+        }
+        var face=new Border{Width=size,Height=size,CornerRadius=new CornerRadius(size/2),Background=BrushFrom("#18243B"),BorderBrush=BrushFrom("#F6D58A"),BorderThickness=new Thickness(7),Child=canvas};
+        rotation=new RotateTransform(0);face.RenderTransform=rotation;face.RenderTransformOrigin=new Point(.5,.5);
+        var centerCap=new Border{Width=48,Height=48,CornerRadius=new CornerRadius(24),Background=BrushFrom("#F8D477"),BorderBrush=BrushFrom("#FFF8DF"),BorderThickness=new Thickness(3),Child=new TextBlock{Text="TA",FontSize=16,FontWeight=FontWeights.Black,Foreground=BrushFrom("#18243B"),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
+        var pointer=new System.Windows.Shapes.Polygon{Points=new PointCollection{new Point(170,2),new Point(150,35),new Point(190,35)},Fill=BrushFrom("#FFF1B8"),Stroke=BrushFrom("#8A5A18"),StrokeThickness=2};
+        var grid=new Grid{Width=size,Height=size};grid.Children.Add(face);grid.Children.Add(centerCap);grid.Children.Add(pointer);
+        return grid;
+    }
+
     void FinishGame(){StopTimer();ResolveTieBreak();Root.Children.Clear();page=NewPage();Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());page.Children.Add(TitleBlock("YARIŞMA TAMAMLANDI","🏆 Şampiyon belli oldu!","Tebrikler! Sonuçlar kaydedildi."));var card=Card();page.Children.Add(card);var sp=new StackPanel();card.Child=sp;var sorted=players.Select((p,i)=>new{Name=p,Score=scores[i]}).OrderByDescending(x=>x.Score).ToList();for(int i=0;i<sorted.Count;i++){var r=sorted[i];sp.Children.Add(Text($"{(i==0?"🏆":"")}{i+1}. {r.Name}   ·   {r.Score} PUAN",20,i==0?Accent:TextMain,true));if(!stats.ContainsKey(r.Name))stats[r.Name]=new();stats[r.Name].Games++;stats[r.Name].Points+=r.Score;if(i==0)stats[r.Name].Wins++;}SaveStats();
         // Şampiyon ödül çarkı: kazanılan ödül sonraki maç için oyuncunun özel envanterine kaydedilir.
         var wheelCard=Card();wheelCard.Margin=new Thickness(0,16,0,0);var wheelStack=new StackPanel();wheelCard.Child=wheelStack;page.Children.Add(wheelCard);
         wheelStack.Children.Add(Text("🏆 ŞAMPİYONUN ÖDÜL ÇARKI",18,BrushFrom("#FFD783"),true));
         wheelStack.Children.Add(Text($"{sorted[0].Name} için {wheelRewards.Length} farklı, kullanılabilir ödülden biri. Ödül sonraki oyunda sahibinin sırası geldiğinde kullanılabilir.",12,Muted,false));
-        var wheelFace=new Border{Width=210,Height=210,CornerRadius=new CornerRadius(105),BorderThickness=new Thickness(7),BorderBrush=BrushFrom("#C59B51"),Background=new LinearGradientBrush(ColorFrom("#253D65"),ColorFrom("#9B6C32"),45),HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,12,0,12),Child=Text("🎡",92,BrushFrom("#FFE1A0"),true)};wheelStack.Children.Add(wheelFace);
+        var wheelVisual=BuildPrizeWheel(out var wheelRotation);wheelVisual.HorizontalAlignment=HorizontalAlignment.Center;wheelVisual.Margin=new Thickness(0,10,0,8);wheelStack.Children.Add(wheelVisual);
         var spin=ActionButton("🎯 ÇARKI ÇEVİR",true);spin.Height=48;wheelStack.Children.Add(spin);var wheelResult=Text("Henüz ödül kazanılmadı.",15,BrushFrom("#FFE1A0"),true);wheelResult.HorizontalAlignment=HorizontalAlignment.Center;wheelStack.Children.Add(wheelResult);
-        spin.Click+=(s,e)=>{spin.IsEnabled=false;var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};int ticks=0;timer.Tick+=(ts,te)=>{ticks++;wheelFace.RenderTransform=new RotateTransform(ticks*35);if(ticks>=18){timer.Stop();var prize=wheelRewards[Random.Shared.Next(wheelRewards.Length)];if(!playerRewards.ContainsKey(sorted[0].Name))playerRewards[sorted[0].Name]=new List<string>();playerRewards[sorted[0].Name].Add(prize);SavePlayerRewards();wheelResult.Text="🎉 "+sorted[0].Name+" kazandı: "+prize+" (sonraki oyunda envanterinde)";spin.Content="ÖDÜL KAZANILDI";}};timer.Start();};
+        spin.Click+=(s,e)=>{
+            spin.IsEnabled=false;
+            var winnerIndex=Random.Shared.Next(wheelRewards.Length);
+            var segment=360.0/wheelRewards.Length;
+            var centerAngle=-90.0+(winnerIndex+0.5)*segment;
+            var current=wheelRotation.Angle%360.0;
+            var delta=(((-90.0-centerAngle-current)%360.0)+360.0)%360.0;
+            var target=wheelRotation.Angle+delta+360.0*6;
+            var animation=new DoubleAnimation(wheelRotation.Angle,target,TimeSpan.FromSeconds(5.2)){
+                EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},
+                FillBehavior=FillBehavior.Stop
+            };
+            animation.Completed+=(ts,te)=>{
+                wheelRotation.BeginAnimation(RotateTransform.AngleProperty,null);
+                wheelRotation.Angle=target;
+                var prize=wheelRewards[winnerIndex];
+                if(!playerRewards.ContainsKey(sorted[0].Name))playerRewards[sorted[0].Name]=new List<string>();
+                playerRewards[sorted[0].Name].Add(prize);SavePlayerRewards();
+                wheelResult.Text="🎉 "+sorted[0].Name+" kazandı: "+prize+" (sonraki oyunda envanterinde)";
+                spin.Content="ÖDÜL KAZANILDI";
+            };
+            wheelRotation.BeginAnimation(RotateTransform.AngleProperty,animation);
+        };
         try{var hist=Path.Combine(dataDir,"game_history.txt");File.AppendAllText(hist,$"{DateTime.Now:yyyy-MM-dd HH:mm} | {gameMode} | "+string.Join(", ",sorted.Select(x=>$"{x.Name}:{x.Score}"))+Environment.NewLine);}catch{}var again=ActionButton("RÖVANŞ / YENİ OYUN",true);again.Margin=new Thickness(0,18,0,0);again.Click+=(s,e)=>ShowSetup();sp.Children.Add(again);var board=ActionButton("LİDERLİK TABLOSU",false);board.Margin=new Thickness(0,8,0,0);board.Click+=(s,e)=>ShowLeaderboard();sp.Children.Add(board);}
 
     StackPanel NewPage()=>new(){Margin=new Thickness(24,20,24,26),VerticalAlignment=VerticalAlignment.Top};Border Card()=>new(){Background=Panel,BorderBrush=Muted,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(18),Padding=new Thickness(20)};StackPanel Header(){var r=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,8)};r.Children.Add(new Border{Width=42,Height=42,CornerRadius=new CornerRadius(12),Background=Accent,Child=Text("TA",16,Bg,true),Margin=new Thickness(0,0,10,0)});var l=new StackPanel();l.Children.Add(Text("SAYI TAHMİN YARIŞMASI",10,Accent,true));l.Children.Add(Text("TAHMİN ARENASI 1.3",20,TextMain,true));r.Children.Add(l);return r;}
