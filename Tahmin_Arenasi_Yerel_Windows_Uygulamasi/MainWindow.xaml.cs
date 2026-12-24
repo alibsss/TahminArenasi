@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     DispatcherTimer? turnTimer;
     StackPanel page = new();
     TextBlock? questionText, categoryText, roundText, turnName, scorePanel, notice, timerText;
+    Border? scoreCard;
     StackPanel? rewardPanel;
     TextBox? guessBox; Button? submitButton, nextTurnButton; Border? revealPanel;
     TextBox[] nameBoxes = Array.Empty<TextBox>(); ComboBox? playerCountBox, questionCountBox;
@@ -126,37 +127,103 @@ public partial class MainWindow : Window
         var i=Text(icon,28,Accent,true);i.VerticalAlignment=VerticalAlignment.Center;Grid.SetColumn(i,1);g.Children.Add(i);b.Child=g;return b;
     }
     void RefreshCategoryButtons(){foreach(var b in categoryButtons){bool on=selectedCategories.Contains((string)b.Tag);b.Background=on?BrushFrom("#5145A8"):Panel;b.Foreground=on?BrushFrom("#FFFFFF"):TextMain;b.BorderBrush=on?BrushFrom("#A99EFF"):BrushFrom("#34415E");b.BorderThickness=new Thickness(on?1.5:1);}}
-    void ShowSettings(){Root.Children.Clear();page=NewPage();Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());page.Children.Add(TitleBlock("KİŞİSELLEŞTİR","Ayarlar","Yarışmanın temposunu ve görünümünü belirle."));var card=Card();page.Children.Add(card);var s=new StackPanel();card.Child=s;
-        s.Children.Add(Label("HER OYUNCU İÇİN CEVAP SÜRESİ"));var times=new WrapPanel();foreach(int sec in new[]{10,15,20,25,0}){var b=ActionButton(sec==0?"SÜRESİZ":$"{sec} SANİYE",secondsPerTurn==sec);b.Width=125;b.Margin=new Thickness(0,8,8,12);b.Click+=(a,e)=>{secondsPerTurn=sec;SavePreferences();ShowSettings();};times.Children.Add(b);}s.Children.Add(times);
-        s.Children.Add(Label("GÖRÜNÜM TEMASI"));var themeRow=new WrapPanel();var night=ActionButton("🌙 GECE MODU",darkTheme);night.Width=170;night.Margin=new Thickness(0,8,8,12);night.Click+=(a,e)=>{darkTheme=true;SavePreferences();ApplyTheme();ShowSettings();};var day=ActionButton("☀ GÜNDÜZ MODU",!darkTheme);day.Width=190;day.Margin=new Thickness(0,8,8,12);day.Click+=(a,e)=>{darkTheme=false;SavePreferences();ApplyTheme();ShowSettings();};themeRow.Children.Add(night);themeRow.Children.Add(day);s.Children.Add(themeRow);
-        s.Children.Add(Label("SES VE YARIŞMA SEÇENEKLERİ"));var toggles=new WrapPanel();AddToggle(toggles,"Ses efektleri",soundsEnabled,v=>soundsEnabled=v);AddToggle(toggles,"Son 5 saniye uyarı sesi",countdownSoundsEnabled,v=>countdownSoundsEnabled=v);AddToggle(toggles,"Arka plan müziği (hazır değil)",musicEnabled,v=>musicEnabled=v,false);AddToggle(toggles,"Final sorusu çift puan",doubleFinal,v=>doubleFinal=v);s.Children.Add(toggles);
-        s.Children.Add(Label("SIRALAMA PUANLARI · DEĞİŞTİRİLEBİLİR"));
-        s.Children.Add(Text("İlk 10 sıra için puanları ayrı ayrı belirleyebilirsin. Katılımcı sayısından sonraki sıralar kullanılmaz.",11,Muted,false));
-        var pointGrid=new UniformGrid{Columns=5,Rows=2,Margin=new Thickness(0,6,0,8)}; pointBoxes=new TextBox[10];
-        string[] rankNames=Enumerable.Range(1,10).Select(i=>$"{i}. sıra").ToArray();
-        for(int i=0;i<10;i++){var wrap=new StackPanel{Margin=new Thickness(3)};wrap.Children.Add(Label(rankNames[i]));var tb=InputBox(rankPoints[i].ToString());tb.HorizontalContentAlignment=HorizontalAlignment.Center;tb.FontSize=18;pointBoxes[i]=tb;wrap.Children.Add(tb);pointGrid.Children.Add(wrap);}
-        s.Children.Add(pointGrid);
-        var savePoints=ActionButton("PUANLARI KAYDET",false);savePoints.Margin=new Thickness(0,0,0,12);savePoints.Click+=(a,e)=>{var vals=new int[10];for(int i=0;i<10;i++){if(!int.TryParse(pointBoxes[i].Text,out vals[i])||vals[i]<0||vals[i]>1000){MessageBox.Show("Puanlar 0 ile 1000 arasında tam sayı olmalı.");return;}}rankPoints=vals;SavePreferences();MessageBox.Show("Sıralama puanları kaydedildi.");};s.Children.Add(savePoints);
-        s.Children.Add(Label("KENDİ SAYISAL SORUNU EKLE"));
-        var customCategory=InputBox("Özel sorular"); customCategory.Margin=new Thickness(0,6,0,6); s.Children.Add(customCategory);
-        var customQuestion=InputBox("Sorunu yaz (ör. Everest Dağı kaç metredir?)"); customQuestion.Margin=new Thickness(0,0,0,6); s.Children.Add(customQuestion);
-        var customAnswer=InputBox("Gerçek sayısal cevap"); customAnswer.Margin=new Thickness(0,0,0,6); s.Children.Add(customAnswer);
-        var addCustom=ActionButton("+ SORUYU SORU HAVUZUNA EKLE",false); addCustom.Click+=(a,e)=>{
-            if(string.IsNullOrWhiteSpace(customQuestion.Text)||!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var answer)&&!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out answer)){MessageBox.Show("Soru ve geçerli sayısal cevap gir.");return;}
-            var category=string.IsNullOrWhiteSpace(customCategory.Text)?"Özel sorular":customCategory.Text.Trim();
-            var q=new Question{c=category,q=customQuestion.Text.Trim(),a=answer};
-            if(bank.Any(x=>QuestionKey(x)==QuestionKey(q))){MessageBox.Show("Bu soru havuzda zaten bulunuyor.");return;}
-            bank.Add(q);
-            try{var user=Path.Combine(dataDir,"questions.json");var temp=user+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));File.Move(temp,user,true);selectedCategories.Add(category);MessageBox.Show("Soru kaydedildi. Yeni oyunda kategori olarak seçebilirsin.");}
-            catch(Exception ex){bank.Remove(q);MessageBox.Show("Soru kaydedilemedi: "+ex.Message);}
-        }; s.Children.Add(addCustom);
-        s.Children.Add(Label("KAZANILAN ÖDÜLLER · OYUNCU ENVANTERİ"));
-        s.Children.Add(Text("Şampiyonun çarktan kazandığı ödüller burada kalıcı olarak saklanır. İstediğin ödülü tek tek silebilir veya oyuncunun envanterini temizleyebilirsin.",11,Muted,false));
-        var inventoryHost=new StackPanel{Margin=new Thickness(0,8,0,14)};
-        RenderRewardInventory(inventoryHost);
-        s.Children.Add(inventoryHost);
-        var utilityRow=new WrapPanel{Margin=new Thickness(0,10,0,0)};var backup=ActionButton("YEDEK OLUŞTUR",false);backup.Click+=(a,e)=>ExportBackup();utilityRow.Children.Add(backup);var fav=ActionButton($"FAVORİ SORULAR ({favoriteQuestions.Count})",false);fav.Margin=new Thickness(8,0,0,0);fav.Click+=(a,e)=>MessageBox.Show(favoriteQuestions.Count==0?"Henüz favori soru yok.":string.Join("\n\n",favoriteQuestions),"Favori sorular");utilityRow.Children.Add(fav);var resetHistory=ActionButton("SORU GEÇMİŞİNİ SIFIRLA",false);resetHistory.Margin=new Thickness(8,0,0,0);resetHistory.Click+=(a,e)=>ResetUsedQuestions();utilityRow.Children.Add(resetHistory);s.Children.Add(utilityRow);
-        var back=ActionButton("← OYUN KURULUMUNA DÖN",true);back.Margin=new Thickness(0,18,0,0);back.Click+=(a,e)=>{SavePreferences();ApplyTheme();ShowSetup();};s.Children.Add(back);
+    void ShowSettings()
+    {
+        Root.Children.Clear();
+        page=NewPage();
+        page.Margin=new Thickness(22,16,22,22);
+        Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+        page.Children.Add(Header());
+        page.Children.Add(TitleBlock("KİŞİSELLEŞTİR","Ayarlar","Daha sade, kolay bulunan ve bölümlere ayrılmış ayarlar."));
+
+        void Section(string title,string description,Action<StackPanel> build)
+        {
+            var card=Card(); card.Margin=new Thickness(0,0,0,12); card.Padding=new Thickness(16);
+            var stack=new StackPanel(); card.Child=stack;
+            stack.Children.Add(Text(title,14,TextMain,true));
+            stack.Children.Add(Text(description,11,Muted,false));
+            var content=new StackPanel{Margin=new Thickness(0,8,0,0)};
+            stack.Children.Add(content); page.Children.Add(card); build(content);
+        }
+
+        Section("OYUN TEMPOSU","Her oyuncunun cevap süresini belirle.",s=>{
+            var times=new WrapPanel();
+            foreach(int sec in new[]{10,15,20,25,0})
+            {
+                var b=ActionButton(sec==0?"SÜRESİZ":$"{sec} SN",secondsPerTurn==sec);
+                b.Width=92;b.Height=36;b.FontSize=11;b.Margin=new Thickness(0,4,6,4);
+                b.Click+=(a,e)=>{secondsPerTurn=sec;SavePreferences();ShowSettings();};
+                times.Children.Add(b);
+            }
+            s.Children.Add(times);
+        });
+
+        Section("GÖRÜNÜM VE SES","Ekran temasını ve oyun seslerini yönet.",s=>{
+            var themeRow=new WrapPanel();
+            var night=ActionButton("GECE MODU",darkTheme);night.Width=132;night.Height=36;night.FontSize=11;night.Margin=new Thickness(0,4,6,4);
+            night.Click+=(a,e)=>{darkTheme=true;SavePreferences();ApplyTheme();ShowSettings();};
+            var day=ActionButton("GÜNDÜZ MODU",!darkTheme);day.Width=142;day.Height=36;day.FontSize=11;day.Margin=new Thickness(0,4,6,4);
+            day.Click+=(a,e)=>{darkTheme=false;SavePreferences();ApplyTheme();ShowSettings();};
+            themeRow.Children.Add(night);themeRow.Children.Add(day);s.Children.Add(themeRow);
+            var toggles=new WrapPanel();
+            AddToggle(toggles,"Ses efektleri",soundsEnabled,v=>soundsEnabled=v);
+            AddToggle(toggles,"Son 5 saniye uyarısı",countdownSoundsEnabled,v=>countdownSoundsEnabled=v);
+            AddToggle(toggles,"Arka plan müziği (hazır değil)",musicEnabled,v=>musicEnabled=v,false);
+            s.Children.Add(toggles);
+        });
+
+        Section("PUANLAMA","Sıralama puanlarını ve final sorusu kuralını düzenle.",s=>{
+            var finalToggle=new WrapPanel();AddToggle(finalToggle,"Final sorusu çift puan",doubleFinal,v=>doubleFinal=v);s.Children.Add(finalToggle);
+            s.Children.Add(Text("İlk 10 sıra için verilecek puanlar",11,Muted,false));
+            var pointGrid=new UniformGrid{Columns=5,Rows=2,Margin=new Thickness(0,4,0,8)};pointBoxes=new TextBox[10];
+            for(int i=0;i<10;i++)
+            {
+                var wrap=new StackPanel{Margin=new Thickness(3)};
+                wrap.Children.Add(Text($"{i+1}. sıra",10,Muted,true));
+                var tb=InputBox(rankPoints[i].ToString());tb.Height=34;tb.HorizontalContentAlignment=HorizontalAlignment.Center;tb.FontSize=15;
+                pointBoxes[i]=tb;wrap.Children.Add(tb);pointGrid.Children.Add(wrap);
+            }
+            s.Children.Add(pointGrid);
+            var savePoints=ActionButton("PUANLARI KAYDET",false);savePoints.Height=36;savePoints.FontSize=11;
+            savePoints.Click+=(a,e)=>{
+                var vals=new int[10];
+                for(int i=0;i<10;i++)if(!int.TryParse(pointBoxes[i].Text,out vals[i])||vals[i]<0||vals[i]>1000){MessageBox.Show("Puanlar 0 ile 1000 arasında tam sayı olmalı.");return;}
+                rankPoints=vals;SavePreferences();MessageBox.Show("Sıralama puanları kaydedildi.");
+            };
+            s.Children.Add(savePoints);
+        });
+
+        Section("SORU HAVUZU","Kendi sorularını ekle; aynı soru ikinci kez kaydedilmez.",s=>{
+            var customCategory=InputBox("Kategori (ör. Coğrafya)");customCategory.Margin=new Thickness(0,3,0,6);s.Children.Add(customCategory);
+            var customQuestion=InputBox("Sorunu yaz (ör. Everest Dağı kaç metredir?)");customQuestion.Margin=new Thickness(0,0,0,6);s.Children.Add(customQuestion);
+            var customAnswer=InputBox("Gerçek sayısal cevap");customAnswer.Margin=new Thickness(0,0,0,6);s.Children.Add(customAnswer);
+            var addCustom=ActionButton("+ SORUYU EKLE",false);addCustom.Height=38;addCustom.FontSize=11;
+            addCustom.Click+=(a,e)=>{
+                if(string.IsNullOrWhiteSpace(customQuestion.Text)||!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var answer)&&!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out answer)){MessageBox.Show("Soru ve geçerli sayısal cevap gir.");return;}
+                var category=string.IsNullOrWhiteSpace(customCategory.Text)?"Özel sorular":customCategory.Text.Trim();
+                var q=new Question{c=category,q=customQuestion.Text.Trim(),a=answer};
+                if(bank.Any(x=>QuestionKey(x)==QuestionKey(q))){MessageBox.Show("Bu soru havuzda zaten bulunuyor.");return;}
+                bank.Add(q);
+                try{var user=Path.Combine(dataDir,"questions.json");var temp=user+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));File.Move(temp,user,true);selectedCategories.Add(category);MessageBox.Show("Soru kaydedildi. Yeni oyunda kategori olarak seçebilirsin.");}
+                catch(Exception ex){bank.Remove(q);MessageBox.Show("Soru kaydedilemedi: "+ex.Message);}
+            };
+            s.Children.Add(addCustom);
+        });
+
+        Section("KAZANILAN ÖDÜLLER","Her oyuncunun ödülleri burada ayrı ayrı görünür; tek tek veya topluca silebilirsin.",s=>{
+            RenderRewardInventory(s);
+        });
+
+        Section("YEDEK VE GEÇMİŞ","Oyun verilerini koru ve soru geçmişini yönet.",s=>{
+            var utilityRow=new WrapPanel();
+            var backup=ActionButton("YEDEK OLUŞTUR",false);backup.Height=36;backup.FontSize=10;backup.Margin=new Thickness(0,3,6,3);backup.Click+=(a,e)=>ExportBackup();utilityRow.Children.Add(backup);
+            var fav=ActionButton($"FAVORİLER ({favoriteQuestions.Count})",false);fav.Height=36;fav.FontSize=10;fav.Margin=new Thickness(0,3,6,3);fav.Click+=(a,e)=>MessageBox.Show(favoriteQuestions.Count==0?"Henüz favori soru yok.":string.Join("\n\n",favoriteQuestions),"Favori sorular");utilityRow.Children.Add(fav);
+            var resetHistory=ActionButton("SORU GEÇMİŞİNİ SIFIRLA",false);resetHistory.Height=36;resetHistory.FontSize=10;resetHistory.Margin=new Thickness(0,3,6,3);resetHistory.Click+=(a,e)=>ResetUsedQuestions();utilityRow.Children.Add(resetHistory);
+            s.Children.Add(utilityRow);
+        });
+
+        var back=ActionButton("← OYUN KURULUMUNA DÖN",true);back.Height=42;back.Margin=new Thickness(0,4,0,0);
+        back.Click+=(a,e)=>{SavePreferences();ApplyTheme();ShowSetup();};page.Children.Add(back);
     }
     void RenderRewardInventory(Panel host)
     {
@@ -190,7 +257,7 @@ public partial class MainWindow : Window
             if(MessageBox.Show("Bütün oyuncuların kazanılmış ödülleri kalıcı olarak silinsin mi?","Tüm ödülleri sıfırla",MessageBoxButton.YesNo,MessageBoxImage.Warning)==MessageBoxResult.Yes){playerRewards.Clear();SavePlayerRewards();ShowSettings();}
         };host.Children.Add(clearAll);
     }
-    void AddToggle(Panel host,string label,bool value,Action<bool> set,bool enabled=true){var b=ActionButton($"{label}: {(value?"AÇIK":"KAPALI")}",value);b.IsEnabled=enabled;b.Margin=new Thickness(0,8,8,8);b.Click+=(s,e)=>{set(!value);SavePreferences();ShowSettings();};host.Children.Add(b);}
+    void AddToggle(Panel host,string label,bool value,Action<bool> set,bool enabled=true){var b=ActionButton($"{label}: {(value?"AÇIK":"KAPALI")}",value);b.IsEnabled=enabled;b.Height=36;b.FontSize=10;b.Padding=new Thickness(10,5,10,5);b.Margin=new Thickness(0,4,6,4);b.Click+=(s,e)=>{set(!value);SavePreferences();ShowSettings();};host.Children.Add(b);}
     void ShowLeaderboard(){LoadStats();Root.Children.Clear();page=NewPage();Root.Children.Add(page);page.Children.Add(Header());page.Children.Add(TitleBlock("EN İYİLER","Liderlik tablosu","Oyuncuların kalıcı yarışma istatistikleri."));var card=Card();page.Children.Add(card);var sp=new StackPanel();card.Child=sp;foreach(var x in stats.OrderByDescending(x=>x.Value.Points).Take(20))sp.Children.Add(Text($"{x.Key}   ·   {x.Value.Points} puan   ·   {x.Value.Wins} birincilik   ·   {x.Value.Games} oyun",16,TextMain,true));if(stats.Count==0)sp.Children.Add(Text("Henüz kayıt yok. İlk oyunu tamamla!",15,Muted,false));var b=ActionButton("← GERİ",true);b.Margin=new Thickness(0,16,0,0);b.Click+=(s,e)=>ShowSetup();sp.Children.Add(b);}
 
     void StartGame(){
@@ -204,23 +271,46 @@ public partial class MainWindow : Window
         if(fresh.Count<totalRounds){if(MessageBox.Show($"Tekrar edilmemiş yalnızca {fresh.Count} soru kaldı. Aynı soruları tekrarlamamak için oyun {fresh.Count} soruyla başlatılsın mı?","Soru sayısı ayarlanıyor",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;totalRounds=fresh.Count;}
         gameQuestions=PickBalancedQuestions(fresh,totalRounds);scores=players.Select(_=>0).ToList();round=0;roundStarterOffset=0;ShowGame();LoadRound();
     }
+    static string CategoryGroup(Question q)
+    {
+        var c=q.c??"";
+        if(c.Contains("coğrafya",StringComparison.OrdinalIgnoreCase)||c.Contains("dünya",StringComparison.OrdinalIgnoreCase))return "COĞRAFYA";
+        return c.Trim().ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+    }
+    static string QuestionStyle(Question q)
+    {
+        var t=(q.q??"").ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+        if(t.Contains("yüzölçümü")||t.Contains("kilometrekare")||t.Contains("alanı"))return "ALAN";
+        if(t.Contains("kaç kilometre")||t.Contains("uzunluğu"))return "MESAFE";
+        if(t.Contains("kaç metre")||t.Contains("yüksekliği")||t.Contains("derinliği"))return "METRE";
+        if(t.Contains("hangi yılda")||t.Contains("kaç yılında")||t.Contains("hangi yıl"))return "TARİH-YIL";
+        if(t.Contains("kaç oyuncu")||t.Contains("kaç kişi")||t.Contains("kaç adet")||t.Contains("kaç tane"))return "ADET-SAYI";
+        return QuestionKey(q);
+    }
     List<Question> PickBalancedQuestions(List<Question> available,int count)
     {
-        // Kategorileri karıştırarak arka arkaya aynı tip soruların gelmesini azalt.
-        var remaining=available.OrderBy(_=>Random.Shared.Next()).ToList(); var result=new List<Question>(); var recentCategories=new Queue<string>();
+        // Aynı kategori ve benzer soru kalıpları arasında en az yedi soruluk ara bırak.
+        var remaining=available.OrderBy(_=>Random.Shared.Next()).ToList();
+        var result=new List<Question>();
+        var recentCategories=new Queue<string>();
+        var recentStyles=new Queue<string>();
         while(result.Count<count && remaining.Count>0)
         {
-            var eligible=remaining.Where(q=>!recentCategories.Contains(q.c)).ToList();
+            var eligible=remaining.Where(q=>!recentCategories.Contains(CategoryGroup(q))&&!recentStyles.Contains(QuestionStyle(q))).ToList();
+            if(eligible.Count==0)
+                eligible=remaining.Where(q=>!recentCategories.Contains(CategoryGroup(q))).ToList();
             if(eligible.Count==0)
             {
-                // Yedi soruluk pencereyi korumak mümkün değilse, en uzun süredir görülmeyen kategoriyi seç.
-                var oldestCategory=remaining.Select(q=>q.c).Distinct(StringComparer.OrdinalIgnoreCase)
+                // Kategori çeşitliliği mümkün değilse en uzun süredir görülmeyen gruptan devam et.
+                var oldestCategory=remaining.Select(CategoryGroup).Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(c=>recentCategories.ToList().FindLastIndex(x=>string.Equals(x,c,StringComparison.OrdinalIgnoreCase)))
                     .First();
-                eligible=remaining.Where(q=>string.Equals(q.c,oldestCategory,StringComparison.OrdinalIgnoreCase)).ToList();
+                eligible=remaining.Where(q=>string.Equals(CategoryGroup(q),oldestCategory,StringComparison.OrdinalIgnoreCase)).ToList();
             }
-            var picked=eligible[Random.Shared.Next(eligible.Count)]; result.Add(picked); remaining.Remove(picked);
-            recentCategories.Enqueue(picked.c); if(recentCategories.Count>7)recentCategories.Dequeue();
+            var picked=eligible[Random.Shared.Next(eligible.Count)];
+            result.Add(picked);remaining.Remove(picked);
+            recentCategories.Enqueue(CategoryGroup(picked));if(recentCategories.Count>7)recentCategories.Dequeue();
+            recentStyles.Enqueue(QuestionStyle(picked));if(recentStyles.Count>7)recentStyles.Dequeue();
         }
         foreach(var q in result)usedQuestionKeys.Add(QuestionKey(q));
         SaveUsedQuestions();
@@ -229,10 +319,10 @@ public partial class MainWindow : Window
 
     void ShowGame(){Root.Children.Clear();page=NewPage();Root.Children.Add(page);page.Children.Add(Header());var head=new StackPanel{Margin=new Thickness(0,3,0,8)};roundText=Text("SORU",12,Accent,true);head.Children.Add(roundText);questionText=Text("",22,TextMain,true);questionText.Margin=new Thickness(0,4,0,4);head.Children.Add(questionText);categoryText=Text("",12,Muted,false);head.Children.Add(categoryText);page.Children.Add(head);
         var cols=new Grid();cols.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1.3,GridUnitType.Star)});cols.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(.7,GridUnitType.Star)});page.Children.Add(cols);var pc=Card();pc.Padding=new Thickness(18);pc.Margin=new Thickness(0,0,10,0);Grid.SetColumn(pc,0);cols.Children.Add(pc);var p=new StackPanel();pc.Child=p;p.Children.Add(Text("CEVAP SIRASI",11,Accent,true));turnName=Text("",24,TextMain,true);p.Children.Add(turnName);timerText=Text("",24,Accent,true);p.Children.Add(timerText);p.Children.Add(Text("Tahminini gir. Cevaplar diğer oyunculardan gizlidir.",13,Muted,false));guessBox=InputBox("");guessBox.FontSize=22;guessBox.Height=48;guessBox.Margin=new Thickness(0,8,0,10);p.Children.Add(guessBox);submitButton=ActionButton("CEVABI KİLİTLE",true);submitButton.Click+=(s,e)=>SubmitGuess();p.Children.Add(submitButton);notice=Text("",13,Accent,true);p.Children.Add(notice);nextTurnButton=ActionButton("SIRADAKİ OYUNCU →",false);nextTurnButton.Visibility=Visibility.Collapsed;nextTurnButton.Margin=new Thickness(0,10,0,0);nextTurnButton.Click+=(s,e)=>NextTurn();p.Children.Add(nextTurnButton);rewardPanel=new StackPanel{Margin=new Thickness(0,12,0,0)};p.Children.Add(rewardPanel);var controlRow=new WrapPanel{Margin=new Thickness(0,8,0,0)};var pause=ActionButton("Ⅱ DURAKLAT",false);pause.Click+=(s,e)=>TogglePause(pause);controlRow.Children.Add(pause);var favorite=ActionButton("☆ FAVORİYE EKLE",false);favorite.Margin=new Thickness(8,0,0,0);favorite.Click+=(s,e)=>{var q=gameQuestions[round];var key=q.c+"|"+q.q;if(favoriteQuestions.Add(key)){SaveFavorites();favorite.Content="★ FAVORİDE";}else{favoriteQuestions.Remove(key);SaveFavorites();favorite.Content="☆ FAVORİYE EKLE";}};controlRow.Children.Add(favorite);p.Children.Add(controlRow);
-        var sc=Card();sc.Padding=new Thickness(14);Grid.SetColumn(sc,1);cols.Children.Add(sc);var ss=new StackPanel();sc.Child=ss;ss.Children.Add(Text("PUAN TABLOSU",15,TextMain,true));scorePanel=Text("",14,Muted,false);ss.Children.Add(scorePanel);revealPanel=Card();revealPanel.Padding=new Thickness(10);revealPanel.Margin=new Thickness(0,10,0,0);revealPanel.Visibility=Visibility.Collapsed;ss.Children.Add(revealPanel);
+        var sc=Card();scoreCard=sc;sc.Padding=new Thickness(14);Grid.SetColumn(sc,1);cols.Children.Add(sc);var ss=new StackPanel();sc.Child=ss;ss.Children.Add(Text("PUAN TABLOSU",15,TextMain,true));scorePanel=Text("",14,Muted,false);ss.Children.Add(scorePanel);revealPanel=Card();revealPanel.Padding=new Thickness(10);revealPanel.Margin=new Thickness(0,10,0,0);revealPanel.Visibility=Visibility.Collapsed;ss.Children.Add(revealPanel);
     }
     void TogglePause(Button button){if(turnTimer==null && secondsPerTurn>0 && !isPaused)return;if(!isPaused){turnTimer?.Stop();isPaused=true;button.Content="▶ DEVAM ET";notice!.Text="Oyun duraklatıldı.";guessBox!.IsEnabled=false;submitButton!.IsEnabled=false;}else{isPaused=false;button.Content="Ⅱ DURAKLAT";guessBox!.IsEnabled=true;submitButton!.IsEnabled=true;turnTimer?.Start();notice!.Text="Devam ediyor.";}}
-    void LoadRound(){StopTimer();isPaused=false;if(round>=totalRounds){FinishGame();return;}turn=0;roundStarter=(roundStarterOffset+round)%players.Count;guesses=Enumerable.Repeat<double?>(null,players.Count).ToList();var q=gameQuestions[round];questionText!.Text=q.q;categoryText!.Text=q.c.ToUpperInvariant();roundText!.Text=$"SORU {round+1} / {totalRounds}   ·   BU TUR BAŞLAYAN: {players[roundStarter]}"+(doubleFinal&&round==totalRounds-1?"   ·   FİNAL 2X":"");revealPanel!.Visibility=Visibility.Collapsed;UpdateScores();ShowTurn();}
+    void LoadRound(){StopTimer();isPaused=false;if(round>=totalRounds){FinishGame();return;}turn=0;roundStarter=(roundStarterOffset+round)%players.Count;guesses=Enumerable.Repeat<double?>(null,players.Count).ToList();var q=gameQuestions[round];questionText!.Text=q.q;categoryText!.Text=q.c.ToUpperInvariant();roundText!.Text=$"SORU {round+1} / {totalRounds}   ·   BU TUR BAŞLAYAN: {players[roundStarter]}"+(doubleFinal&&round==totalRounds-1?"   ·   FİNAL 2X":"");revealPanel!.Visibility=Visibility.Collapsed;if(scoreCard!=null)scoreCard.Visibility=((round+1)%5==0)?Visibility.Visible:Visibility.Collapsed;UpdateScores();ShowTurn();}
     void ShowTurn(){turnName!.Text=players[(roundStarter+turn)%players.Count];RenderTurnRewards();guessBox!.Text="";guessBox.IsEnabled=true;submitButton!.IsEnabled=true;notice!.Text="";nextTurnButton!.Visibility=Visibility.Collapsed;StartTimer();}
     void RenderTurnRewards(){
         if(rewardPanel==null)return;rewardPanel.Children.Clear();int playerIndex=(roundStarter+turn)%players.Count;string owner=players[playerIndex];
@@ -262,7 +352,7 @@ public partial class MainWindow : Window
     void SubmitGuess(bool timeout=false){if(!double.TryParse(guessBox!.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var value)&&!double.TryParse(guessBox.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out value)){if(!timeout)MessageBox.Show("Lütfen geçerli bir sayı girin.");return;}StopTimer();int idx=(roundStarter+turn)%players.Count;guesses[idx]=value;guessBox.IsEnabled=false;submitButton!.IsEnabled=false;notice!.Text=$"{players[idx]} cevabını kilitledi.";Sound("lock.wav");if(turn<players.Count-1)nextTurnButton!.Visibility=Visibility.Visible;else RevealRound();}
     void NextTurn(){turn++;ShowTurn();}
     void RevealRound(){StopTimer();Sound("reveal.wav");double answer=gameQuestions[round].a;var ranked=players.Select((n,i)=>new Result(n,guesses[i]!.Value,Math.Abs(guesses[i]!.Value-answer),i)).OrderBy(x=>x.Diff).ToList();var pts=rankPoints;double? last=null;int rank=-1;foreach(var r in ranked){if(last==null||r.Diff!=last.Value)rank=ranked.IndexOf(r);r.Points=pts[Math.Min(rank,pts.Length-1)];if(doubleFinal&&round==totalRounds-1)r.Points*=2;if(gameMode.StartsWith("Risk",StringComparison.OrdinalIgnoreCase))r.Points*=2;if(doubleNextRound.Contains(r.Index))r.Points*=2;scores[r.Index]+=r.Points;last=r.Diff;}revealPanel!.Visibility=Visibility.Visible;var box=new StackPanel();revealPanel.Child=box;box.Children.Add(Text($"GERÇEK CEVAP: {answer:N2}",17,TextMain,true));foreach(var r in ranked)box.Children.Add(Text($"{ranked.IndexOf(r)+1}. {r.Name}: {r.Guess:N2}  (+{r.Points})",12,TextMain,true));var next=ActionButton(round==totalRounds-1?"ŞAMPİYONU GÖR 🏆":"SONRAKİ SORU →",true);next.Height=40;next.Margin=new Thickness(0,8,0,0);next.Click+=(s,e)=>{round++;LoadRound();};box.Children.Add(next);doubleNextRound.Clear();UpdateScores();}
-    void UpdateScores(){if(scorePanel!=null)scorePanel.Text=string.Join("\n\n",players.Select((p,i)=>$"{p}     {scores[i]} puan"));}
+    void UpdateScores(){if(scorePanel!=null)scorePanel.Text=string.Join("\n\n",players.Select((p,i)=>$"{p}     {scores[i]} puan"));if(scoreCard!=null)scoreCard.Visibility=((round+1)%5==0)?Visibility.Visible:Visibility.Collapsed;}
 
     void ResolveTieBreak()
     {
