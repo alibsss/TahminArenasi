@@ -34,7 +34,9 @@ public partial class MainWindow : Window
     Border? scoreCard;
     StackPanel? rewardPanel;
     TextBox? guessBox; Button? submitButton, nextTurnButton; Border? revealPanel;
-    TextBox[] nameBoxes = Array.Empty<TextBox>(); ComboBox? playerCountBox, questionCountBox;
+    ComboBox[] nameBoxes = Array.Empty<ComboBox>(); ComboBox? playerCountBox, questionCountBox;
+    List<string> previousPlayerNames = new();
+    readonly string playerNamesPath;
     readonly List<Button> categoryButtons = new();
     Brush Bg => BrushFrom(darkTheme ? "#0A1020" : "#F3F5FA");
     Brush Panel => BrushFrom(darkTheme ? "#151F35" : "#FFFFFF");
@@ -44,8 +46,8 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); Directory.CreateDirectory(dataDir);
-        LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); ApplyTheme(); ShowSetup();
+        InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
+        LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
     void LoadPreferences(){try{var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(dataDir,"settings.json")));if(p!=null){secondsPerTurn=p.Seconds;darkTheme=p.Dark;soundsEnabled=p.Sounds;musicEnabled=p.Music;doubleFinal=p.DoubleFinal;countdownSoundsEnabled=p.CountdownSounds; if(p.RankPoints!=null && p.RankPoints.Length>0){rankPoints=Enumerable.Range(0,10).Select(i=>i<p.RankPoints.Length?p.RankPoints[i]:0).ToArray();}}}catch{}}
@@ -58,6 +60,34 @@ public partial class MainWindow : Window
     void ResetUsedQuestions(){if(MessageBox.Show("Daha önce sorulmuş sorular yeniden kullanılabilir hâle gelecek. Emin misin?","Soru geçmişini sıfırla",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;usedQuestionKeys.Clear();SaveUsedQuestions();ShowSettings();}
     void LoadPlayerRewards(){try{if(File.Exists(rewardsPath))playerRewards=JsonSerializer.Deserialize<Dictionary<string,List<string>>>(File.ReadAllText(rewardsPath))??new(StringComparer.OrdinalIgnoreCase);}catch{playerRewards=new(StringComparer.OrdinalIgnoreCase);}}
     void SavePlayerRewards(){try{Directory.CreateDirectory(dataDir);File.WriteAllText(rewardsPath,JsonSerializer.Serialize(playerRewards,new JsonSerializerOptions{WriteIndented=true}));}catch(Exception ex){MessageBox.Show("Oyuncu ödülleri kaydedilemedi: "+ex.Message);}}
+    void LoadPlayerNames()
+    {
+        try
+        {
+            if(File.Exists(playerNamesPath))
+                previousPlayerNames=(JsonSerializer.Deserialize<List<string>>(File.ReadAllText(playerNamesPath))??new())
+                    .Where(x=>!string.IsNullOrWhiteSpace(x))
+                    .Select(NormalizePlayerName)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase)
+                    .ToList();
+        }
+        catch { previousPlayerNames=new(); }
+    }
+    void SavePlayerNames()
+    {
+        try
+        {
+            Directory.CreateDirectory(dataDir);
+            File.WriteAllText(playerNamesPath,JsonSerializer.Serialize(previousPlayerNames,new JsonSerializerOptions{WriteIndented=true}));
+        }
+        catch(Exception ex) { MessageBox.Show("Oyuncu isimleri kaydedilemedi: "+ex.Message); }
+    }
+    static string NormalizePlayerName(string value)
+    {
+        var tr=System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        return (value??"").Trim().ToUpper(tr);
+    }
     void LoadFavorites(){try{var f=Path.Combine(dataDir,"favorites.json");if(File.Exists(f))favoriteQuestions=JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(f))??new();}catch{favoriteQuestions=new();}}
     void SaveFavorites(){File.WriteAllText(Path.Combine(dataDir,"favorites.json"),JsonSerializer.Serialize(favoriteQuestions,new JsonSerializerOptions{WriteIndented=true}));}
     void ExportBackup(){try{var dlg=new Microsoft.Win32.SaveFileDialog{Filter="Tahmin Arenası yedeği|*.zip",FileName="TahminArenasi_Yedek.zip"};if(dlg.ShowDialog()!=true)return;using var zip=System.IO.Compression.ZipFile.Open(dlg.FileName,System.IO.Compression.ZipArchiveMode.Create);foreach(var f in Directory.GetFiles(dataDir)){var name=Path.GetFileName(f);if(name.EndsWith(".zip"))continue;System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(zip,f,name);}MessageBox.Show("Yedek dosyası oluşturuldu.");}catch(Exception ex){MessageBox.Show("Yedek oluşturulamadı: "+ex.Message);}}
@@ -105,7 +135,48 @@ public partial class MainWindow : Window
         left.Children.Add(Text("01  ·  OYUNCULAR",12,Accent,true));left.Children.Add(Label("OYUNCU SAYISI"));
         playerCountBox=new ComboBox{ItemsSource=Enumerable.Range(2,9).Select(x=>x.ToString()).ToArray(),SelectedItem="2",Height=40,FontSize=15,Margin=new Thickness(0,6,0,12),Background=BrushFrom("#17263A"),Foreground=TextMain};left.Children.Add(playerCountBox);
         var namesGrid=new UniformGrid{Columns=2};left.Children.Add(namesGrid);
-        void RebuildNames(){namesGrid.Children.Clear();int n=int.Parse(playerCountBox.SelectedItem?.ToString()??"2");nameBoxes=new TextBox[n];for(int i=0;i<n;i++){var w=new StackPanel{Margin=new Thickness(0,0,8,8)};w.Children.Add(Text($"OYUNCU {i+1}",10,Muted,true));var t=InputBox(i==0?"Ali":i==1?"Oktay":$"Oyuncu {i+1}");nameBoxes[i]=t;w.Children.Add(t);namesGrid.Children.Add(w);}}
+        void RebuildNames()
+        {
+            namesGrid.Children.Clear();
+            int n=int.Parse(playerCountBox.SelectedItem?.ToString()??"2");
+            nameBoxes=new ComboBox[n];
+            for(int i=0;i<n;i++)
+            {
+                var w=new StackPanel{Margin=new Thickness(0,0,8,8)};
+                w.Children.Add(Text($"OYUNCU {i+1}",10,Muted,true));
+                var combo=new ComboBox
+                {
+                    IsEditable=true,
+                    IsTextSearchEnabled=true,
+                    ItemsSource=previousPlayerNames.ToList(),
+                    Text=i==0?"ALİ":i==1?"OKTAY":$"OYUNCU {i+1}",
+                    Height=40,
+                    FontSize=14,
+                    Padding=new Thickness(7),
+                    Margin=new Thickness(0,2,0,0),
+                    Background=BrushFrom("#17263A"),
+                    Foreground=TextMain
+                };
+                combo.AddHandler(TextBox.TextChangedEvent,new TextChangedEventHandler((sender,args)=>
+                {
+                    if(sender is not TextBox edit) return;
+                    var upper=NormalizePlayerName(edit.Text);
+                    if(edit.Text!=upper)
+                    {
+                        int caret=edit.CaretIndex;
+                        edit.Text=upper;
+                        edit.CaretIndex=Math.Min(caret,edit.Text.Length);
+                    }
+                }));
+                combo.SelectionChanged+=(sender,args)=>
+                {
+                    if(combo.SelectedItem is string selected) combo.Text=NormalizePlayerName(selected);
+                };
+                nameBoxes[i]=combo;
+                w.Children.Add(combo);
+                namesGrid.Children.Add(w);
+            }
+        }
         playerCountBox.SelectionChanged+=(s,e)=>RebuildNames();RebuildNames();
         left.Children.Add(Label("SORU SAYISI"));questionCountBox=new ComboBox{ItemsSource=new[]{"10","20","30","50","100"},SelectedItem="10",Height=40,FontSize=15,Margin=new Thickness(0,6,0,10),Background=BrushFrom("#17263A"),Foreground=TextMain};left.Children.Add(questionCountBox);
         left.Children.Add(Label("OYUN MODU"));var modeBox=new ComboBox{ItemsSource=new[]{"Klasik","Risk (2x puan)","Maraton"},SelectedItem=gameMode,Height=40,FontSize=15,Margin=new Thickness(0,6,0,0),Background=BrushFrom("#17263A"),Foreground=TextMain};modeBox.SelectionChanged+=(a,e)=>gameMode=modeBox.SelectedItem?.ToString()??"Klasik";left.Children.Add(modeBox);
@@ -261,7 +332,13 @@ public partial class MainWindow : Window
     void ShowLeaderboard(){LoadStats();Root.Children.Clear();page=NewPage();Root.Children.Add(page);page.Children.Add(Header());page.Children.Add(TitleBlock("EN İYİLER","Liderlik tablosu","Oyuncuların kalıcı yarışma istatistikleri."));var card=Card();page.Children.Add(card);var sp=new StackPanel();card.Child=sp;foreach(var x in stats.OrderByDescending(x=>x.Value.Points).Take(20))sp.Children.Add(Text($"{x.Key}   ·   {x.Value.Points} puan   ·   {x.Value.Wins} birincilik   ·   {x.Value.Games} oyun",16,TextMain,true));if(stats.Count==0)sp.Children.Add(Text("Henüz kayıt yok. İlk oyunu tamamla!",15,Muted,false));var b=ActionButton("← GERİ",true);b.Margin=new Thickness(0,16,0,0);b.Click+=(s,e)=>ShowSetup();sp.Children.Add(b);}
 
     void StartGame(){
-        players=nameBoxes.Select(x=>x.Text.Trim()).Select((x,i)=>string.IsNullOrWhiteSpace(x)?$"Oyuncu {i+1}":x).ToList();
+        players=nameBoxes.Select((x,i)=>string.IsNullOrWhiteSpace(x.Text)?$"OYUNCU {i+1}":NormalizePlayerName(x.Text)).ToList();
+        foreach(var player in players)
+            if(!previousPlayerNames.Contains(player,StringComparer.OrdinalIgnoreCase))
+                previousPlayerNames.Add(player);
+        previousPlayerNames=previousPlayerNames.Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase).ToList();
+        SavePlayerNames();
         if(players.Select(x=>x.ToLowerInvariant()).Distinct().Count()!=players.Count){MessageBox.Show("Oyuncu isimleri farklı olmalı.");return;}
         totalRounds=int.Parse(questionCountBox?.SelectedItem?.ToString()??"10");if(gameMode=="Maraton")totalRounds=Math.Max(totalRounds,50);
         var available=bank.Where(x=>selectedCategories.Contains(x.c)).ToList();
