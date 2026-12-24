@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     int roundStarterOffset = 0;
     Dictionary<string,List<string>> playerRewards = new(StringComparer.OrdinalIgnoreCase);
     readonly string rewardsPath;
-    readonly string[] wheelRewards = { "+2 PUAN", "RAKİP -2 PUAN", "X2 PUAN", "+5 PUAN", "RAKİP -3 PUAN", "PUAN TRANSFERİ", "İPUCU", "GÜÇLÜ İPUCU", "SORU DEĞİŞTİRME", "+10 SANİYE", "-5 PUAN" };
+    readonly string[] wheelRewards = { "+2 PUAN", "+5 PUAN", "-5 PUAN", "RAKİP -2 PUAN", "RAKİP -3 PUAN", "X2 PUAN", "PUAN TRANSFERİ", "İPUCU", "GÜÇLÜ İPUCU", "SORU DEĞİŞTİRME", "+10 SANİYE" };
     HashSet<int> doubleNextRound = new();
     int[] rankPoints = new[]{5,4,3,2,1,0,0,0,0,0};
     TextBox[] pointBoxes = Array.Empty<TextBox>();
@@ -170,7 +170,14 @@ public partial class MainWindow : Window
         while(result.Count<count && remaining.Count>0)
         {
             var eligible=remaining.Where(q=>!recentCategories.Contains(q.c)).ToList();
-            if(eligible.Count==0) eligible=remaining.Where(q=>recentCategories.Count==0 || q.c==recentCategories.Peek()).ToList();
+            if(eligible.Count==0)
+            {
+                // Yedi soruluk pencereyi korumak mümkün değilse, en uzun süredir görülmeyen kategoriyi seç.
+                var oldestCategory=remaining.Select(q=>q.c).Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(c=>recentCategories.ToList().FindLastIndex(x=>string.Equals(x,c,StringComparison.OrdinalIgnoreCase)))
+                    .First();
+                eligible=remaining.Where(q=>string.Equals(q.c,oldestCategory,StringComparison.OrdinalIgnoreCase)).ToList();
+            }
             var picked=eligible[Random.Shared.Next(eligible.Count)]; result.Add(picked); remaining.Remove(picked);
             recentCategories.Enqueue(picked.c); if(recentCategories.Count>7)recentCategories.Dequeue();
         }
@@ -205,11 +212,7 @@ public partial class MainWindow : Window
             case "İPUCU":case "GÜÇLÜ İPUCU":{double a=gameQuestions[round].a;double step=reward=="İPUCU"?100:10;double low=Math.Floor(a/step)*step;message=$"Cevap {low:N0} ile {low+step:N0} arasında.";break;}
             case "SORU DEĞİŞTİRME":{var pool=bank.Where(q=>!usedQuestionKeys.Contains(QuestionKey(q))&&!gameQuestions.Take(round+1).Any(x=>QuestionKey(x)==QuestionKey(q))).ToList();if(pool.Count>0){var q=pool[Random.Shared.Next(pool.Count)];gameQuestions[round]=q;questionText!.Text=q.q;categoryText!.Text=q.c.ToUpperInvariant();message="Soru değiştirildi.";}else message="Yeni soru bulunamadı.";break;}
             case "+10 SANİYE":if(secondsPerTurn>0){timeLeft+=10;timerText!.Text=$"00:{timeLeft:00}";message="10 saniye eklendi.";}else message="Süre sınırsız olduğu için süre bonusu kullanılmadı.";break;
-            case "KATEGORİ SEÇİMİ":message="Kategori avantajı bu sürümde soru değiştirme olarak kullanılabilir.";break;
-            case "RAKİP -5 SANİYE":message="Rakip süre cezası sonraki güncellemede etkinleştirilecek.";break;
-            case "ŞANS BONUSU":doubleNextRound.Add(idx);message="Şans bonusu: bu soruda puanın iki katına çıkacak.";break;
-            case "PUAN KORUMASI":message="Puan koruması bu sürümde henüz etkin değil.";break;
-            case "-5 SANİYE CEZASI":message="Süre cezası bu sürümde henüz etkin değil.";break;
+            default:message="Bu ödül artık çarkta bulunmuyor.";items.Add(reward);break;
         }
         if(items.Count==0)playerRewards.Remove(owner);SavePlayerRewards();RenderTurnRewards();UpdateScores();notice!.Text=message;
     }
@@ -269,7 +272,7 @@ public partial class MainWindow : Window
         // Şampiyon ödül çarkı: kazanılan ödül sonraki maç için oyuncunun özel envanterine kaydedilir.
         var wheelCard=Card();wheelCard.Margin=new Thickness(0,16,0,0);var wheelStack=new StackPanel();wheelCard.Child=wheelStack;page.Children.Add(wheelCard);
         wheelStack.Children.Add(Text("🏆 ŞAMPİYONUN ÖDÜL ÇARKI",18,BrushFrom("#FFD783"),true));
-        wheelStack.Children.Add(Text(sorted[0].Name+" için 16 farklı ödülden biri! Ödül sonraki oyunda yalnızca sahibinin sırası geldiğinde kullanılabilir.",12,Muted,false));
+        wheelStack.Children.Add(Text($"{sorted[0].Name} için {wheelRewards.Length} farklı, kullanılabilir ödülden biri. Ödül sonraki oyunda sahibinin sırası geldiğinde kullanılabilir.",12,Muted,false));
         var wheelFace=new Border{Width=210,Height=210,CornerRadius=new CornerRadius(105),BorderThickness=new Thickness(7),BorderBrush=BrushFrom("#C59B51"),Background=new LinearGradientBrush(ColorFrom("#253D65"),ColorFrom("#9B6C32"),45),HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,12,0,12),Child=Text("🎡",92,BrushFrom("#FFE1A0"),true)};wheelStack.Children.Add(wheelFace);
         var spin=ActionButton("🎯 ÇARKI ÇEVİR",true);spin.Height=48;wheelStack.Children.Add(spin);var wheelResult=Text("Henüz ödül kazanılmadı.",15,BrushFrom("#FFE1A0"),true);wheelResult.HorizontalAlignment=HorizontalAlignment.Center;wheelStack.Children.Add(wheelResult);
         spin.Click+=(s,e)=>{spin.IsEnabled=false;var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};int ticks=0;timer.Tick+=(ts,te)=>{ticks++;wheelFace.RenderTransform=new RotateTransform(ticks*35);if(ticks>=18){timer.Stop();var prize=wheelRewards[Random.Shared.Next(wheelRewards.Length)];if(!playerRewards.ContainsKey(sorted[0].Name))playerRewards[sorted[0].Name]=new List<string>();playerRewards[sorted[0].Name].Add(prize);SavePlayerRewards();wheelResult.Text="🎉 "+sorted[0].Name+" kazandı: "+prize+" (sonraki oyunda envanterinde)";spin.Content="ÖDÜL KAZANILDI";}};timer.Start();};
