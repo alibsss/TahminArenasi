@@ -205,14 +205,14 @@ public partial class MainWindow : Window
     }
     void UsePlayerReward(string owner,string reward){
         if(!playerRewards.TryGetValue(owner,out var items)||!items.Remove(reward))return;int idx=(roundStarter+turn)%players.Count;string message="Ödül kullanıldı.";
-        int Rival(){var rivals=Enumerable.Range(0,players.Count).Where(i=>i!=idx).ToList();if(rivals.Count==0)return idx;var choice=MessageBox.Show("İlk rakibe uygulansın mı?\\n\\n"+players[rivals[0]],"Rakip seçimi",MessageBoxButton.YesNoCancel,MessageBoxImage.Question);return choice==MessageBoxResult.Yes?rivals[0]:idx;}
+        int Rival(){var rivals=Enumerable.Range(0,players.Count).Where(i=>i!=idx).ToList();if(rivals.Count==0)return -1;var choice=MessageBox.Show(players[rivals[0]]+" oyuncusuna uygulansın mı?\\n\\nEvet: uygula\\nHayır veya İptal: vazgeç","Rakip seçimi",MessageBoxButton.YesNoCancel,MessageBoxImage.Question);return choice==MessageBoxResult.Yes?rivals[0]:-1;}
         switch(reward){
             case "+2 PUAN":scores[idx]+=2;message="2 puan kazandın.";break;
             case "+5 PUAN":scores[idx]+=5;message="5 puan kazandın.";break;
             case "-5 PUAN":scores[idx]-=5;message="5 puan kaybettin.";break;
-            case "RAKİP -2 PUAN":case "RAKİP -3 PUAN":{int target=Rival();int loss=reward.Contains("-3")?3:2;scores[target]-=loss;message=players[target]+" oyuncusundan "+loss+" puan düşüldü.";break;}
+            case "RAKİP -2 PUAN":case "RAKİP -3 PUAN":{int target=Rival();if(target<0){items.Add(reward);message="İşlem iptal edildi; ödül envanterinde kaldı.";}else{int loss=reward.Contains("-3")?3:2;scores[target]-=loss;message=players[target]+" oyuncusundan "+loss+" puan düşüldü.";}break;}
             case "X2 PUAN":doubleNextRound.Add(idx);message="Bu soruda kazanacağın puan iki katına çıkacak.";break;
-            case "PUAN TRANSFERİ":{int target=Rival();if(target!=idx){scores[idx]+=2;scores[target]-=2;message=players[target]+" oyuncusundan 2 puan aldın.";}break;}
+            case "PUAN TRANSFERİ":{int target=Rival();if(target<0){items.Add(reward);message="İşlem iptal edildi; ödül envanterinde kaldı.";}else{scores[idx]+=2;scores[target]-=2;message=players[target]+" oyuncusundan 2 puan aldın.";}break;}
             case "İPUCU":case "GÜÇLÜ İPUCU":{double a=gameQuestions[round].a;double step=reward=="İPUCU"?100:10;double low=Math.Floor(a/step)*step;message=$"Cevap {low:N0} ile {low+step:N0} arasında.";break;}
             case "SORU DEĞİŞTİRME":{var pool=bank.Where(q=>!usedQuestionKeys.Contains(QuestionKey(q))&&!gameQuestions.Take(round+1).Any(x=>QuestionKey(x)==QuestionKey(q))).ToList();if(pool.Count>0){var q=pool[Random.Shared.Next(pool.Count)];gameQuestions[round]=q;questionText!.Text=q.q;categoryText!.Text=q.c.ToUpperInvariant();message="Soru değiştirildi.";}else message="Yeni soru bulunamadı.";break;}
             case "+10 SANİYE":if(secondsPerTurn>0){timeLeft+=10;timerText!.Text=$"00:{timeLeft:00}";message="10 saniye eklendi.";}else message="Süre sınırsız olduğu için süre bonusu kullanılmadı.";break;
