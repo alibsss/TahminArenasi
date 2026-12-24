@@ -1,0 +1,24 @@
+TAHMIN ARENASI - YENI GIRIS EKRANI GUNCELLEMESI
+
+Bu paket mevcut WPF/.NET 8 Windows projesinin kaynak kodudur. Yeni ana ekran; koyu lacivert-mavi arka plan, turkuaz vurgular, büyük karşılama alanı, özet kartları ve daha düzenli oyun kurulum paneli içerir. Kategori butonları ve mevcut oyun akışı korunmuştur.
+
+DERLEME
+1. ZIP'i tamamen ayiklayin.
+2. PowerShell'i Tahmin_Arenasi_Yerel_Windows_Uygulamasi klasöründe açin.
+3. Su komutu calistirin:
+   dotnet publish .\TahminArenasi.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+4. EXE dosyasi bin\Release\net8.0-windows\win-x64\publish klasörüne yazilir.
+
+GUNCELLEME
+Yeni EXE'yi eski EXE'nin yerine koyabilirsiniz. Eski oyun kayıtları ve ayarlar %AppData%\TahminArenasi klasöründe tutulur. Bu klasörü silmeyin; silerseniz kayıtlarınız sıfırlanır.
+
+NOT
+Bu paket kaynak projedir; burada Windows üzerinde derlenmiş bir EXE/kurulum sihirbazi üretilmemiştir. .NET 8 SDK ve Windows gerekir.
+
+
+GÜNCELLEME NOTLARI – 22.12.2026
+- Soru havuzu genişletildi ve yinelenen kayıtlar temizlendi.
+- Oyun soruları kategoriler arasında dengeli dağıtılır; aynı tip soruların peş peşe gelmesi azaltılır.
+- Ayarlar bölümünden 1–5. sıra puanları değiştirilebilir. Son sıra 0 puan alır.
+- Son 5 saniyede ayrı uyarı sesi çalar. Cevap kilitleme sesi farklı kalır.
+- Güncelleme sonrası eski kullanıcı soru havuzunun üzerine yeni paket içindeki questions.json dosyası kopyalanır.
