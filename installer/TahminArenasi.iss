@@ -1,14 +1,14 @@
-#define MyAppName "Tahmin Arenasi 1.2"
-#define MyAppVersion "1.2.0"
+#define MyAppName "Tahmin Arenasi 1.3"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "Tahmin Arenasi"
 #define MyAppExeName "TahminArenasi.exe"
 
 [Setup]
-AppId={{A21C8D9E-2F74-4A7C-9B31-1D5F6E8A2042}
+AppId={{B31D9EAF-3A85-4B8D-AC42-2E6A7F9B3153}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\Tahmin Arenasi 1.2
+DefaultDirName={autopf}\Tahmin Arenasi 1.3
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\installer-output
