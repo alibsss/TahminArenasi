@@ -1,12 +1,15 @@
-name: Windows build and question-bank validation
+name: Windows build, validation and installer
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  build-installer:
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -32,9 +35,22 @@ jobs:
       - name: Publish Windows x64
         run: dotnet publish .\Tahmin_Arenasi_Yerel_Windows_Uygulamasi\TahminArenasi.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 
-      - name: Upload publish package
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc ".\installer\TahminArenasi.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: TahminArenasi-Windows-x64
-          path: Tahmin_Arenasi_Yerel_Windows_Uygulamasi/bin/Release/net8.0-windows/win-x64/publish/
+          name: TahminArenasi-Kurulum-x64
+          path: installer-output/TahminArenasi_Kurulum_v1.1.0_x64.exe
           if-no-files-found: error
+          retention-days: 30
