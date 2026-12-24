@@ -55,7 +55,65 @@ public partial class MainWindow : Window
     void LoadPreferences(){try{var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(dataDir,"settings.json")));if(p!=null){secondsPerTurn=p.Seconds;darkTheme=p.Dark;soundsEnabled=p.Sounds;musicEnabled=p.Music;doubleFinal=p.DoubleFinal;countdownSoundsEnabled=p.CountdownSounds; if(p.RankPoints!=null && p.RankPoints.Length>0){rankPoints=Enumerable.Range(0,10).Select(i=>i<p.RankPoints.Length?p.RankPoints[i]:0).ToArray();}}}catch{}}
     void SavePreferences(){Directory.CreateDirectory(dataDir);File.WriteAllText(Path.Combine(dataDir,"settings.json"),JsonSerializer.Serialize(new Preferences{Seconds=secondsPerTurn,Dark=darkTheme,Sounds=soundsEnabled,Music=musicEnabled,DoubleFinal=doubleFinal,CountdownSounds=countdownSoundsEnabled,RankPoints=rankPoints},new JsonSerializerOptions{WriteIndented=true}));}
     void ApplyTheme(){Background=Bg; if(Root!=null){Root.Background=darkTheme?new LinearGradientBrush(new GradientStopCollection{new GradientStop(ColorFrom("#090F1D"),0),new GradientStop(ColorFrom("#111B31"),0.55),new GradientStop(ColorFrom("#17213A"),1)},35):new LinearGradientBrush(ColorFrom("#F4F6FB"),ColorFrom("#E8EDF7"),35);}}
-    void LoadBank(){try{var user=Path.Combine(dataDir,"questions.json");var bundled=Path.Combine(AppContext.BaseDirectory,"questions.json");var userBank=File.Exists(user)?JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(user))??new():new List<Question>();var bundledBank=File.Exists(bundled)?JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(bundled))??new():new List<Question>();var merged=userBank.Concat(bundledBank).Where(x=>!string.IsNullOrWhiteSpace(x.q)).GroupBy(x=>QuestionKey(x),StringComparer.Ordinal).Select(g=>g.First()).ToList();bank=merged.Where(x=>!new[]{"Zihin hesabı","Ölçü birimleri","Matematik"}.Contains(x.c,StringComparer.OrdinalIgnoreCase)).ToList();if(!Directory.Exists(dataDir))Directory.CreateDirectory(dataDir);File.WriteAllText(user,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));}catch{MessageBox.Show("Soru havuzu okunamadı.");bank=new();}}
+    List<Question> ReadQuestionList(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return new List<Question>();
+            return JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(path)) ?? new List<Question>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("Soru dosyası okunamadı: " + path + " | " + ex.Message);
+            return new List<Question>();
+        }
+    }
+
+    void LoadBank()
+    {
+        var user = Path.Combine(dataDir, "questions.json");
+        var bundled = Path.Combine(AppContext.BaseDirectory, "questions.json");
+        var userBank = ReadQuestionList(user);
+        var bundledBank = ReadQuestionList(bundled);
+
+        // Kurulumda içerik dosyası yanlışlıkla kopyalanmamış olsa bile gömülü yedekten yükle.
+        if (bundledBank.Count == 0)
+        {
+            try
+            {
+                using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("TahminArenasi.questions.json");
+                if (stream != null)
+                {
+                    using var reader = new StreamReader(stream);
+                    bundledBank = JsonSerializer.Deserialize<List<Question>>(reader.ReadToEnd()) ?? new List<Question>();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Gömülü soru havuzu okunamadı: " + ex.Message);
+            }
+        }
+
+        var source = userBank.Concat(bundledBank)
+            .Where(x => x != null && !string.IsNullOrWhiteSpace(x.q))
+            .GroupBy(x => QuestionKey(x), StringComparer.Ordinal)
+            .Select(g => g.First())
+            .ToList();
+
+        if (source.Count == 0)
+        {
+            // Boş/bozuk dosya mevcut soru havuzunun üzerine yazılmasın.
+            bank = new List<Question>();
+            MessageBox.Show("Soru havuzu yüklenemedi. Kurulum dosyasındaki questions.json bulunamadı veya okunamadı. Mevcut kullanıcı soru dosyan korunmuştur.", "Soru havuzu hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        bank = source.Where(x => !new[] { "Zihin hesabı", "Ölçü birimleri", "Matematik" }.Contains(x.c, StringComparer.OrdinalIgnoreCase)).ToList();
+        Directory.CreateDirectory(dataDir);
+        var temp = user + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(bank, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temp, user, true);
+    }
     static string QuestionKey(Question q) => string.Concat((q.q ?? "").ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")).Where(char.IsLetterOrDigit));
     void LoadUsedQuestions(){try{var f=Path.Combine(dataDir,"used_questions.json");if(File.Exists(f))usedQuestionKeys=JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(f))??new(StringComparer.Ordinal);}catch{usedQuestionKeys=new(StringComparer.Ordinal);}}
     void SaveUsedQuestions(){try{Directory.CreateDirectory(dataDir);var f=Path.Combine(dataDir,"used_questions.json");var temp=f+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(usedQuestionKeys.OrderBy(x=>x).ToList(),new JsonSerializerOptions{WriteIndented=true}));File.Move(temp,f,true);}catch(Exception ex){MessageBox.Show("Soru geçmişi kaydedilemedi: "+ex.Message);}}
