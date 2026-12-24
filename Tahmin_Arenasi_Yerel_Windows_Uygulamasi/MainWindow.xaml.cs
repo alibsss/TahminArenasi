@@ -519,7 +519,7 @@ public partial class MainWindow : Window
         return result;
     }
 
-    void ShowGame(){Root.Children.Clear();page=NewPage();page.Background=new LinearGradientBrush(new GradientStopCollection{new GradientStop(ColorFrom("#17133D"),0),new GradientStop(ColorFrom("#172B55"),.55),new GradientStop(ColorFrom("#102E42"),1)},35);Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=Disabled});page.Children.Add(Header());
+    void ShowGame(){Root.Children.Clear();page=NewPage();page.Background=new LinearGradientBrush(new GradientStopCollection{new GradientStop(ColorFrom("#17133D"),0),new GradientStop(ColorFrom("#172B55"),.55),new GradientStop(ColorFrom("#102E42"),1)},35);Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());
         var headGrid=new Grid{Margin=new Thickness(0,8,0,16)};
         questionStage=new Border{CornerRadius=new CornerRadius(22),Padding=new Thickness(22),BorderThickness=new Thickness(2),BorderBrush=BrushFrom("#8B7CFF"),Background=new LinearGradientBrush(ColorFrom("#302B72"),ColorFrom("#155A86"),35),Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=ColorFrom("#6B5CFF"),BlurRadius=24,ShadowDepth=0,Opacity=.45}};
         var questionContent=new StackPanel();
