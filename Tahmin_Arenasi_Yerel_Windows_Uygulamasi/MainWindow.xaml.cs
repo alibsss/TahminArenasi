@@ -111,7 +111,7 @@ public partial class MainWindow : Window
         var setupLayout = new Grid();
         setupLayout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         setupLayout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var setupScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = true, PanningMode = PanningMode.Vertical, Content = page };
+        var setupScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = true, Content = page };
         ScrollViewer.SetVerticalScrollBarVisibility(setupScroll, ScrollBarVisibility.Auto);
         Grid.SetRow(setupScroll, 0); setupLayout.Children.Add(setupScroll);
         Root.Children.Add(setupLayout);
