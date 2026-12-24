@@ -142,9 +142,13 @@ public partial class MainWindow : Window
         var customQuestion=InputBox("Sorunu yaz (ör. Everest Dağı kaç metredir?)"); customQuestion.Margin=new Thickness(0,0,0,6); s.Children.Add(customQuestion);
         var customAnswer=InputBox("Gerçek sayısal cevap"); customAnswer.Margin=new Thickness(0,0,0,6); s.Children.Add(customAnswer);
         var addCustom=ActionButton("+ SORUYU SORU HAVUZUNA EKLE",false); addCustom.Click+=(a,e)=>{
-            if(string.IsNullOrWhiteSpace(customQuestion.Text)||!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var answer)){MessageBox.Show("Soru ve geçerli sayısal cevap gir.");return;}
-            var q=new Question{c=string.IsNullOrWhiteSpace(customCategory.Text)?"Özel sorular":customCategory.Text.Trim(),q=customQuestion.Text.Trim(),a=answer}; bank.Add(q);
-            var user=Path.Combine(dataDir,"questions.json");File.WriteAllText(user,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));MessageBox.Show("Soru eklendi.");
+            if(string.IsNullOrWhiteSpace(customQuestion.Text)||!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var answer)&&!double.TryParse(customAnswer.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out answer)){MessageBox.Show("Soru ve geçerli sayısal cevap gir.");return;}
+            var category=string.IsNullOrWhiteSpace(customCategory.Text)?"Özel sorular":customCategory.Text.Trim();
+            var q=new Question{c=category,q=customQuestion.Text.Trim(),a=answer};
+            if(bank.Any(x=>QuestionKey(x)==QuestionKey(q))){MessageBox.Show("Bu soru havuzda zaten bulunuyor.");return;}
+            bank.Add(q);
+            try{var user=Path.Combine(dataDir,"questions.json");var temp=user+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));File.Move(temp,user,true);selectedCategories.Add(category);MessageBox.Show("Soru kaydedildi. Yeni oyunda kategori olarak seçebilirsin.");}
+            catch(Exception ex){bank.Remove(q);MessageBox.Show("Soru kaydedilemedi: "+ex.Message);}
         }; s.Children.Add(addCustom);
         var utilityRow=new WrapPanel{Margin=new Thickness(0,10,0,0)};var backup=ActionButton("YEDEK OLUŞTUR",false);backup.Click+=(a,e)=>ExportBackup();utilityRow.Children.Add(backup);var fav=ActionButton($"FAVORİ SORULAR ({favoriteQuestions.Count})",false);fav.Margin=new Thickness(8,0,0,0);fav.Click+=(a,e)=>MessageBox.Show(favoriteQuestions.Count==0?"Henüz favori soru yok.":string.Join("\n\n",favoriteQuestions),"Favori sorular");utilityRow.Children.Add(fav);var resetHistory=ActionButton("SORU GEÇMİŞİNİ SIFIRLA",false);resetHistory.Margin=new Thickness(8,0,0,0);resetHistory.Click+=(a,e)=>ResetUsedQuestions();utilityRow.Children.Add(resetHistory);s.Children.Add(utilityRow);
         var back=ActionButton("← OYUN KURULUMUNA DÖN",true);back.Margin=new Thickness(0,18,0,0);back.Click+=(a,e)=>{SavePreferences();ApplyTheme();ShowSetup();};s.Children.Add(back);
