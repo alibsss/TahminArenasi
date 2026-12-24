@@ -282,6 +282,21 @@ public partial class MainWindow : Window
         var i=Text(icon,28,Accent,true);i.VerticalAlignment=VerticalAlignment.Center;Grid.SetColumn(i,1);g.Children.Add(i);b.Child=g;return b;
     }
     void RefreshCategoryButtons(){foreach(var b in categoryButtons){bool on=selectedCategories.Contains((string)b.Tag);b.Background=on?BrushFrom("#5145A8"):Panel;b.Foreground=on?BrushFrom("#FFFFFF"):TextMain;b.BorderBrush=on?BrushFrom("#A99EFF"):BrushFrom("#34415E");b.BorderThickness=new Thickness(on?1.5:1);}}
+    void ResetPlayerProgress()
+    {
+        if (MessageBox.Show("Oyuncu isimleri, skorlar, istatistikler, sanal bakiyeler, market envanterleri ve kazanılmış ödüller silinecek. Soru bankası ve soru kategorileri korunacak. Devam edilsin mi?", "Oyuncu verilerini sıfırla", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try
+        {
+            foreach (var file in new[] { playerNamesPath, dataPath, Path.Combine(dataDir,"player_stats.json"), Path.Combine(dataDir,"player_rewards.json"), Path.Combine(dataDir,"player_profiles.json"), Path.Combine(dataDir,"economy.json") })
+                if (File.Exists(file)) File.Delete(file);
+            previousPlayerNames.Clear(); stats.Clear(); playerRewards.Clear(); profiles.Clear(); playerBalances.Clear();
+            SavePlayerNames(); SaveStats(); SavePlayerRewards(); SaveEconomy(); SaveProfiles();
+            MessageBox.Show("Oyuncu ilerlemesi ve market verileri sıfırlandı. Soru bankası ve kategoriler korundu.", "Sıfırlama tamamlandı", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowSettings();
+        }
+        catch (Exception ex) { MessageBox.Show("Sıfırlama tamamlanamadı: " + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
     void ShowSettings()
     {
         Root.Children.Clear();
@@ -371,6 +386,11 @@ public partial class MainWindow : Window
 
         Section("KAZANILAN ÖDÜLLER","Her oyuncunun ödülleri burada ayrı ayrı görünür; tek tek veya topluca silebilirsin.",s=>{
             RenderRewardInventory(s);
+        });
+
+        Section("OYUNCU VERİLERİNİ SIFIRLA","İsimleri, skorları, bakiyeleri ve market satın alımlarını temizler. Soru bankası ve kategoriler korunur.",s=>{
+            var reset=ActionButton("OYUNCU VERİLERİNİ SIFIRLA",false); reset.Height=40; reset.FontSize=11; reset.Foreground=Brushes.White; reset.Background=BrushFrom("#B83B52"); reset.BorderBrush=reset.Background;
+            reset.Click+=(a,e)=>ResetPlayerProgress(); s.Children.Add(reset);
         });
 
         Section("YEDEK VE GEÇMİŞ","Oyun verilerini koru ve soru geçmişini yönet.",s=>{
