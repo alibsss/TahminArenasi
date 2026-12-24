@@ -107,7 +107,14 @@ public partial class MainWindow : Window
     void Sound(string file){if(!soundsEnabled)return;try{var p=Path.Combine(AppContext.BaseDirectory,file);if(File.Exists(p))new SoundPlayer(p).Play();else SystemSounds.Asterisk.Play();}catch{SystemSounds.Asterisk.Play();}}
 
     void ShowSetup(){
-        StopTimer(); Root.Children.Clear(); page=NewPage(); page.Margin=new Thickness(28,18,28,22); Root.Children.Add(page);
+        StopTimer(); Root.Children.Clear(); page=NewPage(); page.Margin=new Thickness(28,18,28,22);
+        var setupLayout = new Grid();
+        setupLayout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        setupLayout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var setupScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = true, PanningMode = PanningMode.Vertical, Content = page };
+        ScrollViewer.SetVerticalScrollBarVisibility(setupScroll, ScrollBarVisibility.Auto);
+        Grid.SetRow(setupScroll, 0); setupLayout.Children.Add(setupScroll);
+        Root.Children.Add(setupLayout);
         // Üst gezinme çubuğu
         var nav=new Grid{Margin=new Thickness(0,0,0,18)};
         nav.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
@@ -201,7 +208,12 @@ public partial class MainWindow : Window
         var cats=new WrapPanel{Margin=new Thickness(0,10,0,5)};categoryButtons.Clear();var allCats=bank.Select(x=>x.c).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x).ToList();foreach(var c in allCats){var b=ActionButton(c,true);b.Tag=c;b.Height=34;b.FontSize=11;b.Padding=new Thickness(11,3,11,3);b.Margin=new Thickness(0,0,7,7);b.Click+=(s,e)=>{var key=(string)((Button)s!).Tag;if(!selectedCategories.Add(key))selectedCategories.Remove(key);RefreshCategoryButtons();};categoryButtons.Add(b);cats.Children.Add(b);}if(selectedCategories.Count==0)foreach(var c in allCats)selectedCategories.Add(c);
         var catScroll=new ScrollViewer{Content=cats,Height=122,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};right.Children.Add(catScroll);RefreshCategoryButtons();
         var catFooter=new TextBlock{Text=$"{selectedCategories.Count} kategori seçili  ·  {bank.Count:N0} soru hazır",Foreground=Muted,FontSize=11,Margin=new Thickness(0,2,0,0)};right.Children.Add(catFooter);
-        var start=ActionButton("▶   YARIŞMAYI BAŞLAT",true);start.Height=54;start.FontSize=16;start.Margin=new Thickness(0,14,0,0);start.Background=new LinearGradientBrush(ColorFrom("#18CBB8"),ColorFrom("#2878F0"),0);start.Foreground=BrushFrom("#071525");start.Click+=(s,e)=>StartGame();right.Children.Add(start);
+        var start=ActionButton("▶   YARIŞMAYI BAŞLAT",true);
+        start.Height=54; start.FontSize=16; start.Margin=new Thickness(18,8,18,10);
+        start.Background=new LinearGradientBrush(ColorFrom("#18CBB8"),ColorFrom("#2878F0"),0);
+        start.Foreground=BrushFrom("#071525"); start.FontWeight=FontWeights.Bold;
+        start.Click+=(s,e)=>StartGame();
+        Grid.SetRow(start,1); setupLayout.Children.Add(start);
     }
 
     Color ColorFrom(string c)=>(Color)ColorConverter.ConvertFromString(c);
