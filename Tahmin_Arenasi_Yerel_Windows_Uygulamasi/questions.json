@@ -15431,11 +15431,6 @@
   },
   {
     "c": "Doğa ve Hayvanlar",
-    "q": "Bir örümceğin kaç bacağı vardır?",
-    "a": 8
-  },
-  {
-    "c": "Doğa ve Hayvanlar",
     "q": "Arıların kaç kanadı vardır?",
     "a": 4
   },
@@ -15531,11 +15526,6 @@
   },
   {
     "c": "Yemek ve Mutfak",
-    "q": "Bir kilogram kaç gramdır?",
-    "a": 1000
-  },
-  {
-    "c": "Yemek ve Mutfak",
     "q": "Bir saat kaç dakikadır?",
     "a": 60
   },
@@ -15576,11 +15566,6 @@
   },
   {
     "c": "Ekonomi ve Günlük Yaşam",
-    "q": "Bir futbol maçının normal süresi kaç dakikadır?",
-    "a": 90
-  },
-  {
-    "c": "Ekonomi ve Günlük Yaşam",
     "q": "Bir gün kaç saniyedir?",
     "a": 86400
   },
@@ -15588,11 +15573,6 @@
     "c": "Ekonomi ve Günlük Yaşam",
     "q": "Bir saat kaç saniyedir?",
     "a": 3600
-  },
-  {
-    "c": "Ekonomi ve Günlük Yaşam",
-    "q": "Bir kilometre kaç metredir?",
-    "a": 1000
   },
   {
     "c": "Ekonomi ve Günlük Yaşam",
@@ -15671,11 +15651,6 @@
   },
   {
     "c": "Dünya ve Coğrafya",
-    "q": "Nil Nehri’nin uzunluğu yaklaşık kaç kilometredir?",
-    "a": 6650
-  },
-  {
-    "c": "Dünya ve Coğrafya",
     "q": "Sahra Çölü yaklaşık kaç milyon kilometrekare alana sahiptir?",
     "a": 9.2
   },
@@ -15683,5 +15658,410 @@
     "c": "Dünya ve Coğrafya",
     "q": "Dünyada kaç okyanus kabul edilir?",
     "a": 5
+  },
+  {
+    "c": "Bilim",
+    "q": "Periyodik tabloda bugün kabul edilen element sayısı kaçtır?",
+    "a": 118
+  },
+  {
+    "c": "Bilim",
+    "q": "Oksijen elementinin atom numarası kaçtır?",
+    "a": 8
+  },
+  {
+    "c": "Bilim",
+    "q": "Karbon elementinin atom numarası kaçtır?",
+    "a": 6
+  },
+  {
+    "c": "Bilim",
+    "q": "Altın elementinin atom numarası kaçtır?",
+    "a": 79
+  },
+  {
+    "c": "Bilim",
+    "q": "Gümüş elementinin atom numarası kaçtır?",
+    "a": 47
+  },
+  {
+    "c": "Bilim",
+    "q": "Demir elementinin atom numarası kaçtır?",
+    "a": 26
+  },
+  {
+    "c": "Bilim",
+    "q": "Sodyum elementinin atom numarası kaçtır?",
+    "a": 11
+  },
+  {
+    "c": "Bilim",
+    "q": "Su molekülü toplam kaç atomdan oluşur?",
+    "a": 3
+  },
+  {
+    "c": "Bilim",
+    "q": "Standart atmosfer basıncında saf su kaç santigrat derecede donar?",
+    "a": 0
+  },
+  {
+    "c": "Bilim",
+    "q": "Mutlak sıfır kaç santigrat dereceye karşılık gelir?",
+    "a": -273.15
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "İnsan kalbinde kaç odacık bulunur?",
+    "a": 4
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "İnsan kulağındaki küçük kemikçiklerin sayısı kaçtır?",
+    "a": 3
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "İnsanın yaygın kabul edilen toplam süt dişi sayısı kaçtır?",
+    "a": 20
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "Yetişkin bir insanda genellikle kaç kalıcı diş bulunur?",
+    "a": 32
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "İnsanın her hücresindeki çekirdek DNA'sı kaç kromozom taşır?",
+    "a": 46
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "İnsan vücudunda kaç akciğer bulunur?",
+    "a": 2
+  },
+  {
+    "c": "İnsan Vücudu",
+    "q": "İnsan beyninin ortalama ağırlığı yaklaşık kaç gramdır?",
+    "a": 1400
+  },
+  {
+    "c": "Uzay",
+    "q": "Dünya'nın doğal uydusu kaç tanedir?",
+    "a": 1
+  },
+  {
+    "c": "Uzay",
+    "q": "Işığın Güneş'ten Dünya'ya ulaşması yaklaşık kaç dakika sürer?",
+    "a": 8.3
+  },
+  {
+    "c": "Uzay",
+    "q": "Uluslararası Uzay İstasyonu Dünya çevresindeki bir turunu yaklaşık kaç dakikada tamamlar?",
+    "a": 90
+  },
+  {
+    "c": "Uzay",
+    "q": "Mars'ın doğal uydularının sayısı kaçtır?",
+    "a": 2
+  },
+  {
+    "c": "Uzay",
+    "q": "Venüs'ün kendi ekseni etrafındaki dönüşü yaklaşık kaç Dünya günü sürer?",
+    "a": 243
+  },
+  {
+    "c": "Tarih",
+    "q": "Berlin Duvarı hangi yılda yıkılmaya başladı?",
+    "a": 1989
+  },
+  {
+    "c": "Tarih",
+    "q": "Titanik hangi yılda battı?",
+    "a": 1912
+  },
+  {
+    "c": "Tarih",
+    "q": "Birleşmiş Milletler hangi yılda kuruldu?",
+    "a": 1945
+  },
+  {
+    "c": "Tarih",
+    "q": "Amerika Birleşik Devletleri Bağımsızlık Bildirgesi hangi yılda kabul edildi?",
+    "a": 1776
+  },
+  {
+    "c": "Tarih",
+    "q": "Magna Carta hangi yılda mühürlendi?",
+    "a": 1215
+  },
+  {
+    "c": "Tarih",
+    "q": "Türkiye Büyük Millet Meclisi ilk kez hangi yılda açıldı?",
+    "a": 1920
+  },
+  {
+    "c": "Tarih",
+    "q": "İnsanlığın Ay'a ilk insanlı inişi hangi yılda gerçekleşti?",
+    "a": 1969
+  },
+  {
+    "c": "Tarih",
+    "q": "İlk başarılı Wright Kardeşler motorlu uçuşu hangi yılda gerçekleşti?",
+    "a": 1903
+  },
+  {
+    "c": "Spor",
+    "q": "Voleybolda bir takım sahada aynı anda kaç oyuncuyla bulunur?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Hentbolda bir takım sahada kaleci dahil kaç oyuncuyla oynar?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Rugby union oyununda bir takım sahada kaç oyuncuyla yer alır?",
+    "a": 15
+  },
+  {
+    "c": "Spor",
+    "q": "Beyzbolda savunma yapan takım sahada kaç oyuncu bulundurur?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Bir Yaz Olimpiyatı normal koşullarda kaç yılda bir düzenlenir?",
+    "a": 4
+  },
+  {
+    "c": "Spor",
+    "q": "Çim hokeyinde bir takım sahada kaleci dahil kaç oyuncuyla oynar?",
+    "a": 11
+  },
+  {
+    "c": "Sinema",
+    "q": "İlk Akademi Ödülleri töreni hangi yılda düzenlendi?",
+    "a": 1929
+  },
+  {
+    "c": "Sinema",
+    "q": "Pamuk Prenses ve Yedi Cüceler filmi hangi yılda gösterime girdi?",
+    "a": 1937
+  },
+  {
+    "c": "Sinema",
+    "q": "İlk Star Wars filmi hangi yılda gösterime girdi?",
+    "a": 1977
+  },
+  {
+    "c": "Sinema",
+    "q": "Jaws filmi hangi yılda gösterime girdi?",
+    "a": 1975
+  },
+  {
+    "c": "Sinema",
+    "q": "Avatar filminin ilk gösterim yılı kaçtır?",
+    "a": 2009
+  },
+  {
+    "c": "Sinema",
+    "q": "Yüzüklerin Efendisi: Yüzük Kardeşliği filmi hangi yılda gösterime girdi?",
+    "a": 2001
+  },
+  {
+    "c": "Müzik",
+    "q": "The Beatles grubu Liverpool'da hangi yılda kuruldu?",
+    "a": 1960
+  },
+  {
+    "c": "Müzik",
+    "q": "Eurovision Şarkı Yarışması ilk kez hangi yılda düzenlendi?",
+    "a": 1956
+  },
+  {
+    "c": "Teknoloji",
+    "q": "Facebook hangi yılda kuruldu?",
+    "a": 2004
+  },
+  {
+    "c": "Teknoloji",
+    "q": "Google hangi yılda kuruldu?",
+    "a": 1998
+  },
+  {
+    "c": "Teknoloji",
+    "q": "Windows 95 hangi yılda piyasaya çıktı?",
+    "a": 1995
+  },
+  {
+    "c": "Teknoloji",
+    "q": "Spotify müzik platformu hangi yılda kullanıma açıldı?",
+    "a": 2008
+  },
+  {
+    "c": "Edebiyat",
+    "q": "Küçük Prens kitabı ilk kez hangi yılda yayımlandı?",
+    "a": 1943
+  },
+  {
+    "c": "Edebiyat",
+    "q": "Don Kişot romanının ilk bölümü hangi yılda yayımlandı?",
+    "a": 1605
+  },
+  {
+    "c": "Mimari ve Yapılar",
+    "q": "Eyfel Kulesi hangi yılda tamamlandı ve açıldı?",
+    "a": 1889
+  },
+  {
+    "c": "Mimari ve Yapılar",
+    "q": "Londra'daki London Eye hangi yılda halka açıldı?",
+    "a": 2000
+  },
+  {
+    "c": "Mimari ve Yapılar",
+    "q": "Pisa Kulesi'nin yüksekliği yaklaşık kaç metredir?",
+    "a": 56
+  },
+  {
+    "c": "Mimari ve Yapılar",
+    "q": "Japonya'daki Fuji Dağı'nın yüksekliği kaç metredir?",
+    "a": 3776
+  },
+  {
+    "c": "Mimari ve Yapılar",
+    "q": "Golden Gate Köprüsü hangi yılda hizmete açıldı?",
+    "a": 1937
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Baykal Gölü'nün bilinen en derin noktası yaklaşık kaç metredir?",
+    "a": 1642
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Büyük Kanyon'un uzunluğu yaklaşık kaç kilometredir?",
+    "a": 446
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Türkiye'de kaç il bulunmaktadır?",
+    "a": 81
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Türkiye'nin kara sınırı olan komşu ülke sayısı kaçtır?",
+    "a": 8
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Ölü Deniz'in yüzeyi deniz seviyesinin yaklaşık kaç metre altındadır?",
+    "a": 430
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Bir mavi balinanın boyu yaklaşık en fazla kaç metreye ulaşabilir?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Çitanın kısa mesafede ulaşabildiği hız yaklaşık saatte kaç kilometredir?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Filin gebelik süresi yaklaşık kaç aydır?",
+    "a": 22
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Bir bal arısı saniyede yaklaşık kaç kez kanat çırpabilir?",
+    "a": 200
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "İmparator pengueninin boyu yaklaşık kaç santimetreye ulaşabilir?",
+    "a": 120
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Dev sekoya ağaçları yaklaşık kaç metre yüksekliğe ulaşabilir?",
+    "a": 85
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Bir devekuşunun her ayağında kaç parmak bulunur?",
+    "a": 2
+  },
+  {
+    "c": "Ekonomi ve Günlük Yaşam",
+    "q": "Euro banknot ve madeni paraları hangi yılda dolaşıma girdi?",
+    "a": 2002
+  },
+  {
+    "c": "Ekonomi ve Günlük Yaşam",
+    "q": "Olimpik yüzme havuzunun uzunluğu kaç metredir?",
+    "a": 50
+  },
+  {
+    "c": "Oyunlar",
+    "q": "Pac-Man ilk kez hangi yılda yayımlandı?",
+    "a": 1980
+  },
+  {
+    "c": "Oyunlar",
+    "q": "Tetris ilk kez hangi yılda geliştirildi?",
+    "a": 1984
+  },
+  {
+    "c": "Sanat ve Kültür",
+    "q": "Louvre Müzesi halka müze olarak hangi yılda açıldı?",
+    "a": 1793
+  },
+  {
+    "c": "Sanat ve Kültür",
+    "q": "İlk Venedik Bienali hangi yılda düzenlendi?",
+    "a": 1895
+  },
+  {
+    "c": "Dünya",
+    "q": "Dünya'nın ekvatoral çapı yaklaşık kaç kilometredir?",
+    "a": 12756
+  },
+  {
+    "c": "Dünya",
+    "q": "Dünya'nın kutuplar arası çapı yaklaşık kaç kilometredir?",
+    "a": 12714
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir su molekülünde kaç hidrojen atomu bulunur?",
+    "a": 2
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir su molekülünde kaç oksijen atomu bulunur?",
+    "a": 1
+  },
+  {
+    "c": "Spor",
+    "q": "Basketbolda serbest atış çizgisinden kullanılan atış kaç puandır?",
+    "a": 1
+  },
+  {
+    "c": "Spor",
+    "q": "Bir futbol takımının sahada kaleci dahil oyuncu sayısı kaçtır?",
+    "a": 11
+  },
+  {
+    "c": "Kültür",
+    "q": "Modern Nobel Ödülleri ilk kez hangi yılda verildi?",
+    "a": 1901
+  },
+  {
+    "c": "Dünya",
+    "q": "Dünyanın en büyük sıcak çölü Sahra'nın alanı yaklaşık kaç milyon kilometrekaredir?",
+    "a": 9.2
   }
 ]
