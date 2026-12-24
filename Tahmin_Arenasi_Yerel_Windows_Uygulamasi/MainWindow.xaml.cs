@@ -48,7 +48,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
+        InitializeComponent(); Root.AddHandler(TextBox.TextChangedEvent, new TextChangedEventHandler(ForceUppercaseInput), true); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
         LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); LoadEconomy(); LoadProfiles(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
@@ -89,6 +89,15 @@ public partial class MainWindow : Window
     {
         var tr=System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
         return (value??"").Trim().ToUpper(tr);
+    }
+    void ForceUppercaseInput(object? sender, TextChangedEventArgs e)
+    {
+        if (e.OriginalSource is not TextBox input) return;
+        var upper = input.Text.ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+        if (input.Text == upper) return;
+        int caret = input.CaretIndex;
+        input.Text = upper;
+        input.CaretIndex = Math.Min(caret, input.Text.Length);
     }
     void LoadFavorites(){try{var f=Path.Combine(dataDir,"favorites.json");if(File.Exists(f))favoriteQuestions=JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(f))??new();}catch{favoriteQuestions=new();}}
     void SaveFavorites(){File.WriteAllText(Path.Combine(dataDir,"favorites.json"),JsonSerializer.Serialize(favoriteQuestions,new JsonSerializerOptions{WriteIndented=true}));}
@@ -342,13 +351,19 @@ public partial class MainWindow : Window
 
     void StartGame(){
         players=nameBoxes.Select((x,i)=>string.IsNullOrWhiteSpace(x.Text)?$"OYUNCU {i+1}":NormalizePlayerName(x.Text)).ToList();
+        if(players.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=players.Count)
+        {
+            MessageBox.Show("Aynı oyuncu adı bir maçta iki kez kullanılamaz. İsimleri kontrol et.","Oyuncu isimleri",MessageBoxButton.OK,MessageBoxImage.Warning);
+            return;
+        }
         foreach(var player in players)
             if(!previousPlayerNames.Contains(player,StringComparer.OrdinalIgnoreCase))
                 previousPlayerNames.Add(player);
         previousPlayerNames=previousPlayerNames.Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase).ToList();
         SavePlayerNames();
-        if(players.Select(x=>x.ToLowerInvariant()).Distinct().Count()!=players.Count){MessageBox.Show("Oyuncu isimleri farklı olmalı.");return;}
+        foreach(var player in players) EnsureProfile(player);
+        SaveProfiles();
         if(!CollectPlayerBets()) return;
         economySettled=false;
         totalRounds=int.Parse(questionCountBox?.SelectedItem?.ToString()??"10");
