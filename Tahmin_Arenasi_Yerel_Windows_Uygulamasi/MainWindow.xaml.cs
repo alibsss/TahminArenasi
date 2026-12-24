@@ -287,7 +287,7 @@ public partial class MainWindow : Window
         if (MessageBox.Show("Oyuncu isimleri, skorlar, istatistikler, sanal bakiyeler, market envanterleri ve kazanılmış ödüller silinecek. Soru bankası ve soru kategorileri korunacak. Devam edilsin mi?", "Oyuncu verilerini sıfırla", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
         {
-            foreach (var file in new[] { playerNamesPath, dataPath, Path.Combine(dataDir,"player_stats.json"), Path.Combine(dataDir,"player_rewards.json"), Path.Combine(dataDir,"player_profiles.json"), Path.Combine(dataDir,"economy.json") })
+            foreach (var file in new[] { playerNamesPath, dataPath, Path.Combine(dataDir,"player_stats.json"), Path.Combine(dataDir,"player_rewards.json"), Path.Combine(dataDir,"player_profiles.json"), economyPath })
                 if (File.Exists(file)) File.Delete(file);
             previousPlayerNames.Clear(); stats.Clear(); playerRewards.Clear(); profiles.Clear(); playerBalances.Clear();
             SavePlayerNames(); SaveStats(); SavePlayerRewards(); SaveEconomy(); SaveProfiles();
