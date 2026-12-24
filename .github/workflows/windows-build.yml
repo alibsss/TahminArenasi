@@ -1,0 +1,40 @@
+name: Windows build and question-bank validation
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Validate question bank
+        shell: pwsh
+        run: |
+          $path = "Tahmin_Arenasi_Yerel_Windows_Uygulamasi/questions.json"
+          $items = Get-Content $path -Raw | ConvertFrom-Json
+          $keys = @($items | ForEach-Object { ([string]$_.q).ToLowerInvariant() -replace '[^\p{L}\p{N}]', '' })
+          $unique = @($keys | Sort-Object -Unique)
+          if ($keys.Count -ne $unique.Count) {
+            throw "Duplicate question text found: $($keys.Count - $unique.Count) duplicates."
+          }
+          Write-Host "Validated $($items.Count) unique question records."
+
+      - name: Publish Windows x64
+        run: dotnet publish .\Tahmin_Arenasi_Yerel_Windows_Uygulamasi\TahminArenasi.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+
+      - name: Upload publish package
+        uses: actions/upload-artifact@v4
+        with:
+          name: TahminArenasi-Windows-x64
+          path: Tahmin_Arenasi_Yerel_Windows_Uygulamasi/bin/Release/net8.0-windows/win-x64/publish/
+          if-no-files-found: error
