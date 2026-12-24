@@ -50,7 +50,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: TahminArenasi-Kurulum-x64
-          path: installer-output/TahminArenasi_Kurulum_v1.3.0_x64.exe
+          name: TAHMIN-ARENASI-1.3-YENI-KURULUM
+          path: installer-output/TAHMİN_ARENASI_1.3.0_YENİ_KURULUM_x64.exe
           if-no-files-found: error
           retention-days: 30
