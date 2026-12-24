@@ -15,6 +15,7 @@ public partial class MainWindow
 
     static readonly MarketItem[] MarketCatalog =
     {
+        new("av00","Standart Avatar","🙂",0,"avatar","Ücretsiz başlangıç avatarı"), new("fr00","Standart Çerçeve","▫️",0,"frame","Ücretsiz başlangıç çerçevesi"), new("ef00","Efekt Yok","—",0,"effect","Standart görünüm"),
         new("av01","Kâşif","🧭",100,"avatar","Meraklı gezgin"), new("av02","Şampiyon","🏆",150,"avatar","Zafer ruhu"),
         new("av03","Tilki","🦊",200,"avatar","Kurnaz ve hızlı"), new("av04","Kurt","🐺",250,"avatar","Gece avcısı"),
         new("av05","Aslan","🦁",300,"avatar","Cesur lider"), new("av06","Panda","🐼",150,"avatar","Sakin güç"),
@@ -61,6 +62,7 @@ public partial class MainWindow
         if (!profiles.TryGetValue(name, out var profile))
         {
             profile = new PlayerProfile();
+            profile.Owned.Add("av00"); profile.Owned.Add("fr00"); profile.Owned.Add("ef00");
             profiles[name] = profile;
             if (!playerBalances.ContainsKey(name)) playerBalances[name] = 200;
         }
