@@ -161,56 +161,147 @@ public partial class MainWindow
 
     void ShowMarket()
     {
-        var root = new StackPanel { Margin = new Thickness(26, 20, 26, 24) };
-        root.Children.Add(Header());
-        root.Children.Add(TitleBlock("KOZMETİK DÜKKÂNI", "🛍 TAHMİN MARKET", "Avatar, çerçeve ve sıra efektlerini sanal paranla satın al. Sahip olduğun ürünler kaybolmaz."));
-        var playerBox = new ComboBox { ItemsSource = previousPlayerNames.ToList(), SelectedIndex = previousPlayerNames.Count > 0 ? 0 : -1, Height = 40, Width = 260, Background = Panel, Foreground = TextMain };
-        root.Children.Add(Text("ALIŞVERİŞ YAPAN OYUNCU", 11, Accent, true)); root.Children.Add(playerBox);
-        var balanceText = Text("", 16, BrushFrom("#FFD783"), true); root.Children.Add(balanceText);
-        var catalog = new StackPanel();
-        var scroll = new ScrollViewer { Content = catalog, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        root.Children.Add(scroll);
+        // Tek bir ana kaydırma alanı: pencere boyutu ne olursa olsun alt menüye erişilebilir.
+        var page = new StackPanel { Margin = new Thickness(26, 20, 26, 26) };
+        page.Children.Add(Header());
+        page.Children.Add(TitleBlock("OYUNCU KOZMETİKLERİ", "TAHMİN MARKET", "Avatarını, profil çerçeveni ve sıra efektini ayrı ayrı seç. Satın aldıkların hesabında kalıcıdır."));
+
+        var backTop = ActionButton("← ANA MENÜ", false);
+        backTop.HorizontalAlignment = HorizontalAlignment.Left;
+        backTop.Margin = new Thickness(0, 0, 0, 14);
+        backTop.Click += (s, e) => ShowSetup();
+        page.Children.Add(backTop);
+
+        var controls = new Grid { Margin = new Thickness(0, 0, 0, 16) };
+        controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        controls.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        controls.Children.Add(Text("ALIŞVERİŞ YAPAN OYUNCU", 11, Accent, true));
+        var playerBox = new ComboBox { ItemsSource = previousPlayerNames.ToList(), SelectedIndex = previousPlayerNames.Count > 0 ? 0 : -1, Height = 40, Width = 260, Background = Panel, Foreground = TextMain, FontSize = 14, VerticalContentAlignment = VerticalAlignment.Center };
+        Grid.SetColumn(playerBox, 1); controls.Children.Add(playerBox);
+        page.Children.Add(controls);
+
+        var balanceCard = Card();
+        balanceCard.Padding = new Thickness(16, 12, 16, 12);
+        balanceCard.Margin = new Thickness(0, 0, 0, 18);
+        var balanceText = Text("BAKİYE: —", 16, BrushFrom("#E7C77A"), true);
+        balanceCard.Child = balanceText;
+        page.Children.Add(balanceCard);
+
+        var columns = new Grid();
+        for (int i = 0; i < 3; i++)
+            columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var groups = new[] { ("avatar", "AVATARLAR", "Oyuncu kimliğini seç"), ("frame", "ÇERÇEVELER", "Profiline özel görünüm"), ("effect", "SIRA EFEKTLERİ", "Sıra sende olduğunda") };
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var section = new Border { Background = Panel, BorderBrush = BrushFrom("#34415E"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(12), Margin = new Thickness(i == 0 ? 0 : 7, 0, i == 2 ? 0 : 7, 12), VerticalAlignment = VerticalAlignment.Top };
+            var sectionStack = new StackPanel();
+            section.Child = sectionStack;
+            sectionStack.Children.Add(Text(groups[i].Item2, 15, Accent, true));
+            sectionStack.Children.Add(Text(groups[i].Item3, 10, Muted, false));
+            var list = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+            sectionStack.Children.Add(list);
+            Grid.SetColumn(section, i);
+            columns.Children.Add(section);
+            // Listeyi Refresh içinde doldurmak için kategori panelini sakla.
+            section.Tag = list;
+        }
+        page.Children.Add(columns);
+
+        var backBottom = ActionButton("← ANA MENÜYE DÖN", false);
+        backBottom.Margin = new Thickness(0, 8, 0, 0);
+        backBottom.Click += (s, e) => ShowSetup();
+        page.Children.Add(backBottom);
+
         void Refresh()
         {
-            catalog.Children.Clear();
-            if (playerBox.SelectedItem is not string name) { balanceText.Text = "Önce oyuncu ekle."; return; }
-            var p = EnsureProfile(name);
-            balanceText.Text = "BAKİYE: " + (playerBalances.TryGetValue(name, out var b) ? b : 200).ToString("N0") + " TL";
-            foreach (var group in new[] { ("avatar", "PROFİL RESİMLERİ"), ("frame", "ÇERÇEVELER"), ("effect", "SIRA EFEKTLERİ") })
+            foreach (var g in groups)
+                ((StackPanel)((Border)columns.Children[Array.IndexOf(groups, g)]).Tag).Children.Clear();
+
+            if (playerBox.SelectedItem is not string name)
             {
-                catalog.Children.Add(Text(group.Item2, 15, Accent, true));
-                var grid = new UniformGrid { Columns = 3, Margin = new Thickness(0, 5, 0, 14) };
-                foreach (var item in MarketCatalog.Where(x => x.Kind == group.Item1))
+                balanceText.Text = "Önce oyuncu ekle.";
+                return;
+            }
+
+            var profile = EnsureProfile(name);
+            balanceText.Text = "KULLANILABİLİR BAKİYE   ·   " + (playerBalances.TryGetValue(name, out var b) ? b : 200).ToString("N0") + " TL";
+
+            for (int i = 0; i < groups.Length; i++)
+            {
+                var list = (StackPanel)((Border)columns.Children[i]).Tag;
+                foreach (var item in MarketCatalog.Where(x => x.Kind == groups[i].Item1))
                 {
-                    bool owned = p.Owned.Contains(item.Id);
-                    var card = Card(); card.Margin = new Thickness(0, 0, 8, 8); card.Padding = new Thickness(12);
-                    var box = new StackPanel();
-                    box.Children.Add(Text(item.Icon + "  " + item.Name, 14, TextMain, true));
-                    box.Children.Add(Text(item.Description, 10, Muted, false));
-                    box.Children.Add(Text(item.Price.ToString("N0") + " TL", 12, BrushFrom("#FFD783"), true));
-                    var action = ActionButton(owned ? "SAHİPSİN · KUŞAN" : "SATIN AL", !owned); action.Height = 32; action.FontSize = 10; action.Margin = new Thickness(0, 5, 0, 0); box.Children.Add(action);
+                    bool owned = profile.Owned.Contains(item.Id);
+                    bool equipped = item.Id == profile.AvatarId || item.Id == profile.FrameId || item.Id == profile.EffectId;
+                    var card = new Border
+                    {
+                        Background = BrushFrom(darkTheme ? "#101A2C" : "#F7F8FC"),
+                        BorderBrush = BrushFrom(equipped ? "#8B7CFF" : "#34415E"),
+                        BorderThickness = new Thickness(equipped ? 2 : 1),
+                        CornerRadius = new CornerRadius(12),
+                        Padding = new Thickness(11),
+                        Margin = new Thickness(0, 0, 0, 9)
+                    };
+                    var content = new StackPanel();
+                    card.Child = content;
+                    var top = new Grid();
+                    top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(42) });
+                    top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    var icon = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(10), Background = BrushFrom("#202D48"), Child = Text(item.Icon, 20, TextMain, true), VerticalAlignment = VerticalAlignment.Top };
+                    Grid.SetColumn(icon, 0); top.Children.Add(icon);
+                    var title = new StackPanel();
+                    title.Children.Add(Text(item.Name, 12, TextMain, true));
+                    title.Children.Add(Text(item.Description, 9, Muted, false));
+                    Grid.SetColumn(title, 1); top.Children.Add(title);
+                    content.Children.Add(top);
+                    var priceRow = new Grid { Margin = new Thickness(0, 9, 0, 0) };
+                    priceRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    priceRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    var price = Text(item.Price == 0 ? "ÜCRETSİZ" : item.Price.ToString("N0") + " TL", 11, BrushFrom("#E7C77A"), true);
+                    priceRow.Children.Add(price);
+                    if (equipped)
+                    {
+                        var state = Text("KUŞANILDI", 9, Accent, true); Grid.SetColumn(state, 1); priceRow.Children.Add(state);
+                    }
+                    else if (owned)
+                    {
+                        var state = Text("SAHİPSİN", 9, BrushFrom("#63C7A3"), true); Grid.SetColumn(state, 1); priceRow.Children.Add(state);
+                    }
+                    content.Children.Add(priceRow);
+                    var action = ActionButton(equipped ? "KULLANILIYOR" : owned ? "KUŞAN" : "SATIN AL", !equipped);
+                    action.Height = 32; action.FontSize = 10; action.Margin = new Thickness(0, 9, 0, 0);
+                    action.IsEnabled = !equipped;
+                    content.Children.Add(action);
                     action.Click += (s, e) =>
                     {
                         if (!owned)
                         {
                             int balance = playerBalances.TryGetValue(name, out var current) ? current : 200;
-                            if (balance < item.Price) { MessageBox.Show("Bu ürün için yeterli sanal paran yok."); return; }
-                            playerBalances[name] = balance - item.Price; p.Owned.Add(item.Id);
+                            if (balance < item.Price) { MessageBox.Show("Bu ürün için yeterli sanal paran yok.", "Tahmin Market", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                            playerBalances[name] = balance - item.Price;
+                            profile.Owned.Add(item.Id);
                         }
-                        if (item.Kind == "avatar") { p.AvatarId = item.Id; p.AvatarIcon = item.Icon; }
-                        else if (item.Kind == "frame") p.FrameId = item.Id;
-                        else p.EffectId = item.Id;
-                        SaveProfiles(); Refresh();
+                        if (item.Kind == "avatar") { profile.AvatarId = item.Id; profile.AvatarIcon = item.Icon; }
+                        else if (item.Kind == "frame") profile.FrameId = item.Id;
+                        else profile.EffectId = item.Id;
+                        SaveProfiles();
+                        Refresh();
                     };
-                    card.Child = box; grid.Children.Add(card);
+                    list.Children.Add(card);
                 }
-                catalog.Children.Add(grid);
             }
         }
+
         playerBox.SelectionChanged += (s, e) => Refresh();
-        var back = ActionButton("← ANA MENÜ", false); back.Margin = new Thickness(0, 10, 0, 0); back.Click += (s, e) => ShowSetup();
-        root.Children.Add(back);
-        Root.Children.Clear(); Root.Children.Add(root); Refresh();
+        Root.Children.Clear();
+        Root.Children.Add(new ScrollViewer
+        {
+            Content = page,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            CanContentScroll = true
+        });
+        Refresh();
     }
 
     void ShowActiveProfile(string name)
