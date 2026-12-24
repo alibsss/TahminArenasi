@@ -12,7 +12,7 @@ namespace TahminArenasi;
 
 public partial class MainWindow
 {
-    readonly string profilesPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "player_profiles.json");
+    readonly string profilesPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "player_profiles.json");
     readonly Dictionary<string, PlayerProfile> profiles = new(StringComparer.OrdinalIgnoreCase);
     Border? activeProfileCard;
     readonly record struct MarketItem(string Id, string Name, string Icon, int Price, string Kind, string Description);
@@ -158,8 +158,8 @@ public partial class MainWindow
             if (picker.ShowDialog(dlg) != true) return;
             try
             {
-                var folder=Path.Combine(dataDir,"avatars"); Directory.CreateDirectory(folder);
-                var target=Path.Combine(folder, NormalizePlayerName(name).Replace(" ","_") + Path.GetExtension(picker.FileName).ToLowerInvariant());
+                var folder=System.IO.Path.Combine(dataDir,"avatars"); Directory.CreateDirectory(folder);
+                var target=System.IO.Path.Combine(folder, NormalizePlayerName(name).Replace(" ","_") + System.IO.Path.GetExtension(picker.FileName).ToLowerInvariant());
                 File.Copy(picker.FileName,target,true); p.CustomAvatarPath=target; SaveProfiles();
                 MessageBox.Show("Profil fotoğrafı kaydedildi. Bu fotoğraf bu cihazdaki oyuncu profilinde kullanılacak.");
             }
