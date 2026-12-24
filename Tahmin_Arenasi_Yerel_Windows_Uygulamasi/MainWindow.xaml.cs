@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     Dictionary<string, PlayerStats> stats = new();
     HashSet<string> selectedCategories = new(StringComparer.OrdinalIgnoreCase);
     int round, turn, totalRounds, roundStarter, secondsPerTurn = 20, timeLeft;
+    readonly HashSet<int> eliminatedPlayers = new();
+    readonly Dictionary<int,int> teamAssignments = new();
     string gameMode = "Klasik"; bool isPaused = false; HashSet<string> favoriteQuestions = new(StringComparer.Ordinal);
     HashSet<string> usedQuestionKeys = new(StringComparer.Ordinal);
     bool darkTheme = true, soundsEnabled = true, musicEnabled = false, doubleFinal = true, countdownSoundsEnabled = true;
@@ -179,7 +181,7 @@ public partial class MainWindow : Window
         }
         playerCountBox.SelectionChanged+=(s,e)=>RebuildNames();RebuildNames();
         left.Children.Add(Label("SORU SAYISI"));questionCountBox=new ComboBox{ItemsSource=new[]{"10","20","30","50","100"},SelectedItem="10",Height=40,FontSize=15,Margin=new Thickness(0,6,0,10),Background=BrushFrom("#17263A"),Foreground=TextMain};left.Children.Add(questionCountBox);
-        left.Children.Add(Label("OYUN MODU"));var modeBox=new ComboBox{ItemsSource=new[]{"Klasik","Risk (2x puan)","Maraton"},SelectedItem=gameMode,Height=40,FontSize=15,Margin=new Thickness(0,6,0,0),Background=BrushFrom("#17263A"),Foreground=TextMain};modeBox.SelectionChanged+=(a,e)=>gameMode=modeBox.SelectedItem?.ToString()??"Klasik";left.Children.Add(modeBox);
+        left.Children.Add(Label("OYUN MODU"));var modeBox=new ComboBox{ItemsSource=new[]{"Klasik","Risk (2x puan)","Maraton","Zamana Karşı","Hayatta Kalma","Eleme","Takım","Turnuva","Özel"},SelectedItem=gameMode,Height=40,FontSize=15,Margin=new Thickness(0,6,0,0),Background=BrushFrom("#17263A"),Foreground=TextMain};modeBox.SelectionChanged+=(a,e)=>gameMode=modeBox.SelectedItem?.ToString()??"Klasik";left.Children.Add(modeBox);
 
         var right=new StackPanel();Grid.SetColumn(right,1);grid.Children.Add(right);
         right.Children.Add(Text("02  ·  KATEGORİLER",12,Accent,true));right.Children.Add(Text("Hangi konularda yarışmak istiyorsunuz?",17,TextMain,true));
@@ -340,7 +342,15 @@ public partial class MainWindow : Window
             .OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase).ToList();
         SavePlayerNames();
         if(players.Select(x=>x.ToLowerInvariant()).Distinct().Count()!=players.Count){MessageBox.Show("Oyuncu isimleri farklı olmalı.");return;}
-        totalRounds=int.Parse(questionCountBox?.SelectedItem?.ToString()??"10");if(gameMode=="Maraton")totalRounds=Math.Max(totalRounds,50);
+        totalRounds=int.Parse(questionCountBox?.SelectedItem?.ToString()??"10");
+        eliminatedPlayers.Clear(); teamAssignments.Clear();
+        if(gameMode=="Maraton" || gameMode=="Hayatta Kalma" || gameMode=="Eleme")totalRounds=Math.Max(totalRounds,50);
+        if(gameMode=="Zamana Karşı")secondsPerTurn=Math.Max(5,secondsPerTurn);
+        if(gameMode=="Takım")
+        {
+            if(players.Count<4 || players.Count%2!=0){MessageBox.Show("Takım modu için 4, 6, 8 veya 10 oyuncu gerekir.");return;}
+            for(int i=0;i<players.Count;i++)teamAssignments[i]=i%2;
+        }
         var available=bank.Where(x=>selectedCategories.Contains(x.c)).ToList();
         if(available.Count==0){MessageBox.Show("Seçtiğiniz kategorilerde soru bulunamadı.");return;}
         var fresh=available.Where(q=>!usedQuestionKeys.Contains(QuestionKey(q))).ToList();
@@ -399,8 +409,14 @@ public partial class MainWindow : Window
         var sc=Card();scoreCard=sc;sc.Padding=new Thickness(14);Grid.SetColumn(sc,1);cols.Children.Add(sc);var ss=new StackPanel();sc.Child=ss;ss.Children.Add(Text("PUAN TABLOSU",15,TextMain,true));scorePanel=Text("",14,Muted,false);ss.Children.Add(scorePanel);revealPanel=Card();revealPanel.Padding=new Thickness(10);revealPanel.Margin=new Thickness(0,10,0,0);revealPanel.Visibility=Visibility.Collapsed;ss.Children.Add(revealPanel);
     }
     void TogglePause(Button button){if(turnTimer==null && secondsPerTurn>0 && !isPaused)return;if(!isPaused){turnTimer?.Stop();isPaused=true;button.Content="▶ DEVAM ET";notice!.Text="Oyun duraklatıldı.";guessBox!.IsEnabled=false;submitButton!.IsEnabled=false;}else{isPaused=false;button.Content="Ⅱ DURAKLAT";guessBox!.IsEnabled=true;submitButton!.IsEnabled=true;turnTimer?.Start();notice!.Text="Devam ediyor.";}}
-    void LoadRound(){StopTimer();isPaused=false;if(round>=totalRounds){FinishGame();return;}turn=0;roundStarter=(roundStarterOffset+round)%players.Count;guesses=Enumerable.Repeat<double?>(null,players.Count).ToList();var q=gameQuestions[round];questionText!.Text=q.q;categoryText!.Text=q.c.ToUpperInvariant();roundText!.Text=$"SORU {round+1} / {totalRounds}   ·   BU TUR BAŞLAYAN: {players[roundStarter]}"+(doubleFinal&&round==totalRounds-1?"   ·   FİNAL 2X":"");revealPanel!.Visibility=Visibility.Collapsed;if(scoreCard!=null)scoreCard.Visibility=((round+1)%5==0)?Visibility.Visible:Visibility.Collapsed;UpdateScores();ShowTurn();}
-    void ShowTurn(){turnName!.Text=players[(roundStarter+turn)%players.Count];RenderTurnRewards();guessBox!.Text="";guessBox.IsEnabled=true;submitButton!.IsEnabled=true;notice!.Text="";nextTurnButton!.Visibility=Visibility.Collapsed;StartTimer();}
+    void LoadRound(){StopTimer();isPaused=false;if(round>=totalRounds || ((gameMode=="Hayatta Kalma" || gameMode=="Eleme") && eliminatedPlayers.Count>=players.Count-1)){FinishGame();return;}turn=0;roundStarter=(roundStarterOffset+round)%players.Count;guesses=Enumerable.Repeat<double?>(null,players.Count).ToList();var q=gameQuestions[round];questionText!.Text=q.q;categoryText!.Text=q.c.ToUpperInvariant();roundText!.Text=$"SORU {round+1} / {totalRounds}   ·   BU TUR BAŞLAYAN: {players[roundStarter]}"+(doubleFinal&&round==totalRounds-1?"   ·   FİNAL 2X":"");revealPanel!.Visibility=Visibility.Collapsed;if(scoreCard!=null)scoreCard.Visibility=((round+1)%5==0)?Visibility.Visible:Visibility.Collapsed;UpdateScores();ShowTurn();}
+    void ShowTurn()
+    {
+        while(turn<players.Count && eliminatedPlayers.Contains((roundStarter+turn)%players.Count))turn++;
+        if(turn>=players.Count){RevealRound();return;}
+        int current=(roundStarter+turn)%players.Count;
+        turnName!.Text=players[current]+(gameMode=="Takım"?(teamAssignments[current]==0?" · MAVİ TAKIM":" · TURUNCU TAKIM"):"");
+        RenderTurnRewards();guessBox!.Text="";guessBox.IsEnabled=true;submitButton!.IsEnabled=true;notice!.Text="";nextTurnButton!.Visibility=Visibility.Collapsed;StartTimer();}
     void RenderTurnRewards(){
         if(rewardPanel==null)return;rewardPanel.Children.Clear();int playerIndex=(roundStarter+turn)%players.Count;string owner=players[playerIndex];
         if(!playerRewards.TryGetValue(owner,out var items)||items.Count==0){rewardPanel.Children.Add(Text("🔒 Bu oyuncunun kullanılabilir avantajı yok.",11,Muted,false));return;}
@@ -428,7 +444,7 @@ public partial class MainWindow : Window
     void StopTimer(){if(turnTimer!=null){turnTimer.Stop();turnTimer=null;}}
     void SubmitGuess(bool timeout=false){if(!double.TryParse(guessBox!.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.GetCultureInfo("tr-TR"),out var value)&&!double.TryParse(guessBox.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out value)){if(!timeout)MessageBox.Show("Lütfen geçerli bir sayı girin.");return;}StopTimer();int idx=(roundStarter+turn)%players.Count;guesses[idx]=value;guessBox.IsEnabled=false;submitButton!.IsEnabled=false;notice!.Text=$"{players[idx]} cevabını kilitledi.";Sound("lock.wav");if(turn<players.Count-1)nextTurnButton!.Visibility=Visibility.Visible;else RevealRound();}
     void NextTurn(){turn++;ShowTurn();}
-    void RevealRound(){StopTimer();Sound("reveal.wav");double answer=gameQuestions[round].a;var ranked=players.Select((n,i)=>new Result(n,guesses[i]!.Value,Math.Abs(guesses[i]!.Value-answer),i)).OrderBy(x=>x.Diff).ToList();var pts=rankPoints;double? last=null;int rank=-1;foreach(var r in ranked){if(last==null||r.Diff!=last.Value)rank=ranked.IndexOf(r);r.Points=pts[Math.Min(rank,pts.Length-1)];if(doubleFinal&&round==totalRounds-1)r.Points*=2;if(gameMode.StartsWith("Risk",StringComparison.OrdinalIgnoreCase))r.Points*=2;if(doubleNextRound.Contains(r.Index))r.Points*=2;scores[r.Index]+=r.Points;last=r.Diff;}revealPanel!.Visibility=Visibility.Visible;var box=new StackPanel();revealPanel.Child=box;box.Children.Add(Text($"GERÇEK CEVAP: {answer:N2}",17,TextMain,true));foreach(var r in ranked)box.Children.Add(Text($"{ranked.IndexOf(r)+1}. {r.Name}: {r.Guess:N2}  (+{r.Points})",12,TextMain,true));var next=ActionButton(round==totalRounds-1?"ŞAMPİYONU GÖR 🏆":"SONRAKİ SORU →",true);next.Height=40;next.Margin=new Thickness(0,8,0,0);next.Click+=(s,e)=>{round++;LoadRound();};box.Children.Add(next);doubleNextRound.Clear();UpdateScores();}
+    void RevealRound(){StopTimer();Sound("reveal.wav");double answer=gameQuestions[round].a;var ranked=players.Select((n,i)=>new { Name=n, Guess=guesses[i], Index=i }).Where(x=>x.Guess.HasValue && !eliminatedPlayers.Contains(x.Index)).Select(x=>new Result(x.Name,x.Guess!.Value,Math.Abs(x.Guess.Value-answer),x.Index)).OrderBy(x=>x.Diff).ToList();var pts=rankPoints;double? last=null;int rank=-1;foreach(var r in ranked){if(last==null||r.Diff!=last.Value)rank=ranked.IndexOf(r);r.Points=pts[Math.Min(rank,pts.Length-1)];if(doubleFinal&&round==totalRounds-1)r.Points*=2;if(gameMode.StartsWith("Risk",StringComparison.OrdinalIgnoreCase))r.Points*=2;if(doubleNextRound.Contains(r.Index))r.Points*=2;scores[r.Index]+=r.Points;last=r.Diff;}revealPanel!.Visibility=Visibility.Visible;var box=new StackPanel();revealPanel.Child=box;box.Children.Add(Text($"GERÇEK CEVAP: {answer:N2}",17,TextMain,true));foreach(var r in ranked)box.Children.Add(Text($"{ranked.IndexOf(r)+1}. {r.Name}: {r.Guess:N2}  (+{r.Points})",12,TextMain,true));var next=ActionButton(round==totalRounds-1?"ŞAMPİYONU GÖR 🏆":"SONRAKİ SORU →",true);next.Height=40;next.Margin=new Thickness(0,8,0,0);next.Click+=(s,e)=>{round++;LoadRound();};box.Children.Add(next);doubleNextRound.Clear();UpdateScores();}
     void UpdateScores(){if(scorePanel!=null)scorePanel.Text=string.Join("\n\n",players.Select((p,i)=>$"{p}     {scores[i]} puan"));if(scoreCard!=null)scoreCard.Visibility=((round+1)%5==0)?Visibility.Visible:Visibility.Collapsed;}
 
     void ResolveTieBreak()
