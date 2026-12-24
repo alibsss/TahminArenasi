@@ -37,10 +37,10 @@ public partial class MainWindow
         new("fr13","Gökkuşağı","🌈",500,"frame","Renk geçişli"), new("fr14","Gölge","🌑",450,"frame","Karanlık aura"),
         new("fr15","Çiçek","🌸",250,"frame","Bahar motifli"), new("fr16","Mekanik","⚙️",700,"frame","Metal dişliler"),
         new("fr17","Rün","🔮",850,"frame","Kadim semboller"), new("fr18","Güneş","☀️",600,"frame","Işıltılı halka"),
-        new("fr19","Kutup","🧊",900,"frame","Buzlu kenarlar"), new("fr20","Efsane","✨",1250,"frame","Özel ışık efekti"),
+        new("fr19","Kutup","🧊",900,"frame","Buzlu kenarlar"), new("fr20","Efsane","✨",1250,"frame","Özel ışık efekti"),\n        new("fr21","Dövme Demir","⚒",620,"frame","Koyu dövme demir, perçinli kenar"), new("fr22","Bakır Ustalığı","♨",680,"frame","Sıcak bakır ve oksit detayları"),\n        new("fr23","Kadim Ahşap","✥",420,"frame","Oyma ahşap ve damar dokusu"), new("fr24","Granit","⬡",480,"frame","Çatlak taş ve kaya dokusu"),\n        new("fr25","Karbon Yarığı","裂",820,"frame","Karbon lifleri ve beyaz enerji çatlakları"), new("fr26","Yakut","◆",900,"frame","Kırmızı değerli taş kakmalar"),\n        new("fr27","Buz Elması","❖",980,"frame","Keskin kristal ve soğuk parıltı"), new("fr28","Kraliyet Altını","♛",1150,"frame","Katmanlı altın işlemeler"),
         new("ef01","Alev Efekti","🔥",500,"effect","Sıranda alev parıltısı"), new("ef02","Buz Efekti","❄️",550,"effect","Buz kristali parıltısı"),
         new("ef03","Şimşek Efekti","⚡",650,"effect","Elektrik kıvılcımları"), new("ef04","Ağ Efekti","🕸️",700,"effect","Örümcek ağı parıltısı"),
-        new("ef05","Elmas Efekti","💎",1000,"effect","Kristal parıltıları"), new("ef06","Galaksi Efekti","🌌",1500,"effect","Yıldızlı aura")
+        new("ef05","Elmas Efekti","💎",1000,"effect","Kristal parıltıları"), new("ef06","Galaksi Efekti","🌌",1500,"effect","Yıldızlı aura"), new("ef07","Kıvılcım Yağmuru","✧",720,"effect","Sıra boyunca yükselen kıvılcımlar"), new("ef08","Buz Buharı","❄",760,"effect","Soğuk sis ve buz zerrecikleri"), new("ef09","Beyaz Enerji","✦",880,"effect","Çatlaklardan yayılan enerji"), new("ef10","Kor Patlaması","🔥",940,"effect","Aralıklı alev patlamaları")
     };
 
     void LoadProfiles()
@@ -161,47 +161,97 @@ public partial class MainWindow
 
     FrameworkElement BuildCosmeticPreview(MarketItem item)
     {
-        var accent = item.Kind switch
+        string material = item.Id switch
         {
-            "avatar" => item.Id switch { "av02" or "av05" or "av18" => "#E9B94F", "av04" => "#75DDFB", "av10" or "av17" => "#B58BFF", "av19" => "#FF713D", _ => "#4DA9FF" },
-            "frame" => item.Id switch { "fr01" or "fr11" => "#FF713D", "fr02" or "fr19" => "#75DDFB", "fr03" or "fr10" => "#5A9BFF", "fr06" or "fr18" => "#F5D64E", "fr08" or "fr15" => "#67D69A", "fr09" or "fr17" or "fr20" => "#B58BFF", _ => "#E9A7FF" },
-            _ => item.Id switch { "ef01" => "#FF713D", "ef02" => "#75DDFB", "ef03" => "#F5D64E", "ef05" => "#8BDFFF", _ => "#B58BFF" }
+            "fr01" or "ef01" => "fire",
+            "fr02" or "fr19" or "ef02" => "ice",
+            "fr03" or "ef03" => "steel",
+            "fr05" => "diamond",
+            "fr06" => "gold",
+            "fr07" => "silver",
+            "fr08" => "emerald",
+            "fr09" => "galaxy",
+            "fr11" => "copper",
+            "fr16" => "iron",
+            "fr21" => "iron",
+            "fr22" => "copper",
+            "fr23" => "wood",
+            "fr24" => "stone",
+            "fr25" => "carbon",
+            "fr26" => "ruby",
+            "fr27" => "diamond",
+            "fr28" => "gold",
+            _ => item.Kind == "effect" ? item.Id switch { "ef01" => "fire", "ef02" => "ice", "ef03" => "steel", "ef05" => "diamond", _ => "galaxy" } : "avatar"
         };
-        var shell = new Border
+        var palette = material switch
         {
-            Height = 112, CornerRadius = new CornerRadius(12),
-            Background = new LinearGradientBrush(ColorFrom("#24395D"), ColorFrom("#101A2D"), 35),
-            Margin = new Thickness(0, 0, 0, 9), ClipToBounds = true
+            "fire" => new[] { "#FF3D16", "#FF9A32", "#65190F" },
+            "ice" => new[] { "#E8FFFF", "#55D9FF", "#164A80" },
+            "steel" => new[] { "#F3F7FF", "#879CB7", "#27364C" },
+            "iron" => new[] { "#C2CCD8", "#667487", "#202B3A" },
+            "copper" => new[] { "#FFD0A0", "#C87542", "#63331F" },
+            "wood" => new[] { "#E8B878", "#89552E", "#3C2418" },
+            "stone" => new[] { "#D6D8DF", "#777F8E", "#343A48" },
+            "carbon" => new[] { "#F8FFFF", "#526071", "#080D16" },
+            "diamond" => new[] { "#FFFFFF", "#7CEBFF", "#3263B8" },
+            "gold" => new[] { "#FFF3A5", "#D99A20", "#6C4210" },
+            "silver" => new[] { "#FFFFFF", "#AEBBD0", "#56657B" },
+            "emerald" => new[] { "#B7FFD8", "#13B879", "#07543D" },
+            "ruby" => new[] { "#FFD1E0", "#D51D59", "#650D35" },
+            "galaxy" => new[] { "#F1D7FF", "#9B62FF", "#29134F" },
+            _ => new[] { "#FFD66B", "#5E91FF", "#182B55" }
         };
-        var canvas = new Grid();
-        shell.Child = canvas;
-        var glow = new Border
+        var shell = new Border { Height = 142, CornerRadius = new CornerRadius(14), Margin = new Thickness(0,0,0,9), ClipToBounds = true,
+            Background = new LinearGradientBrush(ColorFrom("#0A1020"), ColorFrom("#1E3150"), 35) };
+        var stage = new Grid(); shell.Child = stage;
+        var halo = new Ellipse { Width = 112, Height = 112, Fill = new RadialGradientBrush(ColorFrom(palette[1]), ColorFrom("#07101F")), Opacity = .42,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        stage.Children.Add(halo);
+        if (item.Kind == "avatar")
         {
-            Width = 82, Height = 82, CornerRadius = new CornerRadius(41),
-            BorderThickness = new Thickness(item.Kind == "frame" ? 7 : 2),
-            BorderBrush = new LinearGradientBrush(ColorFrom(accent), ColorFrom("#FFFFFF"), 35),
-            Background = item.Kind == "frame" ? Brushes.Transparent : new RadialGradientBrush(ColorFrom(accent), ColorFrom("#111A2B")),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
-        };
-        canvas.Children.Add(glow);
-        var inner = new Border
-        {
-            Width = item.Kind == "frame" ? 58 : 68, Height = item.Kind == "frame" ? 58 : 68,
-            CornerRadius = new CornerRadius(40),
-            BorderThickness = new Thickness(item.Kind == "frame" ? 2 : 0),
-            BorderBrush = new SolidColorBrush(ColorFrom(accent)),
-            Background = item.Kind == "frame" ? new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)) : new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = item.Icon, FontSize = item.Kind == "avatar" ? 39 : 29, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = ColorFrom(accent), BlurRadius = 16, ShadowDepth = 0, Opacity = 0.9 } }
-        };
-        canvas.Children.Add(inner);
-        if (item.Kind == "frame")
-        {
-            var crown = new TextBlock { Text = "✦", FontSize = 22, Foreground = new SolidColorBrush(ColorFrom(accent)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) };
-            canvas.Children.Add(crown);
+            var portrait = new Border { Width = 86, Height = 86, CornerRadius = new CornerRadius(43), BorderThickness = new Thickness(3),
+                BorderBrush = new LinearGradientBrush(ColorFrom(palette[0]), ColorFrom(palette[1]), 35),
+                Background = new LinearGradientBrush(ColorFrom(palette[1]), ColorFrom(palette[2]), 45),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = item.Icon, FontSize = 48, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                    Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = ColorFrom(palette[0]), BlurRadius = 18, ShadowDepth = 1, Opacity = .9 } } };
+            stage.Children.Add(portrait);
         }
-        var pulse = new DoubleAnimation(0.72, 1.0, TimeSpan.FromMilliseconds(1150)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
-        glow.BeginAnimation(OpacityProperty, pulse);
+        else
+        {
+            var ring = new Grid { Width = 102, Height = 102, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var outer = new Ellipse { StrokeThickness = 13, Stroke = new LinearGradientBrush(ColorFrom(palette[0]), ColorFrom(palette[1]), 35), Fill = Brushes.Transparent };
+            ring.Children.Add(outer);
+            ring.Children.Add(new Ellipse { Margin = new Thickness(5), StrokeThickness = 4, Stroke = new LinearGradientBrush(ColorFrom(palette[1]), ColorFrom(palette[2]), 90), Fill = Brushes.Transparent });
+            ring.Children.Add(new Ellipse { Margin = new Thickness(13), StrokeThickness = 1.5, Stroke = new SolidColorBrush(Color.FromArgb(190,255,255,255)), Fill = Brushes.Transparent });
+            if (material == "carbon")
+            {
+                for (int i=0;i<8;i++) { var crack = new Line { X1=51, Y1=51, X2=51+42*Math.Cos(i*Math.PI/4), Y2=51+42*Math.Sin(i*Math.PI/4), Stroke=BrushFrom(i%2==0?"#F7FFFF":"#7F9AAF"), StrokeThickness=2, Opacity=.9 }; ring.Children.Add(crack); }
+            }
+            if (material == "wood" || material == "iron" || material == "copper" || material == "stone")
+            {
+                for (int i=0;i<12;i++) { double angle=i*Math.PI/6; var rivet=new Ellipse{Width=5,Height=5,Fill=BrushFrom(palette[0]),Stroke=BrushFrom(palette[2]),StrokeThickness=1,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,0,0),RenderTransform=new RotateTransform(i*30)}; Canvas.SetLeft(rivet, 48+43*Math.Cos(angle)); Canvas.SetTop(rivet,48+43*Math.Sin(angle)); var layer=new Canvas{Width=102,Height=102}; layer.Children.Add(rivet); ring.Children.Add(layer); }
+            }
+            stage.Children.Add(ring);
+            var glyph = new TextBlock { Text = item.Kind == "effect" ? item.Icon : "✦", FontSize = 27, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = ColorFrom(palette[0]), BlurRadius = 16, ShadowDepth = 0, Opacity = 1 } };
+            stage.Children.Add(glyph);
+        }
+        var pulse = new DoubleAnimation(.72, 1.0, TimeSpan.FromMilliseconds(material=="fire"?420:material=="ice"?900:1250)) { AutoReverse=true, RepeatBehavior=RepeatBehavior.Forever };
+        halo.BeginAnimation(OpacityProperty,pulse);
+        if (material=="fire" || material=="ice" || item.Kind=="effect")
+        {
+            var particles = new Canvas { IsHitTestVisible=false };
+            for (int i=0;i<9;i++)
+            {
+                var dot=new Ellipse { Width=material=="fire"?5:4, Height=material=="fire"?8:4, Fill=BrushFrom(material=="fire"?"#FF9A32":material=="ice"?"#BDF7FF":"#D9C8FF"), Opacity=.9 };
+                Canvas.SetLeft(dot,18+i*19); Canvas.SetTop(dot,material=="fire"?105-(i%3)*12:20+(i%4)*17); particles.Children.Add(dot);
+                var rise=new DoubleAnimation(-22-i%4*7,TimeSpan.FromMilliseconds(800+i*90)){RepeatBehavior=RepeatBehavior.Forever};
+                dot.BeginAnimation(Canvas.TopProperty,rise);
+                dot.BeginAnimation(OpacityProperty,new DoubleAnimation(.15,1,TimeSpan.FromMilliseconds(500+i*80)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
+            }
+            stage.Children.Add(particles);
+        }
         return shell;
     }
 
