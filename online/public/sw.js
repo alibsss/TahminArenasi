@@ -1,5 +1,5 @@
 // Uygulama kabuğu: önce ağ, ağ yoksa son kopya. Oda verisi (/api) hiç önbelleğe alınmaz.
-const CACHE = "arena-online-v7";
+const CACHE = "arena-online-v8";
 const SHELL = ["/", "/style.css", "/app.js", "/qrcode.mjs", "/avatars.js", "/catalog.js", "/fx.js", "/icons/logo.svg", "/fonts/paytone-one-latin-400-normal.woff2", "/fonts/paytone-one-latin-ext-400-normal.woff2", "/manifest.webmanifest", "/icons/icon-192.png",
   "/fonts/rubik-latin-wght-normal.woff2", "/fonts/rubik-latin-ext-wght-normal.woff2",
   "/sounds/lock.wav", "/sounds/reveal.wav", "/sounds/countdown.wav"];

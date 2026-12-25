@@ -20,6 +20,11 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
       - name: Validate question bank
         shell: pwsh
         run: |
@@ -41,8 +46,15 @@ jobs:
 
       - name: Play test on Windows
         shell: pwsh
-        timeout-minutes: 8
-        run: ./tests/market-ui.ps1 -Exe (Resolve-Path "Tahmin_Arenasi_Yerel_Windows_Uygulamasi/bin/Release/net8.0-windows/win-x64/publish/TahminArenasi13.exe")
+        timeout-minutes: 14
+        run: |
+          Push-Location online; npm ci --silent
+          $env:WRANGLER_SEND_METRICS = "false"
+          $srv = Start-Process cmd -ArgumentList "/c npx wrangler dev --port 8799 --ip 127.0.0.1 > ..\wrangler.log 2>&1" -PassThru -WindowStyle Hidden; Pop-Location
+          for ($i = 0; $i -lt 90; $i++) { try { Invoke-RestMethod http://localhost:8799/api/meta | Out-Null; break } catch { Start-Sleep 1 } }
+          node online/test/hesap.mjs http://localhost:8799
+          if ($LASTEXITCODE) { Get-Content wrangler.log -Tail 30; throw "Ortak hesap denemesi başarısız" }
+          ./tests/market-ui.ps1 -Exe (Resolve-Path "Tahmin_Arenasi_Yerel_Windows_Uygulamasi/bin/Release/net8.0-windows/win-x64/publish/TahminArenasi13.exe")
 
       - name: Upload screenshots
         if: always()
@@ -68,7 +80,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
-          name: TAHMIN-ARENASI-1.4-KURULUM
-          path: installer-output/TAHMIN_ARENASI_1.4.0_KURULUM_x64.exe
+          name: TAHMIN-ARENASI-1.5-KURULUM
+          path: installer-output/TAHMIN_ARENASI_1.5.0_KURULUM_x64.exe
           if-no-files-found: error
           retention-days: 30

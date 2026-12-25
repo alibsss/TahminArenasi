@@ -1,15 +1,16 @@
 {
-  "v": "2.2.1",
+  "v": "2.3.0",
   "t": "25 Aralık 2026",
   "n": [
-    "Tahmin Market: 26 karakterin hepsi ışıklı, zırhlı ve parıltılı HD görsellerle yenilendi",
-    "Çerçeveler metal, kristal ve alev görünümüyle baştan çizildi; bazıları hareketli parlıyor",
-    "Yeni karakter: Anka Muhafızı",
-    "Deneme Odası: avatar, çerçeve ve efekti almadan önce birlikte dene",
-    "8 özel koleksiyon; tamamlayana 500 altın",
-    "Ateş, buz, şimşek ve diğer efektler daha parlak ve gerçekçi"
+    "Bilgisayar oyunu artık aynı odalara giriyor: 4 harfli kodu yaz, telefondakilerle birlikte oyna",
+    "Altın, avatar, çerçeve, efekt ve jokerlerin telefonda ve bilgisayarda ortak",
+    "Hesap bağlarken iki cihazdaki altın ve eşyalar birleşir, hiçbiri kaybolmaz"
   ],
   "old": [
+    {
+      "v": "2.2",
+      "n": "HD market, Deneme Odası, 8 koleksiyon, yeni efektler"
+    },
     {
       "v": "2.1",
       "n": "Günün vitrini, Envanterim, satın alma onayı"

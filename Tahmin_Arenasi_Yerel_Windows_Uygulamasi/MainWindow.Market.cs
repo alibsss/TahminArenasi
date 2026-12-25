@@ -22,6 +22,7 @@ public partial class MainWindow
         ("+10 SANİYE", "Ek Süre", "Sıran gelince süreye 10 saniye ekler.", 40),
         ("İPUCU", "İpucu", "Cevabın bulunduğu geniş aralığı gösterir.", 60),
         ("SORU DEĞİŞTİRME", "Soru Değiştir", "Soruyu yeni bir soruyla değiştirir.", 70),
+        ("CASUS", "Casus", "Kilitlenen rakip tahminlerini gösterir.", 90),
         ("GÜÇLÜ İPUCU", "Güçlü İpucu", "Cevabın bulunduğu dar aralığı gösterir.", 110),
         ("X2 PUAN", "Çift Puan", "O soruda kazandığın puanı ikiye katlar.", 130),
     };
@@ -128,7 +129,7 @@ public partial class MainWindow
     bool Dialog(string message, string title, string? confirm = null)
     {
         var w = new Window { Title = title, Width = 460, SizeToContent = SizeToContent.Height, Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Background = BrushFrom("#121A36") };
-        var s = new StackPanel { Margin = new Thickness(24, 20, 24, 22) }; s.Children.Add(MText(title, 22, "#FFFFFF", true)); s.Children.Add(MText(message, 15, "#E4EAFF", false, 10));
+        var s = new StackPanel { Margin = new Thickness(24, 20, 24, 22) }; s.Children.Add(Head(title, 24)); s.Children.Add(MText(message, 15, "#E4EAFF", false, 10));
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) }; s.Children.Add(row);
         if (confirm != null) { var no = MarketButton("Vazgeç", "plain"); no.IsCancel = true; no.MinWidth = 110; no.MinHeight = 42; no.Margin = new Thickness(0, 0, 10, 0); row.Children.Add(no); }
         var ok = MarketButton(confirm ?? "Tamam", confirm != null ? "gold" : "on"); ok.IsDefault = true; ok.IsCancel = confirm == null; ok.MinWidth = 130; ok.MinHeight = 42; ok.Click += (_, _) => w.DialogResult = true; row.Children.Add(ok);
@@ -138,34 +139,23 @@ public partial class MainWindow
     // ---- Sayfa ----
     void ShowMarket()
     {
-        StopTimer(); RemoveActiveProfile();
+        StopTimer(); RemoveActiveProfile(); roomsTimer.Stop(); if (view != "market") _ = Sync(marketPlayer); view = "market";
         if (marketPlayer == null || !previousPlayerNames.Contains(marketPlayer, StringComparer.OrdinalIgnoreCase)) marketPlayer = previousPlayerNames.OrderByDescending(GoldOf).ThenBy(x => x).FirstOrDefault();
         var name = marketPlayer; if (name != null) CheckSets(name);
 
         var body = new StackPanel { Margin = new Thickness(28, 18, 28, 28), MaxWidth = 1344 };
-        var top = new DockPanel { Margin = new Thickness(0, 0, 0, 14), LastChildFill = false };
-        var back = MarketButton("← Ana menü", "plain"); back.Click += (_, _) => ShowSetup(); DockPanel.SetDock(back, Dock.Left); top.Children.Add(back);
-        var title = MText("Tahmin Market", 28, "#FFFFFF", true); title.Margin = new Thickness(16, 0, 0, 0); title.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(title, Dock.Left); top.Children.Add(title);
-        if (name != null)
-        {
-            var purse = new Border { CornerRadius = new CornerRadius(14), Background = BrushFrom("#2A2347"), BorderBrush = BrushFrom("#FFCA4B"), BorderThickness = new Thickness(1.5), Padding = new Thickness(16, 7, 16, 7), Child = GoldText(GoldOf(name), 19, BrushFrom("#FFDD85")) };
-            AutomationProperties.SetName(purse, "Bakiye " + Gold(GoldOf(name))); DockPanel.SetDock(purse, Dock.Right); top.Children.Add(purse);
-        }
-        body.Children.Add(top);
+        body.Children.Add(PageTop("Tahmin Market", ShowStart, name));
 
         if (name == null)
         {
-            var empty = Plate(); empty.Child = MText("Önce ana menüden bir oyuncu ekle. Her yeni oyuncu 200 altınla başlar.", 15, "#D6DEF6"); body.Children.Add(empty); Mount(body); return;
+            var empty = Plate(); empty.Child = MText("Önce ana menüden bir oyuncu ekle. Her yeni oyuncu 200 altınla başlar.", 15, "#D6DEF6"); body.Children.Add(empty); Mount(body, "market"); return;
         }
         if (previousPlayerNames.Count > 1)
         {
             var who = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
             foreach (var n in previousPlayerNames.OrderByDescending(GoldOf).ThenBy(x => x))
             {
-                var row = new StackPanel { Orientation = Orientation.Horizontal }; row.Children.Add(Portrait(EnsureProfile(n), 34));
-                var tx = MText(n, 13, "#FFFFFF", true); tx.Margin = new Thickness(7, 0, 0, 0); tx.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(tx);
-                var chip = MarketButton(row, n == name ? "on" : "plain", "Oyuncu " + n); chip.Padding = new Thickness(8, 3, 14, 3); chip.Margin = new Thickness(0, 0, 8, 8);
-                chip.Click += (_, _) => { marketPlayer = n; ShowMarket(); }; who.Children.Add(chip);
+                who.Children.Add(PlayerChip(n, n == name, () => { SetPlayer(n); ShowMarket(); }));
             }
             body.Children.Add(who);
         }
@@ -188,12 +178,12 @@ public partial class MainWindow
                 foreach (var x in MarketCatalog.Where(x => x.Kind == marketTab && (!x.Retired || p.Owned.Contains(x.Id)))) grid.Children.Add(ItemCard(name, p, x));
                 body.Children.Add(grid); break;
         }
-        Mount(body);
+        Mount(body, "market|" + marketTab + "|" + marketPlayer);
     }
-    void Mount(FrameworkElement body)
+    void Mount(FrameworkElement body, string key)
     {
         // Aynı sekme yenilenirken kaydırma yeri korunur; satın alınca sayfa başa atlamaz.
-        var key = marketTab + "|" + marketPlayer; double keep = marketShown == key && marketScroll != null && Root.Children.Contains(marketScroll) ? marketScroll.VerticalOffset : 0;
+        double keep = marketShown == key && marketScroll != null && Root.Children.Contains(marketScroll) ? marketScroll.VerticalOffset : 0;
         Root.Children.Clear(); marketShown = key;
         Root.Children.Add(marketScroll = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Background = new LinearGradientBrush(new GradientStopCollection { new(ColorFrom("#241A5E"), 0), new(ColorFrom("#0E1534"), .45), new(ColorFrom("#0A1026"), 1) }, 65) });
@@ -229,7 +219,7 @@ public partial class MainWindow
     void Wear(string name, MarketItem x)
     {
         var p = EnsureProfile(name); if (!Owns(p, x)) return;
-        SetWorn(p, x); SaveProfiles(); ShowMarket();
+        SetWorn(p, x); RecordWear(name, x); SaveProfiles(); ShowMarket(); _ = Sync(name);
     }
     static void SetWorn(PlayerProfile p, MarketItem x)
     {
@@ -243,7 +233,8 @@ public partial class MainWindow
         int cost = list.Sum(x => x.Price), gold = GoldOf(name); var names = string.Join(", ", list.Select(x => x.Name));
         if (gold < cost) { Dialog($"{names}\n\nFiyat: {Gold(cost)}\nBakiyen: {Gold(gold)}\n\n{Gold(cost - gold)} daha kazanman gerekiyor.", "Altın yetmiyor"); return false; }
         if (!Dialog($"{names}\n\nFiyat: {Gold(cost)}\nAldıktan sonra kalan: {Gold(gold - cost)}\n\nSatın alınsın mı?", "Satın al", "Satın al")) return false;
-        playerBalances[name] = gold - cost; foreach (var x in list) p.Owned.Add(x.Id);
+        if (GoldOf(name) < cost) { Dialog("Bakiyen bu arada değişti. Yeniden dene.", "Altın yetmiyor"); return false; }
+        playerBalances[name] = GoldOf(name) - cost; foreach (var x in list) { p.Owned.Add(x.Id); Record(name, new SyncOp { T = "al", Item = x.Id }); }
         SaveProfiles(); return true;
     }
     /// <summary>Tamamlanan koleksiyonların ödülünü bir kez verir.</summary>
@@ -284,7 +275,7 @@ public partial class MainWindow
         foreach (var x in afford.Count > 0 ? afford : MarketCatalog.Where(x => !x.Retired && !Owns(p, x)).OrderBy(x => x.Price).Take(6).ToList()) grid.Children.Add(ItemCard(name, p, x));
         body.Children.Add(grid);
         var how = Plate(); var hs = new StackPanel(); how.Child = hs; hs.Children.Add(MText("Altın nasıl kazanılır?", 17, "#FFFFFF", true));
-        foreach (var t in new[] { "Maçı bahissiz birinci bitir: 50 altın.", "Bahis koyup kazan: bahsinin 2,5 katı.", $"Bir koleksiyonu tamamla: {Gold(SetGold)}." }) hs.Children.Add(MText("•  " + t, 14, "#D6DEF6", false, 6));
+        foreach (var t in new[] { "Tekli oyunu birinci bitir: 10, 20 ya da 30 altın.", "Çok oyunculu maçı bahissiz birinci bitir: 50 altın.", "Bahis koyup kazan: bahsinin 2,5 katı.", $"Bir koleksiyonu tamamla: {Gold(SetGold)}." }) hs.Children.Add(MText("•  " + t, 14, "#D6DEF6", false, 6));
         body.Children.Add(how);
     }
 
@@ -338,8 +329,8 @@ public partial class MainWindow
                 int gold = GoldOf(name);
                 if (gold < j.Price) { Dialog($"{j.Name} için {Gold(j.Price - gold)} daha kazanman gerekiyor.", "Altın yetmiyor"); return; }
                 if (!Dialog($"{j.Name}\n\nFiyat: {Gold(j.Price)}\nAldıktan sonra kalan: {Gold(gold - j.Price)}\n\nSatın alınsın mı?", "Satın al", "Satın al")) return;
-                playerBalances[name] = gold - j.Price; if (!playerRewards.TryGetValue(name, out var bag)) playerRewards[name] = bag = new List<string>(); bag.Add(j.Reward);
-                SavePlayerRewards(); SaveEconomy(); ShowMarket();
+                if (GoldOf(name) < j.Price) return; playerBalances[name] = GoldOf(name) - j.Price; RecordReward(name, "jal", j.Reward); if (!playerRewards.TryGetValue(name, out var bag)) playerRewards[name] = bag = new List<string>(); bag.Add(j.Reward);
+                SavePlayerRewards(); SaveProfiles(); ShowMarket(); _ = Sync(name);
             };
             s.Children.Add(b); grid.Children.Add(card);
         }
@@ -371,7 +362,7 @@ public partial class MainWindow
             var worn = new[] { av, fr, ef }.Select(i => FindItem(i)).OfType<MarketItem>().ToList(); var missing = worn.Where(x => !Owns(p, x)).ToList();
             var go = missing.Count > 0 ? MarketButton($"Eksikleri al ve kullan: {Gold(missing.Sum(x => x.Price))}", "gold") : MarketButton("Bu görünümü kullan", "on");
             go.MinHeight = 48; go.FontSize = 15; go.Margin = new Thickness(0, 18, 0, 0);
-            go.Click += (_, _) => { if (missing.Count > 0 && !Buy(name, missing)) return; foreach (var x in worn) if (x.Kind != "avatar" || photo == null) SetWorn(p, x); SaveProfiles(); dlg.Close(); ShowMarket(); }; side.Children.Add(go);
+            go.Click += (_, _) => { if (missing.Count > 0 && !Buy(name, missing)) return; foreach (var x in worn) if (x.Kind != "avatar" || photo == null) { if (!Wears(p, x)) RecordWear(name, x); SetWorn(p, x); } SaveProfiles(); dlg.Close(); ShowMarket(); _ = Sync(name); }; side.Children.Add(go);
             var close = MarketButton("Kapat", "plain"); close.IsCancel = true; close.Margin = new Thickness(0, 8, 0, 0); close.Click += (_, _) => dlg.Close(); side.Children.Add(close);
             dlg.Content = g;
         }

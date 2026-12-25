@@ -3,6 +3,7 @@ import { ITEMS, FREE, JOKERS, ACHIEVEMENTS } from "../public/catalog.js";
 import { REWARDS } from "./engine.js";
 
 const START_GOLD = 200;
+const PC_DAY = 3000;                                   // bilgisayar oyunundan günde en çok bu kadar altın hesaba geçer
 const now = () => Date.now();
 const id = (n, abc = "abcdefghjkmnpqrstuvwxyz23456789") => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => abc[b % abc.length]).join("");
 const parse = (s) => { try { return JSON.parse(s); } catch { return []; } };
@@ -16,6 +17,7 @@ export class Arena extends DurableObject {
       games INTEGER DEFAULT 0, wins INTEGER DEFAULT 0, points INTEGER DEFAULT 0, exact INTEGER DEFAULT 0, photo TEXT, pv INTEGER DEFAULT 0, seen INTEGER, high INTEGER DEFAULT 0, streak INTEGER DEFAULT 0, best INTEGER DEFAULT 0, earned INTEGER DEFAULT 0, cats TEXT DEFAULT '[]', ach TEXT DEFAULT '[]', fresh TEXT DEFAULT '[]');
       CREATE TABLE IF NOT EXISTS done(g TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY, title TEXT, n INTEGER, phase TEXT, look TEXT, at INTEGER);
+      CREATE TABLE IF NOT EXISTS pc(k TEXT PRIMARY KEY, imp INTEGER DEFAULT 0, day TEXT DEFAULT '', got INTEGER DEFAULT 0, wins INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS move(code TEXT PRIMARY KEY, k TEXT, exp INTEGER);`);
     // Yayın denemelerinden kalan hesaplar. Gerçek cihaz kimlikleri "test_" ile başlamaz.
     this.sql.exec("DELETE FROM acc WHERE substr(k,1,5)='test_'");
@@ -114,5 +116,56 @@ export class Arena extends DurableObject {
   }
   /** Hesabı başka cihaza taşımak için 15 dakika geçerli, tek kullanımlık kod. */
   moveCode(k) { this.ensure(k); this.sql.exec("DELETE FROM move WHERE exp<? OR k=?", now(), k); const code = id(8, "ABCDEFGHJKLMNPRSTUVYZ23456789"); this.sql.exec("INSERT INTO move VALUES(?,?,?)", code, k, now() + 9e5); return code; }
+  /** Bilgisayar oyunundaki işlemleri hesaba işler. Her işlemin kimliği vardır; bağlantı kopup yeniden gelse de bir kez sayılır. */
+  pcSync(k, name, ops) {
+    return this.ctx.storage.transactionSync(() => {
+      const a0 = this.ensure(k), no = []; if (name && !a0.name) this.sql.exec("UPDATE acc SET name=? WHERE k=?", name, k);
+      this.sql.exec("INSERT OR IGNORE INTO pc(k) VALUES(?)", k);
+      const day = new Date(now() + 3 * 36e5).toISOString().slice(0, 10);
+      this.sql.exec("UPDATE pc SET day=?, got=0, wins=0 WHERE k=? AND day<>?", day, k, day);
+      const lim = () => this.sql.exec("SELECT * FROM pc WHERE k=?", k).toArray()[0];
+      const pay = (n) => { const g = Math.max(0, Math.min(n, PC_DAY - lim().got)); this.sql.exec("UPDATE pc SET got=got+? WHERE k=?", g, k); return g; };
+      const setBag = (l) => this.sql.exec("UPDATE acc SET rewards=? WHERE k=?", JSON.stringify(l.slice(-60)), k);
+      const int = (v, max) => (Number.isInteger(v) ? Math.max(0, Math.min(max, v)) : 0);
+      for (const o of ops) {
+        if (!o || typeof o.id !== "string" || !/^[a-f0-9]{32}$/.test(o.id)) continue;
+        if (!this.once(`pc:${k}:${o.id}`)) continue;
+        let r = null;
+        if (o.t === "al") r = this.buy(k, String(o.item));
+        else if (o.t === "kusan") r = this.equip(k, String(o.item));
+        else if (o.t === "jal") r = this.buyJoker(k, String(o.item));
+        else if (o.t === "jkul") { if (!this.takeReward(k, String(o.item))) r = { error: "Bu joker daha önce kullanılmış." }; }
+        else if (o.t === "jkaz") { if (REWARDS[o.item] && lim().wins < 30) { this.sql.exec("UPDATE pc SET wins=wins+1 WHERE k=?", k); setBag([...parse(this.row(k).rewards), o.item]); } }
+        else if (o.t === "mac") {
+          const bet = int(o.bet, 200), win = int(o.pay, bet ? Math.round(bet * 2.5) : 50), net = win - bet;
+          const d = net > 0 ? pay(net) : net;
+          this.sql.exec("UPDATE acc SET gold=max(0,gold+?), earned=earned+?, seen=? WHERE k=?", d, Math.max(0, d), now(), k);
+        } else if (o.t === "aktar" && !lim().imp) {
+          // Bilgisayarda birikenler hesaba bir kez taşınır.
+          const a = this.row(k), fresh = !a.games && a.gold === START_GOLD && a.owned === "[]", gold = int(o.gold, 20000);
+          const owned = [...new Set([...parse(a.owned), ...(Array.isArray(o.owned) ? o.owned : []).filter((x) => ITEMS.some((i) => i.id === x && i.price))])];
+          const sets = (Array.isArray(o.sets) ? o.sets : []).map((s) => "set_" + s).filter((s) => ACHIEVEMENTS.some((x) => x.id === s));
+          this.sql.exec("UPDATE acc SET gold=?, owned=?, ach=? WHERE k=?", fresh ? gold : a.gold + Math.max(0, gold - START_GOLD), JSON.stringify(owned), JSON.stringify([...new Set([...parse(a.ach), ...sets])]), k);
+          setBag([...parse(a.rewards), ...(Array.isArray(o.bag) ? o.bag : []).filter((x) => REWARDS[x]).slice(0, 40)]);
+          if (fresh) for (const x of Array.isArray(o.wear) ? o.wear.slice(0, 3) : []) this.equip(k, String(x));
+          this.sql.exec("UPDATE pc SET imp=1 WHERE k=?", k); this.achieve(k);
+        }
+        if (r?.error) no.push({ id: o.id, error: r.error });
+      }
+      return { ...this.me(k), no };
+    });
+  }
+  /** İki hesabı birleştirir: from hesabındakiler to hesabına geçer, from boşalır. Başlangıç altını iki kez sayılmaz. */
+  merge(from, to) {
+    if (from === to) return;
+    this.ctx.storage.transactionSync(() => {
+      const a = this.row(from), b = this.row(to); if (!a || !b) return;
+      const u = (f) => JSON.stringify([...new Set([...parse(b[f]), ...parse(a[f])])]);
+      this.sql.exec(`UPDATE acc SET gold=gold+?, owned=?, cats=?, ach=?, rewards=?, games=games+?, wins=wins+?, points=points+?, exact=exact+?, earned=earned+?, high=max(high,?), best=max(best,?) WHERE k=?`,
+        Math.max(0, a.gold - START_GOLD), u("owned"), u("cats"), u("ach"), JSON.stringify([...parse(b.rewards), ...parse(a.rewards)].slice(-60)), a.games, a.wins, a.points, a.exact, a.earned, a.high, a.best, to);
+      this.sql.exec("UPDATE acc SET gold=0, owned='[]', cats='[]', rewards='[]', games=0, wins=0, points=0, exact=0, earned=0, high=0, best=0, streak=0, name='', av=?, fr='fr00', ef='ef00', photo=NULL WHERE k=?", FREE.av[0], from);
+      if (this.sql.exec("SELECT imp FROM pc WHERE k=?", from).toArray()[0]?.imp) this.sql.exec("INSERT INTO pc(k,imp) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET imp=1", to);
+    });
+  }
   redeem(code) { const m = this.sql.exec("SELECT k FROM move WHERE code=? AND exp>?", code, now()).toArray()[0]; if (!m) return null; this.sql.exec("DELETE FROM move WHERE code=?", code); return m.k; }
 }

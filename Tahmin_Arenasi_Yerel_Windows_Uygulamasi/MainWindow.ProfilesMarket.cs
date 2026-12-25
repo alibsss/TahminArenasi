@@ -127,6 +127,7 @@ public partial class MainWindow
                     // JSON'dan gelen kümeler ve eksik alanlar burada tamamlanır; eski kayıtlar aynen korunur.
                     var p = pair.Value ?? new PlayerProfile();
                     p.Owned = new HashSet<string>(p.Owned ?? new(), StringComparer.OrdinalIgnoreCase) { "av00", "fr00", "ef00" };
+                    p.Ops ??= new();
                     p.ClaimedSets = new HashSet<string>(p.ClaimedSets ?? new(), StringComparer.OrdinalIgnoreCase);
                     profiles[NormalizePlayerName(pair.Key)] = p;
                 }
@@ -140,6 +141,7 @@ public partial class MainWindow
     PlayerProfile EnsureProfile(string name)
     {
         name = NormalizePlayerName(name);
+        if (botProfiles.TryGetValue(name, out var bot)) return bot;
         if (!profiles.TryGetValue(name, out var profile))
         {
             profile = new PlayerProfile();
@@ -221,7 +223,7 @@ public partial class MainWindow
         ComboBox Picker(string kind, string selected)
         {
             var items = MarketCatalog.Where(x => x.Kind == kind && (Owns(p, x) || x.Id == selected)).ToList();
-            return new ComboBox { ItemsSource = items, DisplayMemberPath = "Name", SelectedValuePath = "Id", SelectedValue = selected, Height = 36, Margin = new Thickness(0, 5, 0, 10), Foreground = Brushes.Black };
+            return new ComboBox { ItemsSource = items, DisplayMemberPath = "Name", SelectedValuePath = "Id", SelectedValue = selected, Height = 36, Margin = new Thickness(0, 5, 0, 10), Foreground = TextMain, Background = FieldBg };
         }
         root.Children.Add(Label("PROFİL RESMİ")); var avatar = Picker("avatar", p.AvatarId); root.Children.Add(avatar);
         root.Children.Add(Label("ÇERÇEVE")); var frame = Picker("frame", p.FrameId); root.Children.Add(frame);
@@ -235,7 +237,7 @@ public partial class MainWindow
             {
                 var folder=System.IO.Path.Combine(dataDir,"avatars"); Directory.CreateDirectory(folder);
                 var target=System.IO.Path.Combine(folder, NormalizePlayerName(name).Replace(" ","_") + System.IO.Path.GetExtension(picker.FileName).ToLowerInvariant());
-                File.Copy(picker.FileName,target,true); p.CustomAvatarPath=target; SaveProfiles();
+                File.Copy(picker.FileName,target,true); p.CustomAvatarPath=target; p.PhotoDirty=true; SaveProfiles();
                 MessageBox.Show("Profil fotoğrafı kaydedildi. Bu fotoğraf bu cihazdaki oyuncu profilinde kullanılacak.");
             }
             catch(Exception ex){MessageBox.Show("Fotoğraf yüklenemedi: "+ex.Message);}
@@ -243,12 +245,13 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(p.CustomAvatarPath))
         {
             var removePhoto = ActionButton("FOTOĞRAFI KALDIR, AVATARIMI KULLAN", false); removePhoto.Height = 34; removePhoto.Margin = new Thickness(0, 0, 0, 8); root.Children.Add(removePhoto);
-            removePhoto.Click += (s, e) => { p.CustomAvatarPath = null; SaveProfiles(); dlg.DialogResult = true; };
+            removePhoto.Click += (s, e) => { p.CustomAvatarPath = null; p.PhotoDirty = true; SaveProfiles(); dlg.DialogResult = true; };
         }
         root.Children.Add(Text("Sahip olunan ürün sayısı: " + MarketCatalog.Count(x => Owns(p, x)), 12, Accent, true));
         var save = ActionButton("DEĞİŞİKLİKLERİ KAYDET", true); save.Margin = new Thickness(0, 12, 0, 0); root.Children.Add(save);
         save.Click += (s, e) =>
         {
+            foreach (var x in new[] { avatar, frame, effect }.Select(c => FindItem(c.SelectedValue as string)).OfType<MarketItem>().Where(x => !Wears(p, x) && x.Id != p.AvatarId)) RecordWear(name, x);
             if (avatar.SelectedValue is string a && a != p.AvatarId) { p.AvatarId = a; p.CustomAvatarPath = null; }
             if (frame.SelectedValue is string f) p.FrameId = f;
             if (effect.SelectedValue is string ef) p.EffectId = ef;
@@ -256,7 +259,7 @@ public partial class MainWindow
             SaveProfiles(); dlg.DialogResult = true;
         };
         dlg.Content = root;
-        if (dlg.ShowDialog() == true) ShowSetup();
+        if (dlg.ShowDialog() == true) { _ = Sync(name); if (view == "giris") ShowStart(); else ShowSetup(); }
     }
 
     void RemoveActiveProfile()
@@ -271,6 +274,13 @@ public partial class MainWindow
         public string EffectId { get; set; } = "ef00";
         public string AvatarIcon { get; set; } = "🙂";
         public string? CustomAvatarPath { get; set; }
+        public string? Token { get; set; }                 // ortak hesabın kimliği; yalnızca bu bilgisayarda durur
+        public List<SyncOp> Ops { get; set; } = new();      // sunucuya henüz gitmemiş işlemler
+        public string? SrvAv { get; set; }
+        public string? SrvFr { get; set; }
+        public string? SrvEf { get; set; }
+        public string? SrvPhoto { get; set; }
+        public bool PhotoDirty { get; set; }
         public HashSet<string> ClaimedSets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> Owned { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }

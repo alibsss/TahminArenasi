@@ -1,0 +1,9 @@
+// Windows denemesinde telefon yerine geçer. Yalnızca yerel sunucuyla çalışır.
+const [, , B, cmd, arg] = process.argv; if (!/^http:\/\/(localhost|127\.0\.0\.1):/.test(B)) throw new Error("Yerel sunucu gerekli");
+const token = crypto.randomUUID().replaceAll("-", "") + "telefon", log = (x) => console.log(JSON.stringify(x));
+const api = async (p, b) => (await fetch(B + p, { method: b ? "POST" : "GET", headers: { "x-arena": token }, body: b ? JSON.stringify(b) : undefined })).json();
+function room(code, on) { const ws = new WebSocket(`${B.replace("http", "ws")}/api/rooms/${code}/ws`); const send = (m) => ws.send(JSON.stringify(m)); ws.onopen = () => { send({ t: "hello", token }); send({ t: "join", name: "TELEFON" }); }; ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === "err") console.error(m.m); if (m.t === "state") on(m.s, send); }; }
+setTimeout(() => { console.error("süre doldu"); process.exit(1); }, 90_000);
+if (cmd === "katil") room(arg, (s) => { const a = s.players.find((p) => p.name === "ALİ"); if (a && s.players.length > 1) { log({ gold: a.gold, av: a.av, fr: a.fr, n: s.players.length }); process.exit(0); } });
+else if (cmd === "kur") { const { code } = await api("/api/rooms", { token }); log({ code }); let named = false, started = false; room(code, (s, send) => { if (!named) { named = true; send({ t: "hostname", name: "TELEFON" }); } if (s.phase === "lobby" && s.players.length > 1 && !started) { started = true; setTimeout(() => send({ t: "start", seen: [] }), 2500); } if (s.phase === "question") { log({ soru: s.game.q ?? true, n: s.players.length }); setTimeout(() => process.exit(0), 15000); } }); }
+else if (cmd === "kod") { await api("/api/hesap"); await api("/api/hesap/al", { item: "fr22" }); log({ code: (await api("/api/hesap/tasi", {})).code, gold: (await api("/api/hesap")).gold }); process.exit(0); }

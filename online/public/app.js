@@ -3,7 +3,7 @@ import { AVATARS } from "/avatars.js";
 import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, rarity } from "/catalog.js";
 import { runFx } from "/fx.js";
 
-const VERSION = "2.2.1";
+const VERSION = "2.3.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -298,7 +298,7 @@ function profileHtml() {
     <section class="card stack"><h3>Çantam</h3>${bag.length ? bag.map(([k, n]) => `<div class="row between"><div><b>${REW[k][0]}</b><p class="mute sm">${REW[k][1]}</p></div><span class="num">${n}</span></div>`).join("") : '<p class="mute">Çarktan kazandığın ödüller ve jokerler burada birikir.</p>'}</section></div>
   <div class="stack">${["av", "fr", "ef"].map((k) => `<section class="card stack"><h3>${KIND[k]} <span class="mute sm">${m.owned.filter((x) => x.startsWith(k)).length} / ${ITEMS.filter((i) => i.kind === k).length}</span></h3><div class="mini">${ITEMS.filter((i) => i.kind === k && has(i.id)).map((i) => `<button data-do="equip" data-id="${i.id}" aria-pressed="${m[k] === i.id}" aria-label="${esc(i.name)}">${k === "ef" ? `<span class="efbox" data-ef="${i.id}" style="${efNote(i.id)}"></span>` : disc(k === "av" ? { av: i.id } : { ...m, fr: i.id })}<span>${esc(i.name)}</span></button>`).join("")}</div></section>`).join("")}
     <section class="card stack"><h3>Başarılar <span class="mute sm">${m.ach.length} / ${ACHIEVEMENTS.length}</span></h3>${ACHIEVEMENTS.map((a) => { const v = Math.min(a.goal, a.v(m)), ok = m.ach.includes(a.id); return `<div class="ach ${ok ? "ok" : ""}"><div class="grow"><b>${a.n}</b><p class="mute sm">${a.d}</p>${ok ? "" : `<div class="bar"><i style="transform:scaleX(${v / a.goal})"></i></div>`}</div>${ok ? '<span class="tag">Tamam</span>' : coin(a.gold)}</div>`; }).join("")}</section>
-    ${local ? "" : `<section class="card stack"><h3>Başka cihaza taşı</h3><p class="mute sm">Altınların bu cihazda saklı hesaba bağlıdır. iPhone’da ana ekrandaki uygulama Safari’den ayrı sayılır; hesabını oraya da kodla taşıyabilirsin.</p><div class="row wrap"><button class="btn" data-do="movecode">Kod oluştur</button><button class="btn" data-do="moveget">Kod gir</button></div></section>`}</div></div>`;
+    ${local ? "" : `<section class="card stack"><h3>Başka cihaza ya da bilgisayara bağla</h3><p class="mute sm">Altınların bu cihazda saklı hesaba bağlıdır. iPhone’da ana ekrandaki uygulama Safari’den ayrı sayılır; hesabını oraya da kodla taşıyabilirsin.</p><div class="row wrap"><button class="btn" data-do="movecode">Kod oluştur</button><button class="btn" data-do="moveget">Kod gir</button></div></section>`}</div></div>`;
 }
 async function loadBoard() { try { BOARD = await fetch("/api/liderlik").then((r) => r.json()); if (page === "liderlik") drawPage(); } catch { toast("Liderlik yüklenemedi."); } }
 function boardHtml() {
@@ -605,8 +605,8 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   who(b) { local = b.dataset.n; ME = null; drawPage(); loadMe(); },
   photo: () => $("#pfile").click(),
   async nophoto() { if (await act("/foto", { data: null })) drawPage(); },
-  async movecode() { const d = await act("/tasi", {}); if (d) open(`<div class="stack center"><h3>Taşıma kodun</h3><div class="ver">${d.code}</div><p class="mute sm">Diğer cihazda Profil, Kod gir yolunu izle. Kod 15 dakika geçerlidir ve bir kez kullanılır. Kimseyle paylaşma.</p><button class="btn full" data-do="close">Tamam</button></div>`); },
-  moveget() { open(`<form class="stack" data-form="move"><h3>Taşıma kodunu gir</h3><p class="mute sm">Bu cihazdaki hesabın yerine kodun hesabı gelir.</p><input class="field codein" id="mv" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="Kod"><button class="btn main full" type="submit">Hesabı getir</button><button class="btn ghost full" type="button" data-do="close">Vazgeç</button></form>`); $("#mv").focus(); },
+  async movecode() { const d = await act("/tasi", {}); if (d) open(`<div class="stack center"><h3>Taşıma kodun</h3><div class="ver">${d.code}</div><p class="mute sm">Telefonda Profil, Kod gir yolunu izle. Bilgisayar oyununda Hesabım, Telefondaki hesabı bağla düğmesine bas. Kod 15 dakika geçerlidir ve bir kez kullanılır. Kimseyle paylaşma.</p><button class="btn full" data-do="close">Tamam</button></div>`); },
+  moveget() { open(`<form class="stack" data-form="move"><h3>Taşıma kodunu gir</h3><p class="mute sm">Bu cihaz kodun hesabına bağlanır. Buradaki altın ve eşyaların da o hesaba eklenir.</p><input class="field codein" id="mv" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="Kod"><button class="btn main full" type="submit">Hesabı getir</button><button class="btn ghost full" type="button" data-do="close">Vazgeç</button></form>`); $("#mv").focus(); },
   toggle(b) { const k = b.dataset.k; if (k === "muted") { muted = !muted; store.set("muted", muted); } else store.set(k, !store.get(k, false)); drawPage(); },
   theme(b) { setTheme(b.dataset.v); drawPage(); },
   clearseen: () => confirmBox("Soru geçmişini sıfırla", "Daha önce çıkan sorular yeniden sorulabilir.", "Sıfırla", () => { store.set("seen", []); drawPage(); }),

@@ -1,5 +1,5 @@
 ﻿# Oyunu Windows'ta açar, marketi ve bir turu gerçek düğmelerle dener. Yalnızca GitHub derleme makinesinde çalışır.
-param([string]$Exe, [string]$Out = "ekran-goruntuleri")
+param([string]$Exe, [string]$Server = "http://localhost:8799", [string]$Out = "ekran-goruntuleri")
 $ErrorActionPreference = "Stop"
 if (-not $env:GITHUB_ACTIONS) { throw "Bu test oyuncu dosyalarını örnek veriyle değiştirir; yalnızca GitHub Actions üzerinde çalıştırılabilir." }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
@@ -18,6 +18,9 @@ Put "player_names.json" '["ALİ","OKTAY"]'
 Put "player_wallets.json" '{"ALİ":6000,"OKTAY":200}'
 Put "player_profiles.json" '{"ALİ":{"AvatarId":"av20","FrameId":"fr25","EffectId":"ef03","AvatarIcon":"💎","CustomAvatarPath":null,"Owned":["av00","fr00","ef00","av20","fr25","ef03"]},"OKTAY":{"AvatarId":"av00","FrameId":"fr00","EffectId":"ef00","AvatarIcon":"🙂","CustomAvatarPath":null,"Owned":["av00","fr00","ef00"]}}'
 
+$env:TAHMIN_SUNUCU = $Server
+$phone = Join-Path $PSScriptRoot "telefon.mjs"
+function Phone { $o = & node $phone $Server @args; if ($LASTEXITCODE) { Shot "HATA"; throw "Telefon denemesi başarısız: $args" }; $o | Select-Object -First 1 | ConvertFrom-Json }
 $proc = Start-Process $Exe -PassThru
 $A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]
 function Cond($prop, $v) { New-Object System.Windows.Automation.PropertyCondition($prop, $v) }
@@ -46,9 +49,9 @@ function Shot($n) {
 function Same($what, $got, $want) { if ("$got" -ne "$want") { Shot "HATA"; throw "HATA $what : beklenen $want, gelen $got" }; Write-Host "GEÇTİ: $what ($got)" }
 
 try {
-  [void](Find-El "🛍  TAHMİN MARKET" 60); Start-Sleep 2; [void][Win]::SetForegroundWindow($proc.MainWindowHandle); Shot "01-ana-ekran"
+  [void](Find-El "Tekli oyna" 60); Start-Sleep 3; [void][Win]::SetForegroundWindow($proc.MainWindowHandle); Shot "01-giris"
   $p = Get-Data "player_profiles.json"; Same "eski avatar korunuyor" $p.ALİ.AvatarId "av20"; Same "eski ürün sayısı korunuyor" @($p.ALİ.Owned).Count 6
-  Click "🛍  TAHMİN MARKET"; [void](Find-El "Günün vitrini"); Start-Sleep 1; Shot "02-vitrin"
+  Click "Tahmin Market"; [void](Find-El "Günün vitrini"); Start-Sleep 1; Shot "02-vitrin"
   Click "Avatarlar"; [void](Find-El "Kristal, kullanılıyor"); Shot "03-avatarlar"
   Click "Çerçeveler"; Shot "04-cerceveler"
   Click "Efektler"; Shot "05-efektler"
@@ -72,15 +75,53 @@ try {
   Click "Oyuncu OKTAY"; Click "Avatarlar"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Tamam"
   Same "altını yetmeyen alamadı" (Get-Data "player_wallets.json").OKTAY 200
 
-  # Maç: bahisler, sıra kartı, joker, cevaplar, sonuç
-  Click "← Ana menü"; Click "▶   YARIŞMAYI BAŞLAT"; Click "ONAYLA"; Click "ONAYLA"; [void](Find-El "Ejderha Ateşi efekti"); Start-Sleep 2; Shot "12-mac-ali"
-  Click "+10 SANİYE  ·  KULLAN"; [void](Find-El "10 saniye eklendi."); Write-Host "GEÇTİ: joker maçta kullanıldı"
+  Click "Oyuncu ALİ"; Click "← Geri"
+
+  # Tekli: soruların cevabı dosyadan okunur, oyuncu kazanır
+  $bank = @{}; foreach ($q in (Get-Content (Join-Path (Split-Path $Exe) "questions.json") -Raw -Encoding utf8 | ConvertFrom-Json)) { $bank[$q.q] = $q.a }
   function Answer($v) { foreach ($w in Wins) { $e = $w.FindFirst($T::Descendants, (New-Object System.Windows.Automation.AndCondition((Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Edit)), (Cond $A::IsEnabledProperty $true)))); if ($e) { $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v); break } }; Click "CEVABI KİLİTLE" }
-  Answer "100"; $n = $null
-  foreach ($w in Wins) { foreach ($b in $w.FindAll($T::Descendants, (Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Button)))) { Write-Host ("  düğme: " + $b.Current.Name); if ($b.Current.Name -match "SIRADAKİ|SONRAKİ|DİĞER") { $n = $b.Current.Name } } }
-  if ($n) { Click $n; Shot "13-mac-oktay"; Answer "200"; Start-Sleep 1; Shot "14-sonuc" } else { throw "Sıradaki oyuncu düğmesi yok" }
+  function Texts { foreach ($w in Wins) { foreach ($x in $w.FindAll($T::Descendants, (Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Text)))) { $x.Current.Name } } }
+  Click "Tekli oyna"; Click "Rakip sayısı, 2"; Click "Zorluk, Kolay"; Click "Soru sayısı, 5"; Shot "12-tekli"; Click "Yarışmayı başlat"
+  for ($k = 0; $k -lt 5; $k++) {
+    for ($t = 0; $t -lt 40; $t++) { $b = Find-El "CEVABI KİLİTLE"; if ($b.Current.IsEnabled) { break }; Start-Sleep -Milliseconds 400 }
+    $q = Texts | Where-Object { $bank.ContainsKey($_) } | Select-Object -First 1; if (-not $q) { Shot "HATA"; throw "Soru okunamadı" }
+    if ($k -eq 1) { Shot "13-tekli-mac" }
+    Answer ([double]$bank[$q]).ToString([Globalization.CultureInfo]::GetCultureInfo("tr-TR")); [void](Find-El "SONRAKİ SORU →" 25); if ($k -eq 1) { Shot "14-tekli-cevap" }; Click "SONRAKİ SORU →"
+  }
+  [void](Find-El "Tebrikler, 10 altın kazandın."); Shot "15-tekli-sonuc"; Same "tekli ödülü" (Get-Data "player_wallets.json").ALİ 2070
+  if ((Get-Data "player_names.json") -match "ROBOT") { throw "Robotlar oyunculara karışmış" }; Click "ANA MENÜ"
+
+  # Aynı bilgisayarda sırayla: bahis, joker, yarıda bırakınca bahis iadesi
+  Click "Çok oyunculu oyna"; Start-Sleep 1; Shot "16-coklu"; Click "Bu bilgisayarda sırayla oyna"; Shot "17-kurulum"; Click "▶   YARIŞMAYI BAŞLAT"
+  $c = Find-El "ONAYLA"; Click "ONAYLA"; Click "ONAYLA"; [void](Find-El "Ejderha Ateşi efekti"); Start-Sleep 1; Shot "18-sirayla"
+  Click "+10 SANİYE  ·  KULLAN"; [void](Find-El "10 saniye eklendi."); Write-Host "GEÇTİ: joker maçta kullanıldı"
+  Answer "100"; Click "SIRADAKİ OYUNCU →"; Answer "200"; [void](Find-El "SONRAKİ SORU →"); Shot "19-sonuc"
+  Click "⏻  OYUNDAN ÇIK"; Click "Yes"; Same "yarım maçta altın değişmedi" (Get-Data "player_wallets.json").ALİ 2070
+
+  # Oda kur: telefon katılınca aynı avatarı ve altını görmeli
+  Click "Çok oyunculu oyna"; Click "Yeni oda kur"; $code = $null
+  for ($t = 0; $t -lt 40 -and -not $code; $t++) { $code = Texts | Where-Object { $_ -match "^Oda kodu [A-Z]{4}$" } | Select-Object -First 1; Start-Sleep -Milliseconds 500 }
+  if (-not $code) { Texts | Write-Host; Shot "HATA"; throw "Oda açılmadı" }; $code = $code.Substring(9); Start-Sleep 5; Shot "20-oda"
+  $o = Phone katil $code; Same "odada iki kişi" $o.n 2; Same "avatar odada aynı" $o.av "av11"; Same "çerçeve odada aynı" $o.fr "fr20"
+  $w = (Get-Data "player_wallets.json").ALİ; Same "altın odada aynı" $o.gold $w; Shot "21-oda-telefonlu"
+  Click "← Odadan çık"; Click "Çık"
+
+  # Telefonun kurduğu odaya kodla gir
+  $job = Start-Job { param($p, $s) & node $p $s kur } -ArgumentList $phone, $Server; $line = $null
+  for ($t = 0; $t -lt 40 -and -not $line; $t++) { Start-Sleep -Milliseconds 500; $line = Receive-Job $job -Keep | Select-Object -First 1 }
+  $rc = ($line | ConvertFrom-Json).code; (Find-El "Oda kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($rc); Start-Sleep 6; Shot "22-acik-odalar"
+  Click "Odaya gir"; for ($t = 0; $t -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $t++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 2; Shot "23-odada-soru"
+  $r2 = @(Receive-Job $job -Keep); if ($r2.Count -lt 2) { throw "Kodla girilen odada oyun başlamadı" }; Write-Host "GEÇTİ: kodla girildi, oyun başladı ($($r2[1]))"; Stop-Job $job
+  Click "← Odadan çık"; Click "Çık"; Start-Sleep 2; Click "← Geri"
+
+  # Telefondaki hesapla birleştir
+  $w = (Get-Data "player_wallets.json").ALİ; $m = Phone kod; Click "Hesabım"
+  (Find-El "Taşıma kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($m.code); Click "Hesabı bağla"; Start-Sleep 4; Shot "24-hesap"; Click "Kapat"
+  $w2 = (Get-Data "player_wallets.json").ALİ; Same "hesaplar birleşti" $w2 ($w + $m.gold - 200); $pp = (Get-Data "player_profiles.json").ALİ
+  if (@($pp.Owned) -notcontains "fr22" -or @($pp.Owned) -notcontains "av11" -or @($pp.Owned) -notcontains "av20") { throw "Birleşince eşya eksildi" }; Write-Host "GEÇTİ: iki hesabın eşyaları birlikte"
+  Click "Ayarlar"; Shot "25-ayarlar"; Click "← ANA MENÜ"; Start-Sleep 1; Shot "26-giris-son"
   $log = Join-Path $env:LOCALAPPDATA "TahminArenasi\startup-error.log"; if (Test-Path $log) { Get-Content $log; throw "Oyun hata kaydı yazdı" }
-  $proc.Refresh(); Write-Host ("Bellek: {0:N0} MB" -f ($proc.WorkingSet64 / 1MB)); Write-Host "Market ve maç denemesi geçti."
+  $proc.Refresh(); Write-Host ("Bellek: {0:N0} MB" -f ($proc.WorkingSet64 / 1MB)); Write-Host "Bütün denemeler geçti."
 } finally {
   $log = Join-Path $env:LOCALAPPDATA "TahminArenasi\startup-error.log"; if (Test-Path $log) { Get-Content $log }
   if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }

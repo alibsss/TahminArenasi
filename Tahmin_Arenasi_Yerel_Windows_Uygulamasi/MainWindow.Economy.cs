@@ -11,7 +11,7 @@ public partial class MainWindow
     readonly string economyPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "player_wallets.json");
     readonly Dictionary<string, int> playerBalances = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, int> currentBets = new(StringComparer.OrdinalIgnoreCase);
-    bool economySettled;
+    bool economySettled, soloWon;
 
     void LoadEconomy()
     {
@@ -50,6 +50,7 @@ public partial class MainWindow
     bool CollectPlayerBets()
     {
         currentBets.Clear();
+        if (solo) return true;                            // tekli oyunda bahis yok
         var proposed = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var name in players)
@@ -115,6 +116,12 @@ public partial class MainWindow
         if (economySettled || players.Count == 0) return;
         economySettled = true;
 
+        if (solo)
+        {
+            var me = players[0]; soloWon = scores[0] > scores.Skip(1).DefaultIfEmpty(-999).Max();
+            if (soloWon) { int prize = Levels[soloLevel].Prize; playerBalances[me] = GoldOf(me) + prize; Record(me, new SyncOp { T = "mac", Bet = 0, Pay = prize }); }
+            EndMatch(); return;
+        }
         var ranking = players.Select((name, index) => new { Name = name, Score = scores[index] })
             .OrderByDescending(x => x.Score).ToList();
 
@@ -130,8 +137,16 @@ public partial class MainWindow
                 playerBalances[name] += bet;
         }
 
-        SaveEconomy();
+        foreach (var name in players)
+        {
+            int bet = currentBets.TryGetValue(name, out var b) ? b : 0, place = ranking.FindIndex(x => x.Name == name);
+            Record(name, new SyncOp { T = "mac", Bet = bet, Pay = place == 0 ? bet == 0 ? 50 : (int)Math.Round(bet * 2.5, MidpointRounding.AwayFromZero) : place == 1 ? bet : 0 });
+        }
+        EndMatch();
     }
+    /// <summary>Yarım bırakılan maçın bahisleri geri verilir.</summary>
+    void RefundBets() { foreach (var b in currentBets) playerBalances[b.Key] = GoldOf(b.Key) + b.Value; EndMatch(); }
+    void EndMatch() { currentBets.Clear(); inMatch = false; SaveProfiles(); foreach (var name in players.Where(x => !IsBot(x))) _ = Sync(name); }
 
     void RenderEconomySettings(Panel host)
     {
@@ -174,7 +189,7 @@ public partial class MainWindow
                 Width = 92,
                 HorizontalContentAlignment = HorizontalAlignment.Right,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Background = BrushFrom("#101D2D"),
+                Background = FieldBg,
                 Foreground = TextMain,
                 BorderBrush = Muted,
                 Padding = new Thickness(6)
@@ -183,6 +198,7 @@ public partial class MainWindow
             save.Width = 76;
             save.Height = 32;
             save.FontSize = 10;
+            if (IsLinked(item.Key)) { balance.IsEnabled = false; save.IsEnabled = false; save.Content = "ORTAK"; }   // ortak hesabın altını elle değiştirilemez
             save.Click += (s, e) =>
             {
                 if (!int.TryParse(balance.Text, out int value) || value < 0)
@@ -205,8 +221,8 @@ public partial class MainWindow
         reset.Margin = new Thickness(0, 10, 0, 0);
         reset.Click += (s, e) =>
         {
-            if (MessageBox.Show("Bütün oyuncu bakiyeleri 200 altın olarak ayarlansın mı?", "Bakiyeleri düzenle", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            foreach (var name in playerBalances.Keys.ToList()) playerBalances[name] = 200;
+            if (MessageBox.Show("Ortak hesabı olmayan oyuncuların bakiyeleri 200 altın olarak ayarlansın mı?", "Bakiyeleri düzenle", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            foreach (var name in playerBalances.Keys.Where(x => !IsLinked(x)).ToList()) playerBalances[name] = 200;
             SaveEconomy();
             ShowSettings();
         };

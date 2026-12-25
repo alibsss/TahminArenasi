@@ -1,5 +1,5 @@
 #define MyAppName "Tahmin Arenasi"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.5.0"
 #define MyAppPublisher "Tahmin Arenasi"
 #define MyAppExeName "TahminArenasi13.exe"
 
@@ -12,7 +12,7 @@ DefaultDirName={autopf}\TAHMİN ARENASI 1.3 YENİ
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\installer-output
-OutputBaseFilename=TAHMIN_ARENASI_1.4.0_KURULUM_x64
+OutputBaseFilename=TAHMIN_ARENASI_1.5.0_KURULUM_x64
 SetupIconFile=..\Tahmin_Arenasi_Yerel_Windows_Uygulamasi\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible

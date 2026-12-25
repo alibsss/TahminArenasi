@@ -50,8 +50,9 @@ export default {
       else if (act === "/joker") out = await arena.buyJoker(k, String(b.item));
       else if (act === "/kusan") out = await arena.equip(k, String(b.item));
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
+      else if (act === "/esitle") out = await arena.pcSync(k, E.normName(b.name ?? ""), Array.isArray(b.ops) ? b.ops.slice(0, 200) : []);
       else if (act === "/tasi") out = { code: await arena.moveCode(accKey(tok, "")) };
-      else if (act === "/getir") { const t = await arena.redeem(String(b.code ?? "").toUpperCase()); out = t ? { token: t } : { error: "Kod yanlış ya da süresi dolmuş." }; }
+      else if (act === "/getir") { const t = await arena.redeem(String(b.code ?? "").toUpperCase()); if (t) await arena.merge(accKey(tok, ""), t); out = t ? { token: t } : { error: "Kod yanlış ya da süresi dolmuş." }; }
       else return json({ error: "Bulunamadı." }, 404);
       return json(out, out.error ? 400 : 200);
     }
