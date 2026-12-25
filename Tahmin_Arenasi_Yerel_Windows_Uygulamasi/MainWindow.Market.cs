@@ -376,9 +376,9 @@ public partial class MainWindow
         var stack = new StackPanel(); stack.Children.Add(Portrait(p.AvatarId, p.FrameId, 176, p.CustomAvatarPath, true));
         var n = MText(name, 18, "#FFFFFF", true); n.TextAlignment = TextAlignment.Center; stack.Children.Add(n);
         if (e is { Price: > 0 }) { var t = MText(e.Name + " efekti", 12, "#FFE19A", true, 2); t.TextAlignment = TextAlignment.Center; stack.Children.Add(t); }
-        var stage = Stage(p.EffectId, stack, 252, false, 20); stage.Width = 216; stage.BorderThickness = new Thickness(2); stage.BorderBrush = BrushFrom(glow);
-        stage.HorizontalAlignment = HorizontalAlignment.Right; stage.VerticalAlignment = VerticalAlignment.Bottom; stage.Margin = new Thickness(0, 0, 24, 24); stage.IsHitTestVisible = false;
-        Root.Children.Add(stage); activeProfileCard = stage;
+        var stage = Stage(p.EffectId, stack, 252, false, 20); stage.BorderThickness = new Thickness(2); stage.BorderBrush = BrushFrom(glow);
+        stage.Margin = new Thickness(0, 0, 0, 12); stage.IsHitTestVisible = false;
+        if (matchSide == null) return; matchSide.Children.Insert(0, stage); activeProfileCard = stage;
     }
     void ApplyTurnCosmetics(string playerName)
     {

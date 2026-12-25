@@ -264,7 +264,7 @@ public partial class MainWindow
 
     void RemoveActiveProfile()
     {
-        if (activeProfileCard != null) { activeProfileCard.BeginAnimation(OpacityProperty, null); Root.Children.Remove(activeProfileCard); activeProfileCard = null; }
+        if (activeProfileCard != null) { activeProfileCard.BeginAnimation(OpacityProperty, null); (activeProfileCard.Parent as Panel)?.Children.Remove(activeProfileCard); activeProfileCard = null; }
     }
 
     class PlayerProfile

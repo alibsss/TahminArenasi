@@ -96,7 +96,7 @@ try {
   $c = Find-El "ONAYLA"; Click "ONAYLA"; Click "ONAYLA"; [void](Find-El "Ejderha Ateşi efekti"); Start-Sleep 1; Shot "18-sirayla"
   Click "+10 SANİYE  ·  KULLAN"; [void](Find-El "10 saniye eklendi."); Write-Host "GEÇTİ: joker maçta kullanıldı"
   Answer "100"; Click "SIRADAKİ OYUNCU →"; Answer "200"; [void](Find-El "SONRAKİ SORU →"); Shot "19-sonuc"
-  Click "⏻  OYUNDAN ÇIK"; Click "Yes"; Same "yarım maçta altın değişmedi" (Get-Data "player_wallets.json").ALİ 2070
+  Click "⏻  OYUNDAN ÇIK"; Click "Oyundan çık"; Same "yarım maçta altın değişmedi" (Get-Data "player_wallets.json").ALİ 2070
 
   # Oda kur: telefon katılınca aynı avatarı ve altını görmeli
   Click "Çok oyunculu oyna"; Click "Yeni oda kur"; $code = $null
