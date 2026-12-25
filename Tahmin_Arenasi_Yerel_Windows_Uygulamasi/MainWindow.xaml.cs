@@ -23,6 +23,19 @@ public partial class MainWindow : Window
     int roundStarterOffset = 0;
     Dictionary<string,List<string>> playerRewards = new(StringComparer.OrdinalIgnoreCase);
     readonly string rewardsPath;
+    int goldBalance = 5000;
+    HashSet<string> ownedAvatars = new(StringComparer.OrdinalIgnoreCase) { "Şövalye" };
+    HashSet<string> ownedFrames = new(StringComparer.OrdinalIgnoreCase) { "Bakır" };
+    string selectedAvatar = "Şövalye", selectedFrame = "Bakır";
+    readonly string cosmeticsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "cosmetics.json");
+    readonly (string Name,int Price,string Rarity,string Emoji,string Color)[] avatarCatalog = {
+        ("Şövalye",100,"Yaygın","🛡️","#38BDF8"),("Suikastçı",150,"Yaygın","🥷","#A78BFA"),("Ateş Savaşçısı",200,"Yaygın","🔥","#F97316"),("Buz Büyücüsü",300,"Alışılmadık","🧙","#67E8F9"),("Siber Ninja",400,"Alışılmadık","🤖","#D946EF"),("Orman Elfi",450,"Alışılmadık","🏹","#4ADE80"),("Samuray",600,"Nadir","⚔️","#F43F5E"),("Gölge Ninja",700,"Nadir","🌑","#8B5CF6"),("Baş Büyücü",800,"Nadir","🔮","#C084FC"),("Buz Ejderhası",950,"Destansı","🐉","#38BDF8"),("Anka",1050,"Destansı","🦅","#FB923C"),("Gölge Kralı",1150,"Destansı","👑","#64748B"),("Kozmik Savaşçı",1300,"Efsanevi","🌌","#A78BFA"),("Işık Tanrısı",1400,"Efsanevi","✨","#FDE68A"),("Ejder Kralı",1500,"Efsanevi","🐲","#F59E0B")
+    };
+    readonly (string Name,int Price,string Emoji,string Color)[] frameCatalog = {
+        ("Bakır",100,"🟤","#B87333"),("Gümüş",200,"⚪","#CBD5E1"),("Demir",300,"⚙️","#64748B"),("Altın",500,"👑","#FACC15"),("Buz Kristali",650,"❄️","#38BDF8"),("Alev",750,"🔥","#F97316"),("Şimşek",750,"⚡","#60A5FA"),("Karbon",900,"⬛","#475569"),("Elmas",1100,"💎","#67E8F9"),("Kozmik",1300,"🌌","#A78BFA"),("Ejderha",1500,"🐉","#F59E0B")
+    };
+    void LoadCosmetics(){try{if(File.Exists(cosmeticsPath)){var d=JsonSerializer.Deserialize<CosmeticSave>(File.ReadAllText(cosmeticsPath));if(d!=null){goldBalance=d.Gold;ownedAvatars=d.Avatars.ToHashSet(StringComparer.OrdinalIgnoreCase);ownedFrames=d.Frames.ToHashSet(StringComparer.OrdinalIgnoreCase);selectedAvatar=d.SelectedAvatar;selectedFrame=d.SelectedFrame;}}}catch{}}
+    void SaveCosmetics(){try{Directory.CreateDirectory(dataDir);File.WriteAllText(cosmeticsPath,JsonSerializer.Serialize(new CosmeticSave{Gold=goldBalance,Avatars=ownedAvatars.ToList(),Frames=ownedFrames.ToList(),SelectedAvatar=selectedAvatar,SelectedFrame=selectedFrame},new JsonSerializerOptions{WriteIndented=true}));}catch(Exception ex){MessageBox.Show("Kozmetik envanteri kaydedilemedi: "+ex.Message);}}
     readonly string[] wheelRewards = { "+2 PUAN", "RAKİP -2 PUAN", "X2 PUAN", "+5 PUAN", "RAKİP -3 PUAN", "PUAN TRANSFERİ", "İPUCU", "GÜÇLÜ İPUCU", "SORU DEĞİŞTİRME", "+10 SANİYE", "-5 PUAN" };
     HashSet<int> doubleNextRound = new();
     int[] rankPoints = new[]{5,4,3,2,1,0,0,0,0,0};
@@ -43,7 +56,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent(); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); Directory.CreateDirectory(dataDir);
-        LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); ApplyTheme(); ShowSetup();
+        LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); LoadCosmetics(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
     void LoadPreferences(){try{var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(dataDir,"settings.json")));if(p!=null){secondsPerTurn=p.Seconds;darkTheme=p.Dark;soundsEnabled=p.Sounds;musicEnabled=p.Music;doubleFinal=p.DoubleFinal;countdownSoundsEnabled=p.CountdownSounds; if(p.RankPoints!=null && p.RankPoints.Length>0){rankPoints=Enumerable.Range(0,10).Select(i=>i<p.RankPoints.Length?p.RankPoints[i]:0).ToArray();}}}catch{}}
@@ -74,7 +87,7 @@ public partial class MainWindow : Window
         brand.Children.Add(logo);var brandText=new StackPanel{Margin=new Thickness(12,0,0,0),VerticalAlignment=VerticalAlignment.Center};brandText.Children.Add(Text("SAYI TAHMİN YARIŞMASI",10,Accent,true));brandText.Children.Add(Text("TAHMİN ARENASI",21,TextMain,true));brand.Children.Add(brandText);nav.Children.Add(brand);
         var navButtons=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
         var settings=ActionButton("⚙  AYARLAR",false);settings.Width=126;settings.Height=40;settings.Click+=(s,e)=>ShowSettings();navButtons.Children.Add(settings);
-        var statsBtn=ActionButton("🏆  LİDERLİK",false);statsBtn.Width=145;statsBtn.Height=40;statsBtn.Margin=new Thickness(9,0,0,0);statsBtn.Click+=(s,e)=>ShowLeaderboard();navButtons.Children.Add(statsBtn);
+        var statsBtn=ActionButton("🏆  LİDERLİK",false);statsBtn.Width=145;statsBtn.Height=40;statsBtn.Margin=new Thickness(9,0,0,0);statsBtn.Click+=(s,e)=>ShowLeaderboard();navButtons.Children.Add(statsBtn);var marketBtn=ActionButton("✨  MARKET",true);marketBtn.Width=130;marketBtn.Height=40;marketBtn.Margin=new Thickness(9,0,0,0);marketBtn.Click+=(s,e)=>ShowMarket();navButtons.Children.Add(marketBtn);
         Grid.SetColumn(navButtons,1);nav.Children.Add(navButtons);page.Children.Add(nav);
 
         // Büyük karşılama / oyun başlatma alanı
@@ -126,6 +139,25 @@ public partial class MainWindow : Window
         var i=Text(icon,30,BrushFrom("#FFE08A"),true);i.VerticalAlignment=VerticalAlignment.Center;Grid.SetColumn(i,1);g.Children.Add(i);b.Child=g;return b;
     }
     void RefreshCategoryButtons(){string[] colors={"#F472B6","#A78BFA","#38BDF8","#2DD4BF","#FBBF24","#FB923C","#818CF8","#4ADE80"};foreach(var b in categoryButtons){bool on=selectedCategories.Contains((string)b.Tag);if(on){int idx=Math.Abs(((string)b.Tag).GetHashCode())%colors.Length;b.Background=BrushFrom(colors[idx]);b.Foreground=BrushFrom("#17152B");b.BorderBrush=BrushFrom("#FFF1B8");b.BorderThickness=new Thickness(1.5);}else{b.Background=Panel;b.Foreground=TextMain;b.BorderBrush=BrushFrom("#5B6682");b.BorderThickness=new Thickness(1);}}}
+
+    void ShowMarket(){
+        StopTimer();Root.Children.Clear();page=NewPage();page.Margin=new Thickness(24,18,24,24);Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+        page.Children.Add(Header());page.Children.Add(TitleBlock("KOZMETİK KOLEKSİYONU","✨ ARENA MARKETİ","Avatarını ve çerçeveni seç. Satın aldıkların kalıcı olarak hesabında saklanır."));
+        var wallet=new Border{CornerRadius=new CornerRadius(16),Padding=new Thickness(18),Margin=new Thickness(0,0,0,14),Background=new LinearGradientBrush(ColorFrom("#4C1D95"),ColorFrom("#0E7490"),35),BorderBrush=BrushFrom("#FBBF24"),BorderThickness=new Thickness(1.5)};
+        wallet.Child=Text($"🪙  CÜZDAN: {goldBalance:N0} ALTIN     ·     SEÇİLİ: {selectedAvatar}  /  {selectedFrame}",19,BrushFrom("#FFFFFF"),true);page.Children.Add(wallet);
+        page.Children.Add(Text("15 EFSANEVİ AVATAR",18,BrushFrom("#FBBF24"),true));
+        var avatars=new UniformGrid{Columns=3,Margin=new Thickness(0,8,0,18)};
+        foreach(var a in avatarCatalog){bool owned=ownedAvatars.Contains(a.Name);bool chosen=selectedAvatar==a.Name;var card=new Border{CornerRadius=new CornerRadius(15),Padding=new Thickness(12),Margin=new Thickness(5),Background=new LinearGradientBrush(ColorFrom("#171B3B"),ColorFrom(a.Color),55),BorderBrush=BrushFrom(chosen?"#FDE68A":a.Color),BorderThickness=new Thickness(chosen?3:1.5)};
+            var stack=new StackPanel();stack.Children.Add(Text(a.Emoji,42,BrushFrom("#FFFFFF"),true));stack.Children.Add(Text(a.Name,15,BrushFrom("#FFFFFF"),true));stack.Children.Add(Text(a.Rarity,11,BrushFrom("#FDE68A"),true));stack.Children.Add(Text($"🪙 {a.Price:N0} ALTIN",12,BrushFrom("#FFFFFF"),true));
+            var action=ActionButton(chosen?"✓ SEÇİLİ":owned?"KULLAN":"SATIN AL",true);action.Margin=new Thickness(0,8,0,0);action.Click+=(s,e)=>{if(owned){selectedAvatar=a.Name;SaveCosmetics();ShowMarket();}else if(goldBalance>=a.Price){goldBalance-=a.Price;ownedAvatars.Add(a.Name);selectedAvatar=a.Name;SaveCosmetics();ShowMarket();}else MessageBox.Show("Bu avatar için yeterli altının yok.");};stack.Children.Add(action);card.Child=stack;avatars.Children.Add(card);}
+        page.Children.Add(avatars);page.Children.Add(Text("11 ÖZEL ÇERÇEVE",18,BrushFrom("#FBBF24"),true));
+        var frames=new UniformGrid{Columns=4,Margin=new Thickness(0,8,0,18)};
+        foreach(var f in frameCatalog){bool owned=ownedFrames.Contains(f.Name);bool chosen=selectedFrame==f.Name;var card=new Border{CornerRadius=new CornerRadius(14),Padding=new Thickness(10),Margin=new Thickness(5),Background=Panel,BorderBrush=BrushFrom(f.Color),BorderThickness=new Thickness(chosen?3:1.5)};
+            var stack=new StackPanel();var ring=new Border{Width=76,Height=76,CornerRadius=new CornerRadius(38),BorderThickness=new Thickness(7),BorderBrush=BrushFrom(f.Color),Background=new RadialGradientBrush(ColorFrom("#26345A"),ColorFrom("#0B1424")),HorizontalAlignment=HorizontalAlignment.Center,Child=Text(f.Emoji,30,BrushFrom("#FFFFFF"),true)};stack.Children.Add(ring);stack.Children.Add(Text(f.Name,13,TextMain,true));stack.Children.Add(Text($"{f.Price:N0} altın",11,Muted,false));
+            var action=ActionButton(chosen?"SEÇİLİ":owned?"KULLAN":"SATIN AL",true);action.Margin=new Thickness(0,6,0,0);action.Click+=(s,e)=>{if(owned){selectedFrame=f.Name;SaveCosmetics();ShowMarket();}else if(goldBalance>=f.Price){goldBalance-=f.Price;ownedFrames.Add(f.Name);selectedFrame=f.Name;SaveCosmetics();ShowMarket();}else MessageBox.Show("Bu çerçeve için yeterli altının yok.");};stack.Children.Add(action);card.Child=stack;frames.Children.Add(card);}
+        page.Children.Add(frames);var back=ActionButton("← OYUNA DÖN",true);back.Click+=(s,e)=>ShowSetup();page.Children.Add(back);
+    }
+
     void ShowSettings(){Root.Children.Clear();page=NewPage();Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());page.Children.Add(TitleBlock("KİŞİSELLEŞTİR","Ayarlar","Yarışmanın temposunu ve görünümünü belirle."));var card=Card();page.Children.Add(card);var s=new StackPanel();card.Child=s;
         s.Children.Add(Label("HER OYUNCU İÇİN CEVAP SÜRESİ"));var times=new WrapPanel();foreach(int sec in new[]{10,15,20,25,0}){var b=ActionButton(sec==0?"SÜRESİZ":$"{sec} SANİYE",secondsPerTurn==sec);b.Width=125;b.Margin=new Thickness(0,8,8,12);b.Click+=(a,e)=>{secondsPerTurn=sec;SavePreferences();ShowSettings();};times.Children.Add(b);}s.Children.Add(times);
         s.Children.Add(Label("GÖRÜNÜM TEMASI"));var themeRow=new WrapPanel();var night=ActionButton("🌙 GECE MODU",darkTheme);night.Width=170;night.Margin=new Thickness(0,8,8,12);night.Click+=(a,e)=>{darkTheme=true;SavePreferences();ApplyTheme();ShowSettings();};var day=ActionButton("☀ GÜNDÜZ MODU",!darkTheme);day.Width=190;day.Margin=new Thickness(0,8,8,12);day.Click+=(a,e)=>{darkTheme=false;SavePreferences();ApplyTheme();ShowSettings();};themeRow.Children.Add(night);themeRow.Children.Add(day);s.Children.Add(themeRow);
@@ -283,5 +315,6 @@ public partial class MainWindow : Window
     record Question{public string c{get;set;}="";public string q{get;set;}="";public double a{get;set;}}
     class Result(string name,double guess,double diff,int index){public string Name=name;public double Guess=guess;public double Diff=diff;public int Index=index;public int Points;}
     class Preferences{public int Seconds{get;set;}=20;public bool Dark{get;set;}=true;public bool Sounds{get;set;}=true;public bool Music{get;set;}=false;public bool DoubleFinal{get;set;}=true;public bool CountdownSounds{get;set;}=true;public int[] RankPoints{get;set;}=new[]{5,4,3,2,1,0,0,0,0,0};}
+    class CosmeticSave{public int Gold{get;set;}=5000;public List<string> Avatars{get;set;}=new(){"Şövalye"};public List<string> Frames{get;set;}=new(){"Bakır"};public string SelectedAvatar{get;set;}="Şövalye";public string SelectedFrame{get;set;}="Bakır";}
     class PlayerStats{public int Points{get;set;}public int Wins{get;set;}public int Games{get;set;}}
 }
