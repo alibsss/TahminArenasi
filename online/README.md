@@ -1,0 +1,39 @@
+# Tahmin Arenası Online
+
+Bir cihaz oda kurar, diğerleri link, karekod ya da 4 harfli kodla katılır; herkes cevabını kendi telefonundan yazar.
+Windows uygulamasından ve eski `web/` sürümünden bağımsızdır, ikisine de dokunmaz.
+
+## Yayına alma (Cloudflare, ücretsiz plan)
+
+Windows'ta `YAYINLA.bat` dosyasına çift tıkla. Açılan Cloudflare sayfasında giriş yapıp **Allow** (İzin ver) düğmesine bas.
+Site yayınlanınca adresi açılır ve `OYUN-LINKI.txt` dosyasına yazılır. Güncelleme için aynı dosyayı yeniden çalıştırmak yeterli.
+`OTOMATIK-YAYIN-KUR.bat` bir kez çalıştırılırsa, `yayin-surumu.txt` değiştiğinde yayın kendiliğinden yapılır (bilgisayar açıkken). `OTOMATIK-YAYIN-KALDIR.bat` bunu kaldırır.
+Node.js kurulu değilse yalnızca bu klasöre taşınabilir bir kopyası (nodejs.org) indirilir, sisteme kurulum yapılmaz.
+
+İstersen GitHub ile otomatik yayın: Cloudflare'da yeni bir **Worker** aç, depoyu bağla; proje adı `tahmin-arenasi`,
+üretim dalı `ultimate-update`, kök dizin `online`, deploy komutu `npx wrangler deploy`. Pages projesi olarak bağlanırsa odalar çalışmaz.
+
+## Dosyalar
+
+| Dosya | İş |
+|---|---|
+| `src/engine.js` | Oyun kuralları: sıra, süre, puan, modlar, eşitlik |
+| `src/index.js` | Oda sunucusu (Durable Object + WebSocket) |
+| `src/questions.json` | Online soru havuzu, elle düzenlenmez |
+| `tools/build-questions.py` | Havuzu `web/questions.json` dosyasından üretir |
+| `tools/extra-questions.py`, `extra-countries.json` | Kaynağı yazılı ek sorular |
+| `src/arena.js` | Kalıcı hesaplar: altın, envanter, başarı, liderlik, açık odalar |
+| `public/catalog.js`, `avatars.js`, `fx.js` | Market ürünleri, koleksiyonlar, efektler |
+| `public/kozmetik/avatar`, `public/kozmetik/cerceve` | HD görseller (büyük ve `-k` küçük boy) |
+| `tools/art/` | Görsellerin çizimleri ve `render.py`. Hepsi bu projeye özeldir, dış kaynak görsel yoktur |
+| `public/` | Telefon ve ana ekran arayüzü |
+| `test/engine.test.mjs` | Kural testleri |
+
+Yerelde çalıştırma: `npm install`, `npm run dev`. Test: `npm test`.
+
+## Bilinmesi gerekenler
+
+- Doğru cevap ve diğer oyuncuların tahminleri açıklanana kadar telefonlara gönderilmez.
+- 6 saat işlem yapılmayan oda silinir. Oyuncu hesapları (altın, eşyalar, istatistik) kalıcıdır ve güncellemede silinmez.
+- Yeni sürümde `public/app.js` içindeki `VERSION`, `public/version.json` ve en son `yayin-surumu.txt` birlikte değiştirilir.
+- `public/qrcode.mjs`: qrcode-generator (MIT, Kazuhiko Arase). `public/fonts`: Rubik ve Paytone One (SIL OFL 1.1). Karakterler ve logo bu proje için çizildi.

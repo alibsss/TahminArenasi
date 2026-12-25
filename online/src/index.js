@@ -1,0 +1,254 @@
+import { DurableObject } from "cloudflare:workers";
+import BANK from "./questions.json";
+import * as E from "./engine.js";
+export { Arena } from "./arena.js";
+
+const BY_ID = new Map(BANK.map((q) => [q.i, q]));
+const CATS = [...new Set(BANK.map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
+const ABC = "ABCDEFGHJKLMNPRSTUVYZ";                  // karışan harfler (I, O, Q, W, X) yok
+const ROOM_TTL = 6 * 60 * 60 * 1000;                 // 6 saat boş kalan oda silinir
+const GRACE = 1200;                                  // ağ gecikmesi payı
+const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
+
+const accKey = (tok, local) => (local ? `${tok}|${local}` : tok);
+const rng = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname === "/api/meta") return json({ cats: CATS, count: BANK.length });
+    if (url.pathname === "/api/rooms" && req.method === "POST") {
+      const { token } = await req.json().catch(() => ({}));
+      if (!TOKEN.test(token ?? "")) return json({ error: "Geçersiz istek." }, 400);
+      for (let i = 0; i < 6; i++) {
+        const code = Array.from({ length: 4 }, () => ABC[Math.floor(rng() * ABC.length)]).join("");
+        if (await env.ROOMS.getByName(code).create(code, token)) return json({ code });
+      }
+      return json({ error: "Oda açılamadı, tekrar dene." }, 503);
+    }
+    const arena = env.ARENA.getByName("main");
+    const foto = url.pathname.match(/^\/api\/foto\/([a-z0-9]{12})$/);
+    if (foto) {
+      const d = await arena.photo(foto[1]), x = d?.match(/^data:(image\/\w+);base64,(.+)$/);
+      if (!x) return json({ error: "Yok" }, 404);
+      return new Response(Uint8Array.from(atob(x[2]), (c) => c.charCodeAt(0)), { headers: { "content-type": x[1], "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
+    }
+    if (url.pathname === "/api/odalar") return json({ rooms: await arena.rooms() });
+    if (url.pathname === "/api/liderlik") return json(await arena.board());
+    if (url.pathname.startsWith("/api/hesap")) {
+      const tok = req.headers.get("x-arena"), local = E.normName(decodeURIComponent(req.headers.get("x-yerel") ?? ""));
+      if (!TOKEN.test(tok ?? "")) return json({ error: "Geçersiz istek." }, 400);
+      const k = accKey(tok, local), act = url.pathname.slice(10);
+      if (req.method === "GET" && !act) return json(await arena.me(k));
+      if (req.method !== "POST") return json({ error: "Bulunamadı." }, 404);
+      const raw = await req.text();
+      if (raw.length > 70_000) return json({ error: "Dosya çok büyük." }, 413);
+      let b = {}; try { b = JSON.parse(raw || "{}") ?? {}; } catch { return json({ error: "Geçersiz istek." }, 400); }
+      let out;
+      if (act === "/al") out = await arena.buy(k, String(b.item));
+      else if (act === "/joker") out = await arena.buyJoker(k, String(b.item));
+      else if (act === "/kusan") out = await arena.equip(k, String(b.item));
+      else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
+      else if (act === "/tasi") out = { code: await arena.moveCode(accKey(tok, "")) };
+      else if (act === "/getir") { const t = await arena.redeem(String(b.code ?? "").toUpperCase()); out = t ? { token: t } : { error: "Kod yanlış ya da süresi dolmuş." }; }
+      else return json({ error: "Bulunamadı." }, 404);
+      return json(out, out.error ? 400 : 200);
+    }
+    const m = url.pathname.match(/^\/api\/rooms\/([A-Z]{4})(\/ws)?$/);
+    if (m && [...m[1]].every((c) => ABC.includes(c))) {
+      const room = env.ROOMS.getByName(m[1]);
+      if (!m[2]) return json(await room.info());
+      if (req.headers.get("Upgrade") !== "websocket") return json({ error: "WebSocket gerekli." }, 426);
+      return room.fetch(req);
+    }
+    if (url.pathname.startsWith("/api/")) return json({ error: "Bulunamadı." }, 404);
+    return env.ASSETS.fetch(req);
+  },
+};
+
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.arena = env.ARENA.getByName("main");
+    this.queue = Promise.resolve();
+    ctx.blockConcurrencyWhile(async () => { this.r = upgrade((await ctx.storage.get("room")) ?? null); });
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  /** Hesap sunucusu beklenirken başka mesaj araya girmesin diye işler sırayla yürür. */
+  serial(fn) { const p = this.queue.then(fn); this.queue = p.catch(() => {}); return p; }
+  bank() { return this.r?.custom?.length ? [...BANK, ...this.r.custom] : BANK; }
+  by() { return this.r?.custom?.length ? new Map(this.bank().map((q) => [q.i, q])) : BY_ID; }
+  cats() { return this.r?.custom?.length ? [...CATS, E.CUSTOM_CAT] : CATS; }
+
+  async create(code, token) {
+    if (this.r) return false;
+    this.r = E.newRoom(code, token);
+    await this.save();
+    return true;
+  }
+  info() { return this.r ? { ok: true, phase: this.r.phase, players: this.r.players.length } : { ok: false }; }
+
+  async save() {
+    this.r.touched = Date.now();
+    await this.ctx.storage.put("room", this.r);
+    const d = this.r.phase === "question" ? this.r.game.deadline : null;
+    await this.ctx.storage.setAlarm(d ? d + GRACE : Date.now() + ROOM_TTL);
+  }
+  alarm() { return this.serial(() => this.onAlarm()); }
+  async onAlarm() {
+    const r = this.r, now = Date.now();
+    if (!r) return;
+    const d = r.phase === "question" ? r.game.deadline : null;
+    if (d) {
+      if (now < d) return this.ctx.storage.setAlarm(d + GRACE);
+      E.passTurn(r, now, this.by());
+      if (!this.online().size) r.game.deadline = null;      // kimse bağlı değilse süre kendi kendine ilerlemesin
+      await this.save();
+      return this.broadcast();
+    }
+    if (now - r.touched >= ROOM_TTL - 60_000) {
+      if (r.game && r.phase !== "final") { r.game.aborted = true; E.endGame(r, r.host); }
+      await this.settle();                                  // yarım kalan maçın bahisleri iade edilir
+      await this.arena.listRoom(r.code, null);
+      for (const ws of this.ctx.getWebSockets()) ws.close(4004, "Oda kapandı");
+      this.r = null;
+      await this.ctx.storage.deleteAlarm();
+      await this.ctx.storage.deleteAll();
+    } else await this.ctx.storage.setAlarm(r.touched + ROOM_TTL);
+  }
+
+  async fetch() {
+    const { 0: client, 1: server } = new WebSocketPair();
+    if (this.ctx.getWebSockets().length >= 40) return json({ error: "Oda dolu." }, 429);
+    this.ctx.acceptWebSocket(server);
+    if (!this.r) server.close(4004, "Oda bulunamadı");
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  online(except) {
+    const s = new Set();
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws === except || ws.readyState !== WebSocket.OPEN) continue;
+      const t = ws.deserializeAttachment()?.t; if (t) s.add(t);
+    }
+    return s;
+  }
+  send(ws, d) { try { ws.send(JSON.stringify(d)); } catch {} }
+  /** Kurucu bağlıyken ve gizli değilken oda ana sayfada görünür. */
+  list(on) {
+    const r = this.r, show = r && !r.settings.hidden && on.has(r.host) && r.hostName;
+    const h = r?.players.find((p) => p.owner === r.host && !p.local)?.prof;
+    const info = show ? { title: E.roomTitle(r.hostName, r.code), n: r.players.length, phase: r.phase === "lobby" ? "lobby" : "oyun", look: h ? { av: h.av, fr: h.fr, photo: h.photo } : {} } : null;
+    const key = JSON.stringify(info);
+    if (key === this.listed) return;
+    this.listed = key;
+    this.ctx.waitUntil(this.arena.listRoom(r.code, info).catch(() => { this.listed = null; }));
+  }
+  broadcast(except) {
+    if (!this.r) return;
+    this.list(this.online(except));
+    const on = this.online(except), now = Date.now(), by = this.by(), cats = this.cats();
+    for (const ws of this.ctx.getWebSockets()) {
+      const t = ws.deserializeAttachment()?.t;
+      if (t && ws !== except) this.send(ws, { t: "state", s: { ...E.view(this.r, t, by, on, now), cats } });
+    }
+  }
+  /** Oyuncuların altın, görünüm ve ödüllerini kalıcı hesaptan tazeler. */
+  async sync(list) {
+    await Promise.all(list.map(async (p) => { p.acc ??= accKey(p.owner, p.local ? p.name : ""); E.setProfile(this.r, p.id, await this.arena.prof(p.acc, p.name)); }));
+  }
+  async settle() {
+    const r = this.r, g = r?.game;
+    if (r?.phase !== "final" || g.settled || !g.gid) return;
+    const by = this.by(), cats = g.aborted ? [] : [...new Set(g.qs.slice(0, g.round + 1).map((i) => by.get(i)?.c).filter(Boolean))];
+    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats }));
+    const got = (await this.arena.settle(g.gid, rows)) || {};
+    g.got = Object.fromEntries(Object.keys(g.accs).map((id) => [id, got[g.accs[id]] ?? []]));
+    g.settled = true;
+    await this.sync(r.players);
+  }
+  async spin(tok) {
+    const s = E.spin(this.r, tok, rng);
+    await this.arena.addReward(this.r.game.gid, s.acc, s.prize);
+    await this.sync(this.r.players.filter((p) => p.id === s.id));
+  }
+  async start(tok, seen, now) {
+    const r = this.r;
+    await this.sync(r.players);
+    E.start(r, tok, this.bank(), seen, now, rng);
+    const g = r.game; g.gid = crypto.randomUUID();
+    const res = await this.arena.takeBets(g.gid, r.players.map((p) => [p.acc, g.bets[p.id]]));
+    if (!res.ok) { r.game = null; r.phase = "lobby"; await this.sync(r.players); throw new E.GameError("Bir oyuncunun altını bahsine yetmedi. Bahisler düzeltildi, yeniden başlat."); }
+    for (const p of r.players) {
+      if (p.prof.rewards.includes("ceza") && (await this.arena.takeReward(p.acc, "ceza"))) { g.debt[p.id] = 5; p.prof.rewards.splice(p.prof.rewards.indexOf("ceza"), 1); }
+      p.prof.gold -= g.bets[p.id];
+    }
+  }
+  webSocketMessage(ws, raw) { return this.serial(() => this.onMessage(ws, raw)); }
+  async onMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > 60_000) return ws.close(1009, "Mesaj çok büyük");
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== "object") return;
+    const r = this.r;
+    if (!r) return ws.close(4004, "Oda bulunamadı");
+    if (m.t === "hello") {
+      if (!TOKEN.test(m.token ?? "")) return ws.close(4001, "Geçersiz");
+      ws.serializeAttachment({ t: m.token });
+      return this.broadcast();
+    }
+    const tok = ws.deserializeAttachment()?.t;
+    if (!tok) return;
+    const now = Date.now(), by = this.by(), cur = r.game?.qs[r.game.round];
+    try {
+      switch (m.t) {
+        case "join": await this.sync([E.addPlayer(r, tok, m.name)]); break;
+        case "hostname": if (r.host === tok && r.phase === "lobby") r.hostName = E.normName(m.name); break;
+        case "local": await this.sync([E.addPlayer(r, tok, m.name, { local: true })]); break;
+        case "sync": await this.sync(r.players.filter((p) => p.owner === tok)); break;
+        case "bet": E.setBet(r, tok, m.id, m.v); break;
+        case "custom": E.setCustom(r, tok, m.list); break;
+        case "remove": E.removePlayer(r, tok, m.id, now, by); break;
+        case "settings": E.setSettings(r, tok, m.s ?? {}, this.cats()); break;
+        case "start": await this.start(tok, m.seen, now); break;
+        case "guess": E.guess(r, tok, m.id, m.v, now, by); break;
+        case "pause": E.pause(r, tok, now); break;
+        case "skip": if (m.qid !== cur || (m.pos !== r.game.turn[r.game.pos] && r.settings.order === "sira")) return; E.skip(r, tok, now, by); break;
+        case "next": if (m.qid !== cur) return; E.next(r, tok, this.bank(), now, rng); break;
+        case "use": {
+          E.checkReward(r, tok, m.id, m.k, m.target);
+          const p = r.players.find((p) => p.id === m.id);
+          if (!(await this.arena.takeReward(p.acc, m.k))) throw new E.GameError("Bu ödül daha önce kullanılmış.");
+          p.prof.rewards.splice(p.prof.rewards.indexOf(m.k), 1);
+          E.useReward(r, m.id, m.k, m.target, this.bank(), by, Date.now(), rng);
+          break;
+        }
+        case "spin": await this.spin(tok); break;
+        case "end": E.endGame(r, tok); break;
+        case "lobby":
+          if (r.phase === "final" && r.host === tok && r.game.wheel && !r.game.wheel.prize) await this.spin(null);    // çevrilmeyen çark boşa gitmesin
+          E.toLobby(r, tok); break;
+        case "claim": E.claimHost(r, tok, this.online()); break;
+        default: return;
+      }
+      await this.settle();
+    } catch (e) {
+      if (e instanceof E.GameError) { this.send(ws, { t: "err", m: e.message }); return this.broadcast(); }
+      console.error(e);
+      this.r = upgrade((await this.ctx.storage.get("room")) ?? null);   // yarım kalan değişikliği geri al
+      return this.send(ws, { t: "err", m: "Beklenmeyen bir hata oldu, tekrar dene." });
+    }
+    await this.save();
+    this.broadcast();
+  }
+  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch {} this.broadcast(ws); }
+  webSocketError(ws) { this.broadcast(ws); }
+}
+
+/** Eski sürümde açılmış odaları yeni alanlarla tamamlar; yarım kalmış eski maç beklemeye döner. */
+function upgrade(r) {
+  if (!r) return r;
+  const d = E.newRoom(r.code, r.host);
+  r = { ...d, ...r, settings: { ...d.settings, ...r.settings } };
+  if (r.game && !r.game.accs) { r.game = null; r.phase = "lobby"; }
+  return r;
+}

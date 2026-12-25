@@ -1,0 +1,12 @@
+node_modules
+.wrangler
+.dev.vars*
+.env*
+.node/
+OYUN-LINKI.txt
+.yayin.json
+.yayinlanan.txt
+.otomatik-yayin.*
+__pycache__/
+gorseller.zip
+public/kozmetik/.paket

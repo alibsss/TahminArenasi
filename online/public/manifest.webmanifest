@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Tahmin Arenası",
+  "short_name": "Tahmin Arenası",
+  "description": "Oda kur, linki gönder, herkes kendi telefonundan tahmin etsin.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c1130",
+  "theme_color": "#0c1130",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
