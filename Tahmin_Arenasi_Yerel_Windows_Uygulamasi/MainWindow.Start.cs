@@ -118,7 +118,8 @@ public partial class MainWindow
         TextBlock C(TextBlock t) { t.TextAlignment = TextAlignment.Center; t.Effect = new DropShadowEffect { BlurRadius = 10, ShadowDepth = 1, Opacity = .85 }; return t; }
         s.Children.Add(C(Head(title, 32))); var d = C(MText(text, 15, "#EEF2FF", false, 4)); d.MinHeight = 42; s.Children.Add(d);
         var cta = new Border { Background = BrushFrom("#FFCA4B"), CornerRadius = new CornerRadius(12), Padding = new Thickness(26, 10, 26, 10), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0), Child = MText("Oyna", 17, "#2A1A02", true) }; s.Children.Add(cta);
-        var stage = Stage(effect, s, 372, false, 20); s.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var stage = Stage(effect, s, 412, false, 20); s.HorizontalAlignment = HorizontalAlignment.Stretch;
+        ((Grid)stage.Child).Children.Insert(1, new Border { CornerRadius = new CornerRadius(20), IsHitTestVisible = false, Background = new LinearGradientBrush(new GradientStopCollection { new(ColorFrom("#000A1026"), .35), new(ColorFrom("#D90A1026"), .66), new(ColorFrom("#E60A1026"), 1) }, 90) });
         var b = MarketButton(stage, "plain", action); b.Background = Brushes.Transparent; b.Padding = new Thickness(0); b.BorderThickness = new Thickness(0); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Margin = new Thickness(10, 0, 10, 0); b.Click += (_, _) => go(); return b;
     }
     void RenderFirstPlayer(StackPanel body)

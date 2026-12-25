@@ -83,7 +83,7 @@ try {
   function Texts { foreach ($w in Wins) { foreach ($x in $w.FindAll($T::Descendants, (Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Text)))) { $x.Current.Name } } }
   Click "Tekli oyna"; Click "Rakip sayısı, 2"; Click "Zorluk, Kolay"; Click "Soru sayısı, 5"; Shot "12-tekli"; Click "Yarışmayı başlat"
   for ($k = 0; $k -lt 5; $k++) {
-    for ($t = 0; $t -lt 40; $t++) { $b = Find-El "CEVABI KİLİTLE"; if ($b.Current.IsEnabled) { break }; Start-Sleep -Milliseconds 400 }
+    for ($z = 0; $z -lt 40; $z++) { $b = Find-El "CEVABI KİLİTLE"; if ($b.Current.IsEnabled) { break }; Start-Sleep -Milliseconds 400 }
     $q = Texts | Where-Object { $bank.ContainsKey($_) } | Select-Object -First 1; if (-not $q) { Shot "HATA"; throw "Soru okunamadı" }
     if ($k -eq 1) { Shot "13-tekli-mac" }
     Answer ([double]$bank[$q]).ToString([Globalization.CultureInfo]::GetCultureInfo("tr-TR")); [void](Find-El "SONRAKİ SORU →" 25); if ($k -eq 1) { Shot "14-tekli-cevap" }; Click "SONRAKİ SORU →"
@@ -100,7 +100,7 @@ try {
 
   # Oda kur: telefon katılınca aynı avatarı ve altını görmeli
   Click "Çok oyunculu oyna"; Click "Yeni oda kur"; $code = $null
-  for ($t = 0; $t -lt 40 -and -not $code; $t++) { $code = Texts | Where-Object { $_ -match "^Oda kodu [A-Z]{4}$" } | Select-Object -First 1; Start-Sleep -Milliseconds 500 }
+  for ($z = 0; $z -lt 40 -and -not $code; $z++) { $code = Texts | Where-Object { $_ -match "^Oda kodu [A-Z]{4}$" } | Select-Object -First 1; Start-Sleep -Milliseconds 500 }
   if (-not $code) { Texts | Write-Host; Shot "HATA"; throw "Oda açılmadı" }; $code = $code.Substring(9); Start-Sleep 5; Shot "20-oda"
   $o = Phone katil $code; Same "odada iki kişi" $o.n 2; Same "avatar odada aynı" $o.av "av11"; Same "çerçeve odada aynı" $o.fr "fr20"
   $w = (Get-Data "player_wallets.json").ALİ; Same "altın odada aynı" $o.gold $w; Shot "21-oda-telefonlu"
@@ -108,9 +108,9 @@ try {
 
   # Telefonun kurduğu odaya kodla gir
   $job = Start-Job { param($p, $s) & node $p $s kur } -ArgumentList $phone, $Server; $line = $null
-  for ($t = 0; $t -lt 40 -and -not $line; $t++) { Start-Sleep -Milliseconds 500; $line = Receive-Job $job -Keep | Select-Object -First 1 }
+  for ($z = 0; $z -lt 40 -and -not $line; $z++) { Start-Sleep -Milliseconds 500; $line = Receive-Job $job -Keep | Select-Object -First 1 }
   $rc = ($line | ConvertFrom-Json).code; (Find-El "Oda kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($rc); Start-Sleep 6; Shot "22-acik-odalar"
-  Click "Odaya gir"; for ($t = 0; $t -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $t++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 2; Shot "23-odada-soru"
+  Click "Odaya gir"; for ($z = 0; $z -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $z++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 2; Shot "23-odada-soru"
   $r2 = @(Receive-Job $job -Keep); if ($r2.Count -lt 2) { throw "Kodla girilen odada oyun başlamadı" }; Write-Host "GEÇTİ: kodla girildi, oyun başladı ($($r2[1]))"; Stop-Job $job
   Click "← Odadan çık"; Click "Çık"; Start-Sleep 2; Click "← Geri"
 
