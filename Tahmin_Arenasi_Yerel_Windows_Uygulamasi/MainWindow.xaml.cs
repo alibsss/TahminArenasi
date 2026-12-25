@@ -33,7 +33,7 @@ public partial class MainWindow : Window
     DispatcherTimer? turnTimer;
     StackPanel page = new();
     TextBlock? questionText, categoryText, roundText, turnName, scorePanel, notice, timerText;
-    Border? questionStage; TextBlock? questionEffectGlyph;
+    Border? questionStage; Border? questionGlow; EffectLayer? questionFx;
     Border? scoreCard;
     StackPanel? rewardPanel;
     TextBox? guessBox; Button? submitButton, nextTurnButton; Border? revealPanel;
@@ -49,7 +49,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent(); Root.AddHandler(TextBox.TextChangedEvent, new TextChangedEventHandler(ForceUppercaseInput), true); Title = "TAHMİN ARENASI 1.3 YENİ KURULUM · ÇARK VE SIRA"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
+        InitializeComponent(); Root.AddHandler(TextBox.TextChangedEvent, new TextChangedEventHandler(ForceUppercaseInput), true); Title = "TAHMİN ARENASI 1.4"; dataPath = Path.Combine(dataDir, "scores.json"); rewardsPath = Path.Combine(dataDir, "player_rewards.json"); playerNamesPath = Path.Combine(dataDir, "player_names.json"); Directory.CreateDirectory(dataDir);
         LoadPlayerNames(); LoadPreferences(); LoadUsedQuestions(); LoadBank(); LoadStats(); LoadFavorites(); LoadPlayerRewards(); LoadEconomy(); LoadProfiles(); ApplyTheme(); ShowSetup();
     }
     static Brush BrushFrom(string c) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
@@ -285,7 +285,7 @@ public partial class MainWindow : Window
     void RefreshCategoryButtons(){foreach(var b in categoryButtons){bool on=selectedCategories.Contains((string)b.Tag);b.Background=on?BrushFrom("#5145A8"):Panel;b.Foreground=on?BrushFrom("#FFFFFF"):TextMain;b.BorderBrush=on?BrushFrom("#A99EFF"):BrushFrom("#34415E");b.BorderThickness=new Thickness(on?1.5:1);}}
     void ResetPlayerProgress()
     {
-        if (MessageBox.Show("Oyuncu isimleri, skorlar, istatistikler, sanal bakiyeler, market envanterleri ve kazanılmış ödüller silinecek. Soru bankası ve soru kategorileri korunacak. Devam edilsin mi?", "Oyuncu verilerini sıfırla", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show("Oyuncu isimleri, skorlar, istatistikler, altın bakiyeleri, market envanterleri ve kazanılmış ödüller silinecek. Soru bankası ve soru kategorileri korunacak. Devam edilsin mi?", "Oyuncu verilerini sıfırla", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
         {
             foreach (var file in new[] { playerNamesPath, dataPath, Path.Combine(dataDir,"player_stats.json"), Path.Combine(dataDir,"player_rewards.json"), Path.Combine(dataDir,"player_profiles.json"), economyPath })
@@ -521,14 +521,15 @@ public partial class MainWindow : Window
 
     void ShowGame(){Root.Children.Clear();page=NewPage();page.Background=new LinearGradientBrush(new GradientStopCollection{new GradientStop(ColorFrom("#17133D"),0),new GradientStop(ColorFrom("#172B55"),.55),new GradientStop(ColorFrom("#102E42"),1)},35);Root.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});page.Children.Add(Header());
         var headGrid=new Grid{Margin=new Thickness(0,8,0,16)};
-        questionStage=new Border{CornerRadius=new CornerRadius(22),Padding=new Thickness(22),BorderThickness=new Thickness(2),BorderBrush=BrushFrom("#8B7CFF"),Background=new LinearGradientBrush(ColorFrom("#302B72"),ColorFrom("#155A86"),35),Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=ColorFrom("#6B5CFF"),BlurRadius=24,ShadowDepth=0,Opacity=.45}};
+        questionStage=new Border{CornerRadius=new CornerRadius(22),Padding=new Thickness(22),BorderThickness=new Thickness(2),BorderBrush=BrushFrom("#8B7CFF"),Background=new LinearGradientBrush(ColorFrom("#302B72"),ColorFrom("#155A86"),35)};
+        // Işıma ayrı bir katmanda durur; böylece efekt çalışırken gölge her karede yeniden hesaplanmaz.
+        questionGlow=new Border{CornerRadius=new CornerRadius(22),Background=BrushFrom("#302B72")};headGrid.Children.Add(questionGlow);
         var questionContent=new StackPanel();
         roundText=Text("SORU",12,BrushFrom("#FFE28A"),true);questionContent.Children.Add(roundText);
         questionText=Text("",25,Brushes.White,true);questionText.Margin=new Thickness(0,8,0,8);questionContent.Children.Add(questionText);
         categoryText=Text("",12,BrushFrom("#C9E9FF"),true);questionContent.Children.Add(categoryText);
-        questionStage.Child=questionContent;headGrid.Children.Add(questionStage);
-        questionEffectGlyph=new TextBlock{Text="",FontSize=54,Opacity=.0,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,4,12,0),IsHitTestVisible=false,Effect=new System.Windows.Media.Effects.DropShadowEffect{BlurRadius=20,ShadowDepth=0,Opacity=.9}};
-        headGrid.Children.Add(questionEffectGlyph);page.Children.Add(headGrid);
+        questionFx=new EffectLayer("ef00"){Margin=new Thickness(-22)};var stageLayers=new Grid();stageLayers.Children.Add(questionFx);stageLayers.Children.Add(questionContent);questionStage.Child=stageLayers;headGrid.Children.Add(questionStage);
+        page.Children.Add(headGrid);
         var cols=new Grid();cols.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1.3,GridUnitType.Star)});cols.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(.7,GridUnitType.Star)});page.Children.Add(cols);var pc=Card();pc.Padding=new Thickness(18);pc.Margin=new Thickness(0,0,10,0);Grid.SetColumn(pc,0);cols.Children.Add(pc);var p=new StackPanel();pc.Child=p;p.Children.Add(Text("CEVAP SIRASI",11,Accent,true));turnName=Text("",24,TextMain,true);p.Children.Add(turnName);timerText=Text("",24,Accent,true);p.Children.Add(timerText);p.Children.Add(Text("Tahminini gir. Cevaplar diğer oyunculardan gizlidir.",13,Muted,false));guessBox=InputBox("");guessBox.FontSize=22;guessBox.Height=48;guessBox.Margin=new Thickness(0,8,0,10);p.Children.Add(guessBox);submitButton=ActionButton("CEVABI KİLİTLE",true);submitButton.Click+=(s,e)=>SubmitGuess();p.Children.Add(submitButton);notice=Text("",13,Accent,true);p.Children.Add(notice);nextTurnButton=ActionButton("SIRADAKİ OYUNCU →",false);nextTurnButton.Visibility=Visibility.Collapsed;nextTurnButton.Margin=new Thickness(0,10,0,0);nextTurnButton.Click+=(s,e)=>NextTurn();p.Children.Add(nextTurnButton);rewardPanel=new StackPanel{Margin=new Thickness(0,12,0,0)};p.Children.Add(rewardPanel);var controlRow=new WrapPanel{Margin=new Thickness(0,8,0,0)};var pause=ActionButton("Ⅱ DURAKLAT",false);pause.Click+=(s,e)=>TogglePause(pause);controlRow.Children.Add(pause);var favorite=ActionButton("☆ FAVORİYE EKLE",false);favorite.Margin=new Thickness(8,0,0,0);favorite.Click+=(s,e)=>{var q=gameQuestions[round];var key=q.c+"|"+q.q;if(favoriteQuestions.Add(key)){SaveFavorites();favorite.Content="★ FAVORİDE";}else{favoriteQuestions.Remove(key);SaveFavorites();favorite.Content="☆ FAVORİYE EKLE";}};controlRow.Children.Add(favorite);
         var quit=ActionButton("⏻  OYUNDAN ÇIK",false);quit.Margin=new Thickness(8,0,0,0);
         quit.Click+=(s,e)=>{
@@ -550,44 +551,6 @@ public partial class MainWindow : Window
         ShowActiveProfile(players[current]);
         ApplyTurnCosmetics(players[current]);
         RenderTurnRewards();guessBox!.Text="";guessBox.IsEnabled=true;submitButton!.IsEnabled=true;notice!.Text="";nextTurnButton!.Visibility=Visibility.Collapsed;StartTimer();}
-    void ApplyTurnCosmetics(string playerName)
-    {
-        if(questionStage==null || questionEffectGlyph==null)return;
-        var profile=EnsureProfile(playerName);
-        var effect=MarketCatalog.FirstOrDefault(x=>x.Id==profile.EffectId);
-        string id=profile.EffectId;
-        var styles=id switch
-        {
-            "ef01" or "ef10" => ("🔥","#FF7A24","#642A24","🔥"),
-            "ef02" or "ef08" => ("❄️","#67DFFF","#153E72","❄"),
-            "ef03" => ("⚡","#FFE06B","#493C88","⚡"),
-            "ef04" => ("🕸️","#D8B6FF","#38234F","✣"),
-            "ef05" => ("💎","#7DF4FF","#214A83","◆"),
-            "ef06" => ("🌌","#D2A4FF","#29144F","✦"),
-            "ef07" => ("✨","#FFC66E","#604020","✧"),
-            "ef09" => ("✦","#F8FFFF","#344B70","✦"),
-            _ => (""," #8B7CFF","#302B72","")
-        };
-        questionStage.Background=new LinearGradientBrush(ColorFrom(styles.Item2.Trim()),ColorFrom(styles.Item3),35);
-        questionStage.BorderBrush=BrushFrom(styles.Item2.Trim());
-        questionStage.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=ColorFrom(styles.Item2.Trim()),BlurRadius=26,ShadowDepth=0,Opacity=.58};
-        questionEffectGlyph.Text=styles.Item4;
-        questionEffectGlyph.Foreground=BrushFrom(styles.Item2.Trim());
-        questionEffectGlyph.Opacity=string.IsNullOrEmpty(styles.Item4)?0:.22;
-        var glyphRotation=new RotateTransform(-12);questionEffectGlyph.RenderTransform=glyphRotation;
-        glyphRotation.BeginAnimation(RotateTransform.AngleProperty,new DoubleAnimation(-12,12,TimeSpan.FromMilliseconds(id=="ef03"?240:850)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
-        questionEffectGlyph.BeginAnimation(OpacityProperty,new DoubleAnimation(.12,.48,TimeSpan.FromMilliseconds(id=="ef03"?240:850)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
-        questionStage.BeginAnimation(OpacityProperty,new DoubleAnimation(.94,1.0,TimeSpan.FromMilliseconds(id=="ef03"?260:780)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
-        if(id=="ef00")
-        {
-            questionStage.Background=new LinearGradientBrush(ColorFrom("#302B72"),ColorFrom("#155A86"),35);
-            questionStage.BorderBrush=BrushFrom("#8B7CFF");
-            questionStage.BeginAnimation(OpacityProperty,null);
-            questionEffectGlyph.BeginAnimation(OpacityProperty,null);
-            questionEffectGlyph.Opacity=0;
-        }
-        if(effect.Id==null)questionEffectGlyph.Opacity=0;
-    }
     void RenderTurnRewards(){
         if(rewardPanel==null)return;rewardPanel.Children.Clear();int playerIndex=(roundStarter+turn)%players.Count;string owner=players[playerIndex];
         if(!playerRewards.TryGetValue(owner,out var items)||items.Count==0){rewardPanel.Children.Add(Text("🔒 Bu oyuncunun kullanılabilir avantajı yok.",11,Muted,false));return;}
@@ -721,7 +684,7 @@ public partial class MainWindow : Window
         };
         try{var hist=Path.Combine(dataDir,"game_history.txt");File.AppendAllText(hist,$"{DateTime.Now:yyyy-MM-dd HH:mm} | {gameMode} | "+string.Join(", ",sorted.Select(x=>$"{x.Name}:{x.Score}"))+Environment.NewLine);}catch{}var again=ActionButton("RÖVANŞ / YENİ OYUN",true);again.Margin=new Thickness(0,18,0,0);again.Click+=(s,e)=>ShowSetup();sp.Children.Add(again);var board=ActionButton("LİDERLİK TABLOSU",false);board.Margin=new Thickness(0,8,0,0);board.Click+=(s,e)=>ShowLeaderboard();sp.Children.Add(board);}
 
-    StackPanel NewPage()=>new(){Margin=new Thickness(24,20,24,26),VerticalAlignment=VerticalAlignment.Top};Border Card()=>new(){Background=Panel,BorderBrush=Muted,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(18),Padding=new Thickness(20)};StackPanel Header(){var r=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,8)};r.Children.Add(new Border{Width=42,Height=42,CornerRadius=new CornerRadius(12),Background=Accent,Child=Text("TA",16,Bg,true),Margin=new Thickness(0,0,10,0)});var l=new StackPanel();l.Children.Add(Text("SAYI TAHMİN YARIŞMASI",10,Accent,true));l.Children.Add(Text("TAHMİN ARENASI 1.3",20,TextMain,true));r.Children.Add(l);return r;}
+    StackPanel NewPage()=>new(){Margin=new Thickness(24,20,24,26),VerticalAlignment=VerticalAlignment.Top};Border Card()=>new(){Background=Panel,BorderBrush=Muted,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(18),Padding=new Thickness(20)};StackPanel Header(){var r=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,8)};r.Children.Add(new Border{Width=42,Height=42,CornerRadius=new CornerRadius(12),Background=Accent,Child=Text("TA",16,Bg,true),Margin=new Thickness(0,0,10,0)});var l=new StackPanel();l.Children.Add(Text("SAYI TAHMİN YARIŞMASI",10,Accent,true));l.Children.Add(Text("TAHMİN ARENASI 1.4",20,TextMain,true));r.Children.Add(l);return r;}
     StackPanel TitleBlock(string e,string t,string sub){var s=new StackPanel{Margin=new Thickness(0,8,0,12)};s.Children.Add(Text(e,10,Accent,true));s.Children.Add(Text(t,27,TextMain,true));s.Children.Add(Text(sub,13,Muted,false));return s;}
     TextBlock Label(string t)=>Text(t,11,Accent,true);TextBlock Text(string t,double z,Brush b,bool bold)=>new(){Text=t,FontSize=z,Foreground=b,FontWeight=bold?FontWeights.Bold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,3,0,3)};
     TextBox InputBox(string value)=>new(){Text=value,Height=38,FontSize=14,Padding=new Thickness(9),Background=BrushFrom(darkTheme?"#101D2D":"#F5F8FB"),Foreground=TextMain,BorderBrush=Muted};

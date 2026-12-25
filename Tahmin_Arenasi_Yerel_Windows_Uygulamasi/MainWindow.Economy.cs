@@ -43,7 +43,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Sanal para bakiyeleri kaydedilemedi: " + ex.Message);
+            MessageBox.Show("Altın bakiyeleri kaydedilemedi: " + ex.Message);
         }
     }
 
@@ -71,12 +71,12 @@ public partial class MainWindow
                 Background = Bg
             };
             var panel = new StackPanel { Margin = new Thickness(22) };
-            panel.Children.Add(Text(name + " · SANAL PARA BAKİYESİ", 12, Accent, true));
-            panel.Children.Add(Text(balance.ToString("N0", CultureInfo.GetCultureInfo("tr-TR")) + " TL", 27, TextMain, true));
+            panel.Children.Add(Text(name + " · ALTIN BAKİYESİ", 12, Accent, true));
+            panel.Children.Add(Text(balance.ToString("N0", CultureInfo.GetCultureInfo("tr-TR")) + " altın", 27, TextMain, true));
             panel.Children.Add(Text("Bu oyuna yatıracağın miktarı seç. Bahis yapmak zorunlu değil.", 12, Muted, false));
             var amountBox = new ComboBox
             {
-                ItemsSource = options.Select(x => x == 0 ? "Bahis yapma (0 TL)" : x + " TL").ToList(),
+                ItemsSource = options.Select(x => x == 0 ? "Bahis yapma (0 altın)" : x + " altın").ToList(),
                 SelectedIndex = 0,
                 Height = 38,
                 Margin = new Thickness(0, 12, 0, 10),
@@ -146,13 +146,13 @@ public partial class MainWindow
         summary.Padding = new Thickness(14);
         var summaryStack = new StackPanel();
         summary.Child = summaryStack;
-        summaryStack.Children.Add(Text("SANAL PARA LİDERLİK TABLOSU", 15, Accent, true));
+        summaryStack.Children.Add(Text("ALTIN LİDERLİK TABLOSU", 15, Accent, true));
         summaryStack.Children.Add(Text("Oyuncular ve bakiyeleri burada kalıcı olarak saklanır. Aynı isimle tekrar oynadığınızda kayıt geri gelir.", 11, Muted, false));
         host.Children.Add(summary);
 
         if (ordered.Count == 0)
         {
-            summaryStack.Children.Add(Text("Henüz kayıtlı oyuncu yok. Oyuncular ilk kez oyuna katıldığında 200 TL sanal para ile oluşturulur.", 12, TextMain, false));
+            summaryStack.Children.Add(Text("Henüz kayıtlı oyuncu yok. Oyuncular ilk kez oyuna katıldığında 200 altın ile oluşturulur.", 12, TextMain, false));
             return;
         }
 
@@ -200,12 +200,12 @@ public partial class MainWindow
             Grid.SetRow(save, i); Grid.SetColumn(save, 3); grid.Children.Add(save);
         }
         summaryStack.Children.Add(grid);
-        var reset = ActionButton("TÜM BAKİYELERİ 200 TL YAP", false);
+        var reset = ActionButton("TÜM BAKİYELERİ 200 ALTIN YAP", false);
         reset.Height = 36;
         reset.Margin = new Thickness(0, 10, 0, 0);
         reset.Click += (s, e) =>
         {
-            if (MessageBox.Show("Bütün oyuncu bakiyeleri 200 TL olarak ayarlansın mı?", "Bakiyeleri düzenle", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("Bütün oyuncu bakiyeleri 200 altın olarak ayarlansın mı?", "Bakiyeleri düzenle", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             foreach (var name in playerBalances.Keys.ToList()) playerBalances[name] = 200;
             SaveEconomy();
             ShowSettings();
