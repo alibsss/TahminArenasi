@@ -155,14 +155,17 @@ export class Arena extends DurableObject {
       return { ...this.me(k), no };
     });
   }
-  /** İki hesabı birleştirir: from hesabındakiler to hesabına geçer, from boşalır. Başlangıç altını iki kez sayılmaz. */
+  /** İki hesabı birleştirir: from hesabındakiler to hesabına geçer, from boşalır. Başlangıç altını iki kez sayılmaz, bakiye büyük olanın altına da inmez. */
   merge(from, to) {
     if (from === to) return;
     this.ctx.storage.transactionSync(() => {
       const a = this.row(from), b = this.row(to); if (!a || !b) return;
       const u = (f) => JSON.stringify([...new Set([...parse(b[f]), ...parse(a[f])])]);
       this.sql.exec(`UPDATE acc SET gold=gold+?, owned=?, cats=?, ach=?, rewards=?, games=games+?, wins=wins+?, points=points+?, exact=exact+?, earned=earned+?, high=max(high,?), best=max(best,?) WHERE k=?`,
-        Math.max(0, a.gold - START_GOLD), u("owned"), u("cats"), u("ach"), JSON.stringify([...parse(b.rewards), ...parse(a.rewards)].slice(-60)), a.games, a.wins, a.points, a.exact, a.earned, a.high, a.best, to);
+        a.gold - Math.min(START_GOLD, a.gold, b.gold), u("owned"), u("cats"), u("ach"), JSON.stringify([...parse(b.rewards), ...parse(a.rewards)].slice(-60)), a.games, a.wins, a.points, a.exact, a.earned, a.high, a.best, to);
+      // Hedefte ücretsiz görünüm varsa satın alınmış olan korunur.
+      const price = (x) => ITEMS.find((i) => i.id === x)?.price ?? 0;
+      for (const c of ["av", "fr", "ef"]) if (!price(b[c]) && price(a[c])) this.sql.exec(`UPDATE acc SET ${c}=? WHERE k=?`, a[c], to);
       this.sql.exec("UPDATE acc SET gold=0, owned='[]', cats='[]', rewards='[]', games=0, wins=0, points=0, exact=0, earned=0, high=0, best=0, streak=0, name='', av=?, fr='fr00', ef='ef00', photo=NULL WHERE k=?", FREE.av[0], from);
       if (this.sql.exec("SELECT imp FROM pc WHERE k=?", from).toArray()[0]?.imp) this.sql.exec("INSERT INTO pc(k,imp) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET imp=1", to);
     });

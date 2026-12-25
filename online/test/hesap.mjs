@@ -19,7 +19,7 @@ m = await api(pc, "/esitle", { ops: [op("jkaz", { item: "x2" }), op("jkul", { it
 // telefondaki hesapla birleştirme
 let t = await api(tel, ""); await api(tel, "/al", { item: "fr22" }); t = await api(tel, ""); const tg = t.gold, pg = m.gold;
 const { code } = await api(tel, "/tasi", {}); const r = await api(pc, "/getir", { code }); assert.equal(r.token, tel);
-t = await api(tel, ""); assert.equal(t.gold, tg + pg - 200); assert.ok(["fr22", "fr20", "av11"].every((x) => t.owned.includes(x)));
+t = await api(tel, ""); assert.equal(t.gold, tg + pg - Math.min(200, tg, pg)); assert.equal(t.fr, "fr22"); assert.ok(["fr22", "fr20", "av11"].every((x) => t.owned.includes(x)));
 assert.equal((await api(pc, "")).gold, 0, "eski hesap boşaldı"); assert.ok((await api(pc, "/getir", { code })).error, "kod tek kullanımlık");
 assert.equal((await api(tel, "/esitle", { ops: [op("aktar", { gold: 9000 })] })).gold, t.gold, "birleşen hesaba yeniden aktarım yok");
 console.log("Ortak hesap denemesi geçti.");

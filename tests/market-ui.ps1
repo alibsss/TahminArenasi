@@ -117,8 +117,8 @@ try {
   # Telefondaki hesapla birleştir
   $w = (Get-Data "player_wallets.json").ALİ; $m = Phone kod; Click "Hesabım"
   (Find-El "Taşıma kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($m.code); Click "Hesabı bağla"; Start-Sleep 4; Shot "24-hesap"; Click "Kapat"
-  $w2 = (Get-Data "player_wallets.json").ALİ; Same "hesaplar birleşti" $w2 ($w + $m.gold - 200); $pp = (Get-Data "player_profiles.json").ALİ
-  if (@($pp.Owned) -notcontains "fr22" -or @($pp.Owned) -notcontains "av11" -or @($pp.Owned) -notcontains "av20") { throw "Birleşince eşya eksildi" }; Write-Host "GEÇTİ: iki hesabın eşyaları birlikte"
+  $w2 = (Get-Data "player_wallets.json").ALİ; Same "hesaplar birleşti" $w2 ($w + $m.gold - [Math]::Min(200, $m.gold)); $pp = (Get-Data "player_profiles.json").ALİ
+  if (@($pp.Owned) -notcontains "fr22" -or @($pp.Owned) -notcontains "av11" -or @($pp.Owned) -notcontains "av20") { throw "Birleşince eşya eksildi" }; Same "satın alınmış avatar korundu" $pp.AvatarId "av11"; Write-Host "GEÇTİ: iki hesabın eşyaları birlikte"
   Click "Ayarlar"; Shot "25-ayarlar"; Click "← ANA MENÜ"; Start-Sleep 1; Shot "26-giris-son"
   $log = Join-Path $env:LOCALAPPDATA "TahminArenasi\startup-error.log"; if (Test-Path $log) { Get-Content $log; throw "Oyun hata kaydı yazdı" }
   $proc.Refresh(); Write-Host ("Bellek: {0:N0} MB" -f ($proc.WorkingSet64 / 1MB)); Write-Host "Bütün denemeler geçti."

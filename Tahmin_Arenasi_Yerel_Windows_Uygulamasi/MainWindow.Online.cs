@@ -239,7 +239,8 @@ public partial class MainWindow
         var kod = MText("Oda kodu", 14, "#C6D2F2"); kod.Margin = new Thickness(18, 0, 8, 0); kod.VerticalAlignment = VerticalAlignment.Center; bar.Children.Add(kod);
         var big = Head(code, 24, "#FFDD85"); big.VerticalAlignment = VerticalAlignment.Center; System.Windows.Automation.AutomationProperties.SetName(big, "Oda kodu " + code); bar.Children.Add(big);
         var who = new StackPanel { Orientation = Orientation.Horizontal }; who.Children.Add(Portrait(EnsureProfile(name), 40)); var n = MText(name, 15, "#FFFFFF", true); n.Margin = new Thickness(6, 0, 0, 0); n.VerticalAlignment = VerticalAlignment.Center; who.Children.Add(n); DockPanel.SetDock(who, Dock.Right); bar.Children.Add(who);
-        var v = roomView = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(10, 16, 38) }; Grid.SetRow(v, 1); g.Children.Add(v); Root.Children.Add(g);
+        var v = roomView = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(10, 16, 38) }; var wait = Head("Oda açılıyor…", 28); wait.HorizontalAlignment = HorizontalAlignment.Center; wait.VerticalAlignment = VerticalAlignment.Center; Grid.SetRow(wait, 1); g.Children.Add(wait);
+        v.Visibility = Visibility.Hidden; v.NavigationCompleted += (_, e) => { if (e.IsSuccess) v.Visibility = Visibility.Visible; else if (roomView == v) wait.Text = "Oda açılamadı. İnternet bağlantını kontrol edip yeniden gir."; }; Grid.SetRow(v, 1); g.Children.Add(v); Root.Children.Add(g);
         try
         {
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TahminArenasi", "oda"));

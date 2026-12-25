@@ -28,3 +28,8 @@ GÜNCELLEME NOTLARI – 25.12.2026 (1.4.0)
 - Ürün kodları ve fiyatlar online sürümle aynı. Eski kayıtlar korunur; satıştan kalkan ürünler sahiplerinde kalır.
 - Sanal para birimi 'altın' olarak gösterilir; bakiyeler değişmez.
 - Kurulum ekranındaki seçim kutularında okunmayan yazılar düzeltildi.
+
+GÜNCELLEME NOTLARI – 25.12.2026 (1.5.0)
+- Girişte iki seçenek: Tekli (bilgisayar rakipler) ve Çok oyunculu (oda kur, kodla katıl, açık odalar, aynı bilgisayarda).
+- Çok oyunculu odalar telefondaki oyunla aynıdır. Altın, avatar, çerçeve, efekt ve jokerler ortak hesaptadır.
+- Oda ekranı Microsoft WebView2 kullanır (Windows 11'de hazır gelir).
