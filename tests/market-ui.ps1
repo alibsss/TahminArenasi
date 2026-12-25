@@ -47,6 +47,15 @@ function Shot($n) {
   $s = New-Object System.Drawing.Bitmap $i, 1280, ([int](1280 * $i.Height / $i.Width)); $m = New-Object IO.MemoryStream; $s.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
   Write-Host ("GORSEL|$n|" + [Convert]::ToBase64String($m.ToArray())); $s.Dispose(); $i.Dispose()
 }
+# Oda ekranı gerçekten çizilmiş mi: orta bölgede çok sayıda farklı renk olmalı
+function Painted($what) {
+  for ($z = 0; $z -lt 12; $z++) {
+    $i = New-Object System.Drawing.Bitmap 900, 600; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(480, 200, 0, 0, $i.Size); $set = @{}
+    for ($x = 0; $x -lt 900; $x += 6) { for ($y = 0; $y -lt 600; $y += 6) { $set[$i.GetPixel($x, $y).ToArgb()] = 1 } }; $g.Dispose(); $i.Dispose()
+    if ($set.Count -gt 150) { Write-Host "GEÇTİ: $what görünüyor ($($set.Count) renk)"; return }; Start-Sleep 1
+  }
+  Shot "HATA"; throw "HATA $what boş ($($set.Count) renk)"
+}
 function Same($what, $got, $want) { if ("$got" -ne "$want") { Shot "HATA"; throw "HATA $what : beklenen $want, gelen $got" }; Write-Host "GEÇTİ: $what ($got)" }
 
 try {
@@ -106,7 +115,7 @@ try {
   for ($z = 0; $z -lt 40 -and -not $code; $z++) { $code = Texts | Where-Object { $_ -match "^Oda kodu [A-Z]{4}$" } | Select-Object -First 1; Start-Sleep -Milliseconds 500 }
   if (-not $code) { Texts | Write-Host; Shot "HATA"; throw "Oda açılmadı" }; $code = $code.Substring(9); Start-Sleep 5; Shot "20-oda"
   $o = Phone katil $code; Same "odada iki kişi" $o.n 2; Same "avatar odada aynı" $o.av "av11"; Same "çerçeve odada aynı" $o.fr "fr20"
-  $w = (Get-Data "player_wallets.json").ALİ; Same "altın sunucuda aynı" (Phone bak (Get-Data "player_profiles.json").ALİ.Token).gold $w; Shot "21-oda-telefonlu"
+  $w = (Get-Data "player_wallets.json").ALİ; Same "altın sunucuda aynı" (Phone bak (Get-Data "player_profiles.json").ALİ.Token).gold $w; Shot "21-oda-telefonlu"; Painted "kurulan oda ekranı"
   Click "← Odadan çık"; Click "Çık"
   [void](Find-El "İstek gönder"); Start-Sleep 1; Shot "21b-arkadas"; Write-Host "GEÇTİ: arkadaş listesi açıldı"
 
@@ -114,7 +123,7 @@ try {
   $job = Start-Job { param($p, $s) & node $p $s kur } -ArgumentList $phone, $Server; $line = $null
   for ($z = 0; $z -lt 40 -and -not $line; $z++) { Start-Sleep -Milliseconds 500; $line = Receive-Job $job -Keep | Select-Object -First 1 }
   $rc = ($line | ConvertFrom-Json).code; (Find-El "Oda kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($rc); Start-Sleep 6; Shot "22-acik-odalar"
-  Click "Odaya gir"; for ($z = 0; $z -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $z++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 1; Shot "23-odada-soru"; if (Texts | Where-Object { $_ -eq "Oda açılıyor…" }) { $rv = Find-El "Oda kodu $rc"; Start-Sleep 4; Shot "23b-odada-soru" }
+  Click "Odaya gir"; for ($z = 0; $z -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $z++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 1; Shot "23-odada-soru"; Painted "odadaki soru ekranı"
   $r2 = @(Receive-Job $job -Keep); if ($r2.Count -lt 2) { throw "Kodla girilen odada oyun başlamadı" }; Write-Host "GEÇTİ: kodla girildi, oyun başladı ($($r2[1]))"; Stop-Job $job
   Click "← Odadan çık"; Click "Çık"; Start-Sleep 2; Click "← Geri"
 
