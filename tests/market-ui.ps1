@@ -32,12 +32,16 @@ function Find-El($name, $sec = 20, $type = $null) {
     }
     Start-Sleep -Milliseconds 250
   } while ((Get-Date) -lt $end)
-  Shot "HATA"; throw "Bulunamadı: $name"
+  Shot "HATA"; foreach ($w in $A::RootElement.FindAll($T::Children, [System.Windows.Automation.Condition]::TrueCondition)) { Write-Host "  pencere: [$($w.Current.Name)] $($w.Current.ClassName) pid $($w.Current.ProcessId)" }
+  foreach ($w in Wins) { foreach ($b in $w.FindAll($T::Descendants, (Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Button)))) { Write-Host "  düğme: [$($b.Current.Name)] $($b.Current.AutomationId)" } }
+  throw "Bulunamadı: $name"
 }
 function Click($name) { (Find-El $name 20 ([System.Windows.Automation.ControlType]::Button)).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 900 }
 function Shot($n) {
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i)
-  $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save((Join-Path (Resolve-Path $Out) "$n.png")); $g.Dispose(); $i.Dispose()
+  $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save((Join-Path (Resolve-Path $Out) "$n.png")); $g.Dispose()
+  $s = New-Object System.Drawing.Bitmap $i, 1280, ([int](1280 * $i.Height / $i.Width)); $m = New-Object IO.MemoryStream; $s.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+  Write-Host ("GORSEL|$n|" + [Convert]::ToBase64String($m.ToArray())); $s.Dispose(); $i.Dispose()
 }
 function Same($what, $got, $want) { if ("$got" -ne "$want") { Shot "HATA"; throw "HATA $what : beklenen $want, gelen $got" }; Write-Host "GEÇTİ: $what ($got)" }
 
