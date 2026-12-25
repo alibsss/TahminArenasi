@@ -21,6 +21,7 @@ Put "player_profiles.json" '{"ALİ":{"AvatarId":"av20","FrameId":"fr25","EffectI
 $env:TAHMIN_SUNUCU = $Server
 $phone = Join-Path $PSScriptRoot "telefon.mjs"
 function Phone { $o = & node $phone $Server @args; if ($LASTEXITCODE) { Shot "HATA"; throw "Telefon denemesi başarısız: $args" }; $o | Select-Object -First 1 | ConvertFrom-Json }
+Put "questions.json" '[{"c":"Ülkeler","q":"Rwanda kaç ülkeyle kara sınırı paylaşır?","a":4}]'
 $proc = Start-Process $Exe -PassThru
 $A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]
 function Cond($prop, $v) { New-Object System.Windows.Automation.PropertyCondition($prop, $v) }
@@ -50,6 +51,7 @@ function Same($what, $got, $want) { if ("$got" -ne "$want") { Shot "HATA"; throw
 
 try {
   [void](Find-El "Tekli oyna" 60); Start-Sleep 3; [void][Win]::SetForegroundWindow($proc.MainWindowHandle); Shot "01-giris"
+  $qs = Get-Data "questions.json"; if (@($qs | Where-Object { $_.q -match "^(Rwanda|Ivory Coast|Chad) " }).Count) { throw "İngilizce ülke adı kaldı" }; Same "eski soru dosyası Türkçeleşti, tekrar yok" @($qs | Where-Object { $_.q -like "Ruanda kaç ülkeyle*" }).Count 1
   $p = Get-Data "player_profiles.json"; Same "eski avatar korunuyor" $p.ALİ.AvatarId "av20"; Same "eski ürün sayısı korunuyor" @($p.ALİ.Owned).Count 6
   Click "Tahmin Market"; [void](Find-El "Günün vitrini"); Start-Sleep 1; Shot "02-vitrin"
   Click "Avatarlar"; [void](Find-El "Kristal, kullanılıyor"); Shot "03-avatarlar"
@@ -72,6 +74,7 @@ try {
   Click "Jokerler"; Click "Ek Süre, 40 altın, satın al"; Click "Satın al"; Shot "10-jokerler"
   Same "joker bakiyesi" (Get-Data "player_wallets.json").ALİ 2060; Same "joker çantada" @((Get-Data "player_rewards.json").ALİ)[0] "+10 SANİYE"
   Click "Envanterim"; Shot "11-envanter"
+  Click "Tepkiler"; Shot "11b-tepkiler"; Click "Eğlence Paketi, 200 altın, satın al"; Click "Vazgeç"; Same "tepki paketinden vazgeçildi" (Get-Data "player_wallets.json").ALİ 2060
   Click "Oyuncu OKTAY"; Click "Avatarlar"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Tamam"
   Same "altını yetmeyen alamadı" (Get-Data "player_wallets.json").OKTAY 200
 
@@ -105,6 +108,7 @@ try {
   $o = Phone katil $code; Same "odada iki kişi" $o.n 2; Same "avatar odada aynı" $o.av "av11"; Same "çerçeve odada aynı" $o.fr "fr20"
   $w = (Get-Data "player_wallets.json").ALİ; Same "altın sunucuda aynı" (Phone bak (Get-Data "player_profiles.json").ALİ.Token).gold $w; Shot "21-oda-telefonlu"
   Click "← Odadan çık"; Click "Çık"
+  [void](Find-El "İstek gönder"); Start-Sleep 1; Shot "21b-arkadas"; Write-Host "GEÇTİ: arkadaş listesi açıldı"
 
   # Telefonun kurduğu odaya kodla gir
   $job = Start-Job { param($p, $s) & node $p $s kur } -ArgumentList $phone, $Server; $line = $null

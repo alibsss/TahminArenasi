@@ -160,7 +160,7 @@ public partial class MainWindow
             body.Children.Add(who);
         }
         var tabs = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-        foreach (var (k, t) in new[] { ("vitrin", "Vitrin"), ("avatar", "Avatarlar"), ("frame", "Çerçeveler"), ("effect", "Efektler"), ("set", "Özel Koleksiyonlar"), ("mine", "Envanterim"), ("joker", "Jokerler") })
+        foreach (var (k, t) in new[] { ("vitrin", "Vitrin"), ("avatar", "Avatarlar"), ("frame", "Çerçeveler"), ("effect", "Efektler"), ("react", "Tepkiler"), ("set", "Özel Koleksiyonlar"), ("mine", "Envanterim"), ("joker", "Jokerler") })
         {
             var b = MarketButton(t, k == marketTab ? "on" : "plain"); b.MinHeight = 42; b.FontSize = 14; b.Padding = new Thickness(18, 8, 18, 8); b.Margin = new Thickness(0, 0, 8, 8);
             b.Click += (_, _) => { marketTab = k; ShowMarket(); }; tabs.Children.Add(b);
@@ -172,10 +172,11 @@ public partial class MainWindow
             case "set": RenderSets(body, name, p); break;
             case "mine": RenderMine(body, name, p); break;
             case "joker": RenderJokers(body, name); break;
+            case "react": RenderReacts(body, name, p); break;
             case "vitrin": RenderShowcase(body, name, p); break;
             default:
                 var grid = new WrapPanel { Margin = new Thickness(0, 0, -12, 0) };
-                foreach (var x in MarketCatalog.Where(x => x.Kind == marketTab && (!x.Retired || p.Owned.Contains(x.Id)))) grid.Children.Add(ItemCard(name, p, x));
+                foreach (var x in MarketCatalog.Where(x => x.Kind == marketTab && (OnSale(x) || p.Owned.Contains(x.Id))).OrderBy(x => !x.NewYear || !OnSale(x)).ThenBy(x => x.Retired).ThenBy(x => x.Price)) grid.Children.Add(ItemCard(name, p, x));
                 body.Children.Add(grid); break;
         }
         Mount(body, "market|" + marketTab + "|" + marketPlayer);
@@ -202,7 +203,7 @@ public partial class MainWindow
         bool owned = Owns(p, x), worn = Wears(p, x); var (rn, rc) = RarityOf(x);
         var card = Plate(worn ? "#FFCA4B" : x.Price > 1000 ? "#8A6BFF" : "#3A4A78", 12); card.Width = 214; card.Margin = new Thickness(0, 0, 12, 12);
         var s = new StackPanel(); card.Child = s; s.Children.Add(Preview(p, x, 150));
-        s.Children.Add(MText(x.Name, 15, "#FFFFFF", true, 9)); s.Children.Add(MText(x.Retired ? "Satıştan kalktı" : rn, 12, rc, true, 1));
+        s.Children.Add(MText(x.Name, 15, "#FFFFFF", true, 9)); s.Children.Add(MText(x.Retired ? "Satıştan kalktı" : x.NewYear ? OnSale(x) ? "15 Ocak'a kadar" : "Yılbaşı 2027" : rn, 12, rc, true, 1));
         var act = owned ? MarketButton(worn ? "Kullanılıyor" : "Kullan", worn ? "ok" : "on", x.Name + (worn ? ", kullanılıyor" : ", kullan"))
                         : MarketButton(PriceRow(x), "gold", x.Name + ", " + Gold(x.Price) + ", satın al");
         act.Margin = new Thickness(0, 9, 0, 0); act.IsEnabled = !worn; act.Click += (_, _) => { if (owned) Wear(name, x); else if (Buy(name, new[] { x })) Wear(name, x); }; s.Children.Add(act);
@@ -229,7 +230,7 @@ public partial class MainWindow
     /// <summary>Onay alır, bakiyeyi düşürür ve kaydeder. Sahip olunan ürün ikinci kez alınmaz.</summary>
     bool Buy(string name, IReadOnlyCollection<MarketItem> items)
     {
-        var p = EnsureProfile(name); var list = items.Where(x => !Owns(p, x) && !x.Retired).DistinctBy(x => x.Id).ToList(); if (list.Count == 0) return false;
+        var p = EnsureProfile(name); var list = items.Where(x => !Owns(p, x) && OnSale(x)).DistinctBy(x => x.Id).ToList(); if (list.Count == 0) return false;
         int cost = list.Sum(x => x.Price), gold = GoldOf(name); var names = string.Join(", ", list.Select(x => x.Name));
         if (gold < cost) { Dialog($"{names}\n\nFiyat: {Gold(cost)}\nBakiyen: {Gold(gold)}\n\n{Gold(cost - gold)} daha kazanman gerekiyor.", "Altın yetmiyor"); return false; }
         if (!Dialog($"{names}\n\nFiyat: {Gold(cost)}\nAldıktan sonra kalan: {Gold(gold - cost)}\n\nSatın alınsın mı?", "Satın al", "Satın al")) return false;
@@ -251,8 +252,14 @@ public partial class MainWindow
     // ---- Sekmeler ----
     void RenderShowcase(StackPanel body, string name, PlayerProfile p)
     {
-        int day = (DateTime.Today - new DateTime(2026, 1, 1)).Days; MarketItem Day(string kind, int min, int step) { var l = MarketCatalog.Where(x => x.Kind == kind && !x.Retired && x.Price >= min).ToList(); return l[(day * step + 3) % l.Count]; }
+        int day = (DateTime.Today - new DateTime(2026, 1, 1)).Days; MarketItem Day(string kind, int min, int step) { var l = MarketCatalog.Where(x => x.Kind == kind && OnSale(x) && !x.NewYear && x.Price >= min).ToList(); return l[(day * step + 3) % l.Count]; }
         var a = Day("avatar", 800, 5); var f = Day("frame", 600, 7); var e = Day("effect", 500, 5);
+        if (DateTime.UtcNow < NewYearEnd)
+        {
+            var ny = Plate("#8DFFB0", 20); ny.Margin = new Thickness(0, 0, 0, 20); ny.Background = new LinearGradientBrush(ColorFrom("#5A1530"), ColorFrom("#123F3A"), 20); var ns = new StackPanel(); ny.Child = ns; body.Children.Add(ny);
+            ns.Children.Add(Head("Yılbaşı paketi", 26)); ns.Children.Add(MText($"15 Ocak'a kadar. Hepsini toplayan {Gold(SetGold)} ve çok oyunculuda YILBAŞI YILDIZI unvanını alır.", 15, "#E4EAFF", false, 3));
+            var ng = new WrapPanel { Margin = new Thickness(0, 14, -12, -12) }; ns.Children.Add(ng); foreach (var id in MarketSets.First(s => s.Id == "yilbasi").Items) { var c = ItemCard(name, p, FindItem(id)!); c.Width = 205; ng.Children.Add(c); }
+        }
         var hero = Plate("#FFCA4B", 0); hero.Margin = new Thickness(0, 0, 0, 20);
         var stage = Stage(e.Id, null, 290, false, 17); hero.Child = stage; var g = (Grid)stage.Child;
         var cols = new Grid { Margin = new Thickness(32, 0, 32, 0) }; cols.ColumnDefinitions.Add(new ColumnDefinition()); cols.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.Children.Add(cols);
@@ -269,10 +276,10 @@ public partial class MainWindow
         var art = Portrait(a.Id, f.Id, 270, null, true); art.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(art, 1); cols.Children.Add(art);
         body.Children.Add(hero);
 
-        var afford = MarketCatalog.Where(x => !x.Retired && !Owns(p, x) && x.Price <= GoldOf(name)).OrderByDescending(x => x.Price).Take(6).ToList();
+        var afford = MarketCatalog.Where(x => x.Kind != "react" && OnSale(x) && !Owns(p, x) && x.Price <= GoldOf(name)).OrderByDescending(x => x.Price).Take(6).ToList();
         body.Children.Add(MText(afford.Count > 0 ? "Altınınla alabileceklerin" : "Sıradaki hedeflerin", 19, "#FFFFFF", true));
         var grid = new WrapPanel { Margin = new Thickness(0, 10, -12, 8) };
-        foreach (var x in afford.Count > 0 ? afford : MarketCatalog.Where(x => !x.Retired && !Owns(p, x)).OrderBy(x => x.Price).Take(6).ToList()) grid.Children.Add(ItemCard(name, p, x));
+        foreach (var x in afford.Count > 0 ? afford : MarketCatalog.Where(x => x.Kind != "react" && OnSale(x) && !Owns(p, x)).OrderBy(x => x.Price).Take(6).ToList()) grid.Children.Add(ItemCard(name, p, x));
         body.Children.Add(grid);
         var how = Plate(); var hs = new StackPanel(); how.Child = hs; hs.Children.Add(MText("Altın nasıl kazanılır?", 17, "#FFFFFF", true));
         foreach (var t in new[] { "Tekli oyunu birinci bitir: 10, 20 ya da 30 altın.", "Çok oyunculu maçı bahissiz birinci bitir: 50 altın.", "Bahis koyup kazan: bahsinin 2,5 katı.", $"Bir koleksiyonu tamamla: {Gold(SetGold)}." }) hs.Children.Add(MText("•  " + t, 14, "#D6DEF6", false, 6));
@@ -283,14 +290,14 @@ public partial class MainWindow
     {
         body.Children.Add(MText($"Bir koleksiyonun bütün parçalarını toplayan oyuncu {Gold(SetGold)} kazanır.", 15, "#D6DEF6"));
         var grid = new WrapPanel { Margin = new Thickness(0, 12, -14, 0) }; body.Children.Add(grid);
-        foreach (var set in MarketSets)
+        foreach (var set in MarketSets.Where(s => s.Id != "yilbasi" || DateTime.UtcNow < NewYearEnd || s.Items.Any(p.Owned.Contains)).OrderBy(s => s.Id != "yilbasi"))
         {
             var parts = set.Items.Select(i => FindItem(i)!).ToList(); int have = parts.Count(x => Owns(p, x)); bool done = have == parts.Count;
             var card = Plate(done ? "#FFCA4B" : "#3A4A78"); card.Width = 438; card.Margin = new Thickness(0, 0, 14, 14); var s = new StackPanel(); card.Child = s;
             s.Children.Add(MText(set.Name, 18, "#FFFFFF", true)); s.Children.Add(MText(done ? "Tamamlandı, ödülün verildi" : $"{have} / {parts.Count} parça, kalan {Gold(parts.Where(x => !Owns(p, x)).Sum(x => x.Price))}", 13, done ? "#FFDD85" : "#C6D2F2", true, 3));
             var bar = new Grid { Height = 8, Margin = new Thickness(0, 10, 0, 10) }; bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(have, GridUnitType.Star) }); bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(parts.Count - have, GridUnitType.Star) });
             var under = new Border { Background = BrushFrom("#0B1230"), CornerRadius = new CornerRadius(4) }; Grid.SetColumnSpan(under, 2); bar.Children.Add(under); bar.Children.Add(new Border { Background = BrushFrom("#FFCA4B"), CornerRadius = new CornerRadius(4) }); s.Children.Add(bar);
-            var row = new UniformGrid { Rows = 1, Columns = 5, HorizontalAlignment = HorizontalAlignment.Left, Width = 402 }; s.Children.Add(row);
+            var row = new UniformGrid { Rows = 1, Columns = Math.Max(5, parts.Count), HorizontalAlignment = HorizontalAlignment.Left, Width = 402 }; s.Children.Add(row);
             foreach (var x in parts)
             {
                 bool own = Owns(p, x); var cell = new StackPanel(); FrameworkElement pic = x.Kind == "effect" ? Stage(x.Id, null, 52, true, 12) : Portrait(x.Kind == "avatar" ? x.Id : p.AvatarId, x.Kind == "frame" ? x.Id : "fr00", 68, x.Kind == "frame" ? p.CustomAvatarPath : null);
@@ -312,6 +319,26 @@ public partial class MainWindow
         }
         body.Children.Add(MText("Jokerlerin ve ödüllerin", 19, "#FFFFFF", true, 4)); var bag = Plate(); bag.Margin = new Thickness(0, 10, 0, 0);
         bag.Child = MText(playerRewards.TryGetValue(name, out var r) && r.Count > 0 ? string.Join("     ", r.GroupBy(x => x).Select(x => $"{x.Key} × {x.Count()}")) : "Henüz jokerin yok. Jokerler sekmesinden alabilir ya da şampiyon çarkından kazanabilirsin.", 14, "#E4EAFF", true); body.Children.Add(bag);
+    }
+
+    static readonly Dictionary<string, string[]> ReactPacks = new()
+    {
+        ["tp01"] = new[] { "cilgin", "parti", "havali", "palyaco", "hayalet", "maymun" }, ["tp02"] = new[] { "ates", "bum", "ciglik", "beyin", "kizgin", "kuru" },
+        ["tp03"] = new[] { "Yok artık!", "Az kaldı!", "Nasıl bildin?", "Bu soru benim!", "Kolaydı!", "Helal olsun!", "Hadi, hızlan!", "Şans işte!" }, ["tp04"] = new[] { "roket", "tac", "kupa", "ejderha", "gokkusagi", "simsek" }
+    };
+    void RenderReacts(StackPanel body, string name, PlayerProfile p)
+    {
+        body.Children.Add(MText("Tepkiler çok oyunculu odalarda herkesin ekranında, avatarının yanında çıkar. Paketi bir kez alırsın, hep kullanırsın. Üç tepki herkeste ücretsizdir.", 15, "#D6DEF6"));
+        var grid = new WrapPanel { Margin = new Thickness(0, 12, -12, 0) }; body.Children.Add(grid);
+        foreach (var x in MarketCatalog.Where(x => x.Kind == "react"))
+        {
+            bool own = Owns(p, x); var card = Plate(own ? "#FFCA4B" : "#3A4A78"); card.Width = 438; card.Margin = new Thickness(0, 0, 14, 14); var s = new StackPanel(); card.Child = s; s.Children.Add(MText(x.Name, 18, "#FFFFFF", true));
+            var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 4), MinHeight = 84 }; s.Children.Add(row);
+            foreach (var k in ReactPacks[x.Id])
+                if (Kozmetik("tepki-" + k) is { } src) { var im = new Image { Source = src, Width = 52, Height = 52, Margin = new Thickness(0, 0, 10, 6) }; RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality); row.Children.Add(im); }
+                else row.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(11, 11, 11, 3), Padding = new Thickness(10, 4, 10, 5), Margin = new Thickness(0, 0, 8, 8), Child = MText(k, 13, "#1A1450", true) });
+            var b = own ? MarketButton("Senin", "ok", x.Name + ", senin") : MarketButton(PriceRow(x), "gold", x.Name + ", " + Gold(x.Price) + ", satın al"); b.IsEnabled = !own; b.Click += (_, _) => { if (Buy(name, new[] { x })) { ShowMarket(); _ = Sync(name); } }; s.Children.Add(b); grid.Children.Add(card);
+        }
     }
 
     void RenderJokers(StackPanel body, string name)
@@ -351,7 +378,7 @@ public partial class MainWindow
             side.Children.Add(MText("Deneme Odası", 24, "#FFFFFF", true)); side.Children.Add(MText("Burada denemek kullandığın eşyaları değiştirmez.", 13, "#C6D2F2", false, 2));
             foreach (var (kind, label) in new[] { ("avatar", "Avatar"), ("frame", "Çerçeve"), ("effect", "Efekt") })
             {
-                var list = MarketCatalog.Where(x => x.Kind == kind && (!x.Retired || p.Owned.Contains(x.Id))).ToList(); string cur = kind == "avatar" ? av : kind == "frame" ? fr : ef; int i = list.FindIndex(x => x.Id == cur); var x = list[Math.Max(0, i)];
+                var list = MarketCatalog.Where(x => x.Kind == kind && (OnSale(x) || p.Owned.Contains(x.Id))).ToList(); string cur = kind == "avatar" ? av : kind == "frame" ? fr : ef; int i = list.FindIndex(x => x.Id == cur); var x = list[Math.Max(0, i)];
                 var plate = Plate("#3A4A78", 10); plate.Margin = new Thickness(0, 12, 0, 0); var row = new DockPanel(); plate.Child = row;
                 void Move(int d) { var n = list[((i < 0 ? 0 : i) + d + list.Count) % list.Count].Id; if (kind == "avatar") { av = n; photo = null; } else if (kind == "frame") fr = n; else ef = n; Draw(); }
                 var prev = MarketButton("‹", "plain", "Önceki " + label); prev.FontSize = 20; prev.Padding = new Thickness(13, 2, 13, 5); prev.Click += (_, _) => Move(-1); DockPanel.SetDock(prev, Dock.Left); row.Children.Add(prev);

@@ -168,3 +168,14 @@ test("kendi soruları: temizlenir, tekrarı atılır, havuza girer", () => { con
 test("oda adı Türkçe ek alır", () => { for (const [n, w] of [["EMRE", "EMRE'NİN ODASI"], ["ALİ", "ALİ'NİN ODASI"], ["OKTAY", "OKTAY'IN ODASI"], ["OĞUZ", "OĞUZ'UN ODASI"], ["GÜL", "GÜL'ÜN ODASI"], ["AYŞE", "AYŞE'NİN ODASI"], ["IŞIL", "IŞIL'IN ODASI"], ["FATMA", "FATMA'NIN ODASI"], ["", "ABCD ODASI"]]) assert.equal(E.roomTitle(n, "ABCD"), w); });
 test("Türkçe büyük harf", () => assert.equal(E.normName("  ışıl   ilk<b> "), "IŞIL İLKB"));
 test("sürüm numarası her yerde aynı", () => { const f = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), v = JSON.parse(f("public/version.json")).v; assert.ok(f("public/app.js").includes(`const VERSION = "${v}"`)); assert.equal(f("yayin-surumu.txt").trim(), v); });
+
+test("resimli soru sayısı: 5'te 5, 10'da 5, sonrası yarı; kapalıyken hiç", () => {
+  for (const [rounds, n] of [[5, 5], [10, 5], [20, 10], [50, 25]]) { const x = setup(2, { rounds, resim: true }, rounds); x.go(); const l = x.r.game.qs.map((i) => BY.get(i)); assert.equal(l.length, rounds); assert.equal(l.filter((q) => q.img).length, n); }
+  const y = setup(2, { rounds: 20, resim: false }); y.go(); assert.ok(y.r.game.qs.every((i) => !BY.get(i).img));
+  const z = setup(2, { rounds: 10, resim: true, cats: ["Tarih"] }); z.go(); assert.equal(z.r.game.qs.filter((i) => BY.get(i).c === "Tarih").length, 5);
+});
+test("resimli soruda dosya var ve cevap görünümde yok", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const q of BANK.filter((q) => q.img)) assert.ok(existsSync(new URL(`../public/kozmetik/resim/${q.i}.webp`, import.meta.url)), q.i);
+  const x = setup(2, { rounds: 5 }); x.go(); const v = E.view(x.r, "T0", BY, new Set(["T0"]), 0).game; assert.ok(v.img); assert.equal(v.a, undefined); assert.equal(v.reveal, undefined);
+});

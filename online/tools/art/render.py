@@ -164,6 +164,9 @@ CFG = {  # id: (zırh, koyu, açık, süs, taş, ayarlar)
  "av33": ("plate", "#1f4a26", "#2f7d3a", G, "#8fe06a", dict(glow=("#8fe06a",))),
  "av34": ("spike", "#120a26", "#2a1a55", "#8a4bff", "#d13bff", dict(glow=("#d13bff",), rim="#b05cff")),
  "av35": ("wing", "#3a1f8c", "#7a4be0", "#ff8be0", "#ffd83d", dict(bump="scale", glow=("#8ffcee", "#ffd83d"), nogold=1)),
+ "av41": ("scarf", "#7a0f1e", "#e2243a", "#ffffff", None, dict(kind="star", nogold=1)),
+ "av42": ("scarf", "#2a3a78", "#e2243a", "#3fbf5a", None, dict(kind="star", rim="#8fd6ff")),
+ "av43": ("scarf", "#5a2a10", "#2f9e4f", "#ffca4b", None, dict(bump="fur", glow=("#ff3b45",), kind="star")),
  "av36": ("flame", "#6b1020", "#d6203c", G, "#fff06b", dict(glow=("#ff5a1f", "#ff9a32", "#ffd34d", "#fff06b", "#ff3d2e", "#ff7a1f", "#ffc53d"))),
 }
 def avatar(a):
@@ -181,7 +184,7 @@ def save(rgb, al, name, sizes):
         p = OUT / f"{name}{'' if z == max(sizes) else '-k'}.webp"; p.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(p), cv2.resize(im, (z, z), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 90])
 
-FCFG = dict(fr07=dict(metal=("#5d6a86", "#dfe8fa", "#ffffff", "#8c9bbb"), rim="#cfe0ff"), fr22=dict(metal=("#7a3d1c", "#d98a52", "#ffc99a"), rim="#ffb27a"), fr15=dict(rim="#ffb3d1"), fr12=dict(glow=("#ffffff",), rim="#8fe8ff"), fr23=dict(bump="brush", rim="#9be07a"),
+FCFG = dict(fr41=dict(glow=("#ff3b45", "#ffd83d", "#3cc4ff", "#ffe37a"), rim="#8dffb0"), fr07=dict(metal=("#5d6a86", "#dfe8fa", "#ffffff", "#8c9bbb"), rim="#cfe0ff"), fr22=dict(metal=("#7a3d1c", "#d98a52", "#ffc99a"), rim="#ffb27a"), fr15=dict(rim="#ffb3d1"), fr12=dict(glow=("#ffffff",), rim="#8fe8ff"), fr23=dict(bump="brush", rim="#9be07a"),
  fr01=dict(glow=("#ff4d1f", "#ffc53d"), rim="#ffb03d"), fr02=dict(bump="crystal", glow=("#ffffff",), rim="#bff0ff"), fr04=dict(metal=("#d7dcf0",), glow=("#ff4f73",)), fr13=dict(metal=("#ff4f5e", "#ff9640", "#ffd83d", "#5fdc6a", "#3cc4ff", "#6f7bff", "#d36bff"), glow=("#ffffff",), rim="#ffffff"), fr03=dict(glow=("#fff06b",), metal=("#4a3fd6",), rim="#fff06b"),
  fr10=dict(metal=("#dff8ff",), glow=("#19f5ff", "#ff3df0"), rim="#19f5ff"), fr08=dict(glow=("#7dffc3",), rim="#7dffc3"), fr18=dict(glow=("#ffb52e",), rim="#fff0a0"), fr11=dict(glow=("#ff6a1f", "#ffd34d"), rim="#ff6a1f", bump="crystal"), fr16=dict(metal=("#8b97b3", "#5c6885", "#c9d3ea", "#262e45"), rim="#c9d3ea"), fr05=dict(glow=("#ffffff",), metal=("#6bd8ff", "#8fe8ff"), rim="#dff7ff"),
  fr26=dict(glow=("#ffb3c7", "#ff2d62"), rim="#ff8ab0"), fr09=dict(glow=("#ffffff", "#ffd6ff", "#a05cff"), rim="#c99bff"), fr17=dict(glow=("#e2d2ff", "#b99bff"), rim="#b99bff"), fr20=dict(bump="scale", glow=("#ffb3a0",), rim="#ffca4b"), fr28=dict(rim="#fff0b0"), fr06=dict(rim="#fff0b0"), fr29=dict(metal=("#7f93a8", "#f2fbff", "#b9f3ff", "#eafcff"), rim="#e0f8ff"), fr14=dict(glow=("#9a4bff",), rim="#9a4bff"), fr30=dict(glow=("#fff6c4", "#ffffff"), rim="#fff6c4"))

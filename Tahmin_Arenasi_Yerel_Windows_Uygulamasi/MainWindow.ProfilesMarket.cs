@@ -15,7 +15,10 @@ public partial class MainWindow
     readonly string profilesPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "player_profiles.json");
     readonly Dictionary<string, PlayerProfile> profiles = new(StringComparer.OrdinalIgnoreCase);
     Border? activeProfileCard;
-    sealed record MarketItem(string Id, string Name, string Icon, int Price, string Kind, string? Back = null, bool Retired = false);
+    sealed record MarketItem(string Id, string Name, string Icon, int Price, string Kind, string? Back = null, bool Retired = false, bool NewYear = false);
+    /// <summary>Yılbaşı paketi 15 Ocak gece yarısına kadar satılır; alanlarda kalır.</summary>
+    static readonly DateTime NewYearEnd = new(2027, 1, 15, 21, 0, 0, DateTimeKind.Utc);
+    static bool OnSale(MarketItem x) => !x.Retired && (!x.NewYear || DateTime.UtcNow < NewYearEnd);
     sealed record MarketSet(string Id, string Name, string[] Items);
     const int SetGold = 500;
 
@@ -91,6 +94,16 @@ public partial class MainWindow
         new("av21", "Işık Tanrısı", "✦", 1500, "avatar", "#7A3D06"),
         new("av35", "Gökkuşağı Ejderhası", "✦", 1500, "avatar", "#2A1670"),
         new("fr20", "Ejderha Kralı", "✨", 1500, "frame"),
+        new("av42", "Kardan Adam", "⛄", 450, "avatar", "#164A86", NewYear: true),
+        new("av43", "Ren Geyiği", "🦌", 500, "avatar", "#4A2410", NewYear: true),
+        new("av41", "Noel Baba", "🎅", 600, "avatar", "#5C0D1E", NewYear: true),
+        new("fr41", "Işıklı Çam", "🎄", 700, "frame", NewYear: true),
+        new("ef41", "Kar Yağışı", "❄", 400, "effect", NewYear: true),
+        new("ef42", "Havai Fişek", "✦", 900, "effect", NewYear: true),
+        new("tp01", "Eğlence Paketi", "🤪", 200, "react"),
+        new("tp02", "Ateşli Paket", "🔥", 300, "react"),
+        new("tp03", "Hazır Sözler", "💬", 350, "react"),
+        new("tp04", "Efsane Paketi", "👑", 600, "react"),
         // Satıştan kalkan eski ürünler: satın alanlar kullanmaya devam eder.
         new("av01", "Kâşif", "🧭", 120, "avatar", null, true),
         new("av02", "Şampiyon", "🏆", 180, "avatar", null, true),
@@ -113,6 +126,7 @@ public partial class MainWindow
         new("gokkusagi", "Gökkuşağı Koleksiyonu", new[] { "av35", "fr13", "ef11" }),
         new("anka", "Anka Koleksiyonu", new[] { "av36", "av22", "fr01", "ef01" }),
         new("golge", "Gölge Koleksiyonu", new[] { "av34", "av18", "fr14", "ef13" }),
+        new("yilbasi", "Yılbaşı Koleksiyonu", new[] { "av41", "av42", "av43", "fr41", "ef41", "ef42" }),
     };
 
     void LoadProfiles()
@@ -280,6 +294,7 @@ public partial class MainWindow
         public string? SrvFr { get; set; }
         public string? SrvEf { get; set; }
         public string? SrvPhoto { get; set; }
+        public string? Title { get; set; }                 // çok oyunculu odalarda kazanılan unvan
         public bool PhotoDirty { get; set; }
         public HashSet<string> ClaimedSets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> Owned { get; set; } = new(StringComparer.OrdinalIgnoreCase);

@@ -61,7 +61,7 @@ export function roomTitle(name, code) {
 export function newRoom(code, hostToken) {
   return {
     code, host: hostToken, phase: "lobby", seq: 1,
-    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false },
+    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true },
     hostName: "", players: [], used: [], custom: [], wheelHist: [], game: null,
   };
 }
@@ -147,6 +147,7 @@ export function setSettings(r, tok, patch, categories) {
   if (typeof patch.final2x === "boolean") s.final2x = patch.final2x;
   if (Array.isArray(patch.points) && patch.points.length === 10 && patch.points.every((x) => Number.isInteger(x) && x >= 0 && x <= 1000)) s.points = [...patch.points];
   if (typeof patch.hidden === "boolean") s.hidden = patch.hidden;
+  if (typeof patch.resim === "boolean") s.resim = patch.resim;
   if ([1, 2, 3, 5].includes(patch.lives)) s.lives = patch.lives;
   if (Array.isArray(patch.cats)) s.cats = categories.filter((c) => patch.cats.includes(c));
 }
@@ -183,6 +184,11 @@ const shuffle = (a, rng) => {
   return a;
 };
 
+/** Resimli soru sayısı: 5 soruda 5, 10 soruda 5, daha uzun maçlarda yarısı. Yalnızca kendi sorularıyla oynayanlara karışmaz. */
+export function pictureCount(s, want) {
+  if (!s.resim || (s.cats.length && s.cats.every((c) => c === CUSTOM_CAT))) return 0;
+  return want <= 5 ? want : Math.floor(want / 2);
+}
 export function start(r, tok, bank, seen, now, rng) {
   needHost(r, tok);
   if (r.phase !== "lobby") fail("Oyun zaten başladı.");
@@ -190,13 +196,15 @@ export function start(r, tok, bank, seen, now, rng) {
   if (n < m.min) fail(`${m.name} modu için en az ${m.min} oyuncu gerekir.`);
   if (m.max && n > m.max) fail(`${m.name} modu ${m.max} oyuncuyla oynanır.`);
   if (s.mode === "takim" && n % 2) fail("Takım modu için oyuncu sayısı çift olmalı.");
-  const inCat = bank.filter((q) => !s.cats.length || s.cats.includes(q.c));
+  const inCat = bank.filter((q) => !q.img && (!s.cats.length || s.cats.includes(q.c))), pics = bank.filter((q) => q.img);
   const want = OPEN.has(s.mode) ? 40 : s.mode === "maraton" ? Math.max(50, s.rounds) : s.rounds;
   const known = new Set([...(r.used ?? []), ...(Array.isArray(seen) ? seen.slice(-2000) : [])]);
   let fresh = inCat.filter((q) => !known.has(q.i)), recycled = false;
-  const need = Math.min(OPEN.has(s.mode) ? n * 3 : want, inCat.length);
+  const np = Math.min(pictureCount(s, want), pics.length), nt = want - np;
+  const need = Math.min(OPEN.has(s.mode) ? n * 3 : nt, inCat.length);
   if (fresh.length < need) { fresh = inCat; recycled = true; r.used = []; }
-  const qs = pickQuestions(fresh, want, rng);
+  const newPics = pics.filter((q) => !known.has(q.i)), P2 = np ? pickQuestions(newPics.length >= np ? newPics : pics, np, rng) : [], T2 = pickQuestions(fresh, nt, rng);
+  const slots = shuffle([...P2.map(() => 1), ...T2.map(() => 0)], rng), qs = slots.map((x) => (x ? P2.shift() : T2.shift()));
   if (!qs.length) fail("Bu kategorilerde soru yok.");
   const order = shuffle(r.players.map((p) => p.id), rng);
   r.game = {
@@ -402,8 +410,8 @@ function advance(r, bank, now, rng) {
 function tieQuestion(r, bank, now, rng) { r.game.tieCount++; drawQuestion(r, bank, now, rng); }
 function drawQuestion(r, bank, now, rng) {
   const g = r.game, done = new Set([...g.qs, ...r.used]);
-  const pool = bank.filter((q) => !done.has(q.i) && (!r.settings.cats.length || r.settings.cats.includes(q.c)));
-  const any = pool.length ? pool : bank.filter((q) => !g.qs.includes(q.i));
+  const pool = bank.filter((q) => !q.img && !done.has(q.i) && (!r.settings.cats.length || r.settings.cats.includes(q.c)));
+  const any = pool.length ? pool : bank.filter((q) => !q.img && !g.qs.includes(q.i));
   const byId = new Map(bank.map((q) => [q.i, q]));
   const [q] = pickQuestions(any, 1, rng, g.qs.slice(0, g.round + 1).map((i) => byId.get(i)));
   if (!q) return finish(r);
@@ -481,8 +489,8 @@ export function useReward(r, id, k, target, bank, by, now, rng) {
   if (k === "ipucu" || k === "guclu") g.hints[id] = hintRange(by.get(g.qs[g.round]), k === "guclu");
   if (k === "casus") (g.spy ??= {})[id] = Object.entries(g.guesses).filter(([, v]) => v !== null).map(([p, v]) => ({ id: p, v }));
   if (k === "soru") {
-    const done = new Set([...g.qs, ...r.used]), pool = bank.filter((q) => !done.has(q.i) && (!r.settings.cats.length || r.settings.cats.includes(q.c)));
-    const [q] = pickQuestions(pool.length ? pool : bank.filter((q) => !g.qs.includes(q.i)), 1, rng, g.qs.slice(Math.max(0, g.round - 6), g.round).map((i) => by.get(i)));
+    const done = new Set([...g.qs, ...r.used]), img = !!by.get(g.qs[g.round]).img, pool = bank.filter((q) => !!q.img === img && !done.has(q.i) && (img || !r.settings.cats.length || r.settings.cats.includes(q.c)));
+    const [q] = pickQuestions(pool.length ? pool : bank.filter((q) => !!q.img === img && !g.qs.includes(q.i)), 1, rng, g.qs.slice(Math.max(0, g.round - 6), g.round).map((i) => by.get(i)));
     if (q) { g.qs[g.round] = q.i; r.used = [...r.used, q.i]; g.hints = {}; startClock(r, now); }
   }
   // Kimin neyi kullandığı söylenmez.
@@ -504,14 +512,14 @@ export function claimHost(r, tok, online) {
 }
 
 /** Bir cihazın görebileceği durum. Açıklanmamış cevap ve tahminler asla gönderilmez. */
-const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0 });
+const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0, un: p.prof?.un ?? null, pid: p.local ? null : p.prof?.pid ?? null });
 export function view(r, tok, bankById, online, now) {
   const g = r.game, s = r.settings;
   const v = {
     code: r.code, title: roomTitle(r.hostName, r.code), phase: r.phase, host: isHost(r, tok), watchers: Math.max(0, [...online].filter((t) => !r.players.some((p) => p.owner === t && !p.local)).length), hostOnline: online.has(r.host), settings: s, now, custom: r.custom?.length ?? 0, pot: r.players.reduce((n, p) => n + (p.bet ?? 0), 0),
     players: r.players.map((p) => ({
       id: p.id, name: p.name, color: p.color, ...look(p), mine: p.owner === tok, local: p.local, host: p.owner === r.host && !p.local, on: online.has(p.owner),
-      ...(p.owner === tok ? { gold: p.prof?.gold ?? 0, bet: p.bet ?? 0, rewards: p.prof?.rewards ?? [], debt: g?.debt?.[p.id] || undefined } : {}),
+      ...(p.owner === tok ? { gold: p.prof?.gold ?? 0, bet: p.bet ?? 0, rewards: p.prof?.rewards ?? [], tp: p.prof?.tp ?? [], debt: g?.debt?.[p.id] || undefined } : {}),
       ...(g && p.id in g.score ? { score: g.score[p.id], lives: g.lives[p.id], out: g.out.includes(p.id), team: g.team?.[p.id] } : {}),
     })),
   };
@@ -523,7 +531,7 @@ export function view(r, tok, bankById, online, now) {
       spy: Object.fromEntries(Object.entries(g.spy ?? {}).filter(([id]) => P(r, id)?.owner === tok)),
       hints: Object.fromEntries(Object.entries(g.hints).filter(([id]) => P(r, id)?.owner === tok)), recycled: g.recycled, qid: q.i,
       final2x: s.final2x && !g.tie && !g.duel && !OPEN.has(s.mode) && g.round === g.total - 1,
-      q: q.q, c: q.c, s: q.s, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.guesses),
+      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ad: q.ad, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.guesses),
     };
     if (r.phase === "reveal") v.game.reveal = g.reveal;
     if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: g.wheel, pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });

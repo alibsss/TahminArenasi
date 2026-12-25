@@ -71,11 +71,23 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Eski sürümden kalan İngilizce ülke adlarını Türkçeleştirir; aynı soru iki dilde iki kez durmaz.</summary>
+    static void TurkishNames(List<Question> list)
+    {
+        try
+        {
+            using var st=typeof(MainWindow).Assembly.GetManifestResourceStream("TahminArenasi.ulke-adlari.json");if(st==null)return;
+            var names=(JsonSerializer.Deserialize<Dictionary<string,string>>(st)??new()).OrderByDescending(x=>x.Key.Length).ToList();
+            foreach(var q in list)foreach(var n in names)if(q?.q!=null&&q.q.StartsWith(n.Key+" ",StringComparison.Ordinal)){q.q=n.Value+q.q[n.Key.Length..];break;}
+        }
+        catch(JsonException){}
+    }
     void LoadBank()
     {
         var user = Path.Combine(dataDir, "questions.json");
         var bundled = Path.Combine(AppContext.BaseDirectory, "questions.json");
         var userBank = ReadQuestionList(user);
+        TurkishNames(userBank);
         var bundledBank = ReadQuestionList(bundled);
 
         // Kurulumda içerik dosyası yanlışlıkla kopyalanmamış olsa bile gömülü yedekten yükle.

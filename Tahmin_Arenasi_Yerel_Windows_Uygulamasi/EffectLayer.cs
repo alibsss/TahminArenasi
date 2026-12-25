@@ -24,6 +24,8 @@ public sealed class EffectLayer : FrameworkElement
         ["ef12"] = new("mist", new[] { "#8DFF5A", "#3FBF4A" }, 16, 70, "", "#1C4A1A"),
         ["ef13"] = new("mist", new[] { "#6A2BD8", "#0A0418" }, 18, 80, "", "#120824"),
         ["ef14"] = new("dragon", new[] { "#FF3D16", "#FF9A32", "#FFE37A" }, 100, 11, "", "#3D070D"),
+        ["ef41"] = new("fall", new[] { "#FFFFFF", "#E6F6FF" }, 60, 5, "snow", "#1F4F8F"),
+        ["ef42"] = new("burst", new[] { "#FF4F5E", "#FFD83D", "#5FDC6A", "#3CC4FF", "#D36BFF" }, 70, 4, "", "#1A1450"),
         ["ef15"] = new("rays", new[] { "#FFF3B0", "#FFFFFF" }, 24, 4, "", "#8A6414"),
     };
 
@@ -223,7 +225,8 @@ public sealed class EffectLayer : FrameworkElement
                 Leka(g, p.C, p.X, p.Y, p.S * 3.2, p.S * 3.2, 1 - p.Life); g.DrawGeometry(Fill(Colors.White, 1 - p.Life), null, Star(p.X, p.Y, p.S * .7, p.A)); return;
             case "rainbow": Leka(g, p.C, p.X, p.Y, p.S * 3, p.S * 3, .9); g.DrawGeometry(Fill(p.C, .9), null, Star(p.X, p.Y, p.S, p.A)); return;
             case "fall":
-                if (e.Shape == "flake")
+                if (e.Shape == "snow") Leka(g, p.C, p.X, p.Y, p.S * 1.5, p.S * 1.5, .85);
+                else if (e.Shape == "flake")
                 {
                     var pen = Line(p.C, .85, Math.Max(1, p.S / 5));
                     for (int i = 0; i < 6; i++)

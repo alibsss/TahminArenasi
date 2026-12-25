@@ -33,3 +33,8 @@ GÜNCELLEME NOTLARI – 25.12.2026 (1.5.0)
 - Girişte iki seçenek: Tekli (bilgisayar rakipler) ve Çok oyunculu (oda kur, kodla katıl, açık odalar, aynı bilgisayarda).
 - Çok oyunculu odalar telefondaki oyunla aynıdır. Altın, avatar, çerçeve, efekt ve jokerler ortak hesaptadır.
 - Oda ekranı Microsoft WebView2 kullanır (Windows 11'de hazır gelir).
+
+GÜNCELLEME NOTLARI – 25.12.2026 (1.6.0)
+- Yılbaşı paketi (15 Ocak'a kadar), tepki paketleri, arkadaş listesi ve unvanlar.
+- Çok oyunculu odalarda resimli sorular ve maç tepkileri.
+- Sorulardaki İngilizce ülke adları Türkçeleştirildi.

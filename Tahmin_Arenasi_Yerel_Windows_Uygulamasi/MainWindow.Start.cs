@@ -25,7 +25,7 @@ public partial class MainWindow
     readonly DispatcherTimer roomsTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     string view = ""; string? lastRoom, soloCategory;
     bool solo; int soloRivals = 2, soloLevel = 1, soloCount = 10; string soloMode = "Klasik";
-    StackPanel? roomsHost; Border? toast;
+    StackPanel? roomsHost, friendsHost; Border? toast; string? seenInvite; int friendTick;
 
     static readonly FontFamily TitleFont = new(new Uri("pack://application:,,,/"), "./Yazi/#Arena Baslik");
     TextBlock Head(string t, double size, string color = "#FFFFFF") => new() { Text = t, FontFamily = TitleFont, FontSize = size, Foreground = BrushFrom(color), TextWrapping = TextWrapping.Wrap };
@@ -85,7 +85,7 @@ public partial class MainWindow
         if (name == null) { RenderFirstPlayer(body); Mount(body, "giris"); return; }
 
         var me = new StackPanel { Orientation = Orientation.Horizontal }; me.Children.Add(Portrait(EnsureProfile(name), 50));
-        var mt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) }; mt.Children.Add(MText(name, 15, "#FFFFFF", true)); mt.Children.Add(MText(IsLinked(name) ? serverUp == false ? "Ortak hesap, çevrimdışı" : "Ortak hesap" : "Hesabım", 12, IsLinked(name) && serverUp != false ? "#7DF0DC" : "#C6D2F2")); me.Children.Add(mt);
+        var mt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) }; mt.Children.Add(MText(name, 15, "#FFFFFF", true)); if (TitleText(EnsureProfile(name).Title, 11) is { } un) mt.Children.Add(un); mt.Children.Add(MText(IsLinked(name) ? serverUp == false ? "Ortak hesap, çevrimdışı" : "Ortak hesap" : "Hesabım", 12, IsLinked(name) && serverUp != false ? "#7DF0DC" : "#C6D2F2")); me.Children.Add(mt);
         var acc = MarketButton(me, "plain", "Hesabım"); acc.Padding = new Thickness(8, 2, 14, 2); acc.Margin = new Thickness(12, 0, 0, 0); acc.Click += (_, _) => ShowAccount(name); DockPanel.SetDock(acc, Dock.Right); top.Children.Add(acc);
         var purse = Purse(name); DockPanel.SetDock(purse, Dock.Right); top.Children.Add(purse);
 
@@ -105,7 +105,7 @@ public partial class MainWindow
         var who = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 20, 0, 0) }; body.Children.Add(who);
         if (previousPlayerNames.Count > 1) foreach (var n in previousPlayerNames.OrderByDescending(GoldOf).ThenBy(x => x)) who.Children.Add(PlayerChip(n, n == name, () => { SetPlayer(n); ShowStart(); }));
         var add = MarketButton("+ Oyuncu ekle", "plain"); add.Margin = new Thickness(0, 0, 8, 8); add.Click += (_, _) => { if (AskNewPlayer() is { } n) { SetPlayer(n); ShowStart(); } }; who.Children.Add(add);
-        Mount(body, "giris");
+        Mount(body, "giris"); if (DateTime.UtcNow < NewYearEnd) Root.Children.Add(new EffectLayer("ef41") { Corner = 0, Opacity = .55 });
     }
     Button PlayerChip(string n, bool on, Action go)
     {
@@ -223,11 +223,15 @@ public partial class MainWindow
         var open = Plate(pad: 24); var os = new StackPanel(); open.Child = os; right.Children.Add(open); os.Children.Add(Head("Açık odalar", 24)); roomsHost = new StackPanel { Margin = new Thickness(0, 10, 0, 0), MinHeight = 178 }; os.Children.Add(roomsHost); roomsHost.Children.Add(MText("Odalar aranıyor…", 14, "#C6D2F2"));
         var here = Plate(pad: 24); here.Margin = new Thickness(0, 16, 0, 0); var hs = new StackPanel(); here.Child = hs; right.Children.Add(here); hs.Children.Add(Head("Aynı bilgisayarda oyna", 24)); hs.Children.Add(MText("2 ile 10 kişi bu ekranın başında sırayla cevap verir. İnternet gerekmez.", 14, "#D6DEF6", false, 3));
         var local = MarketButton("Bu bilgisayarda sırayla oyna", "plain"); local.MinHeight = 52; local.FontSize = 16; local.Margin = new Thickness(0, 14, 0, 0); local.Click += (_, _) => ShowSetup(); hs.Children.Add(local);
-        Mount(body, "coklu"); code.Loaded += (_, _) => code.Focus(); roomsTimer.Start(); LoadRooms();
+        var pals = Plate(pad: 24); pals.Margin = new Thickness(0, 16, 0, 0); var ps = new StackPanel(); pals.Child = ps; body.Children.Add(pals); ps.Children.Add(Head("Arkadaşların", 24)); friendsHost = new StackPanel { Margin = new Thickness(0, 10, 0, 0) }; ps.Children.Add(friendsHost);
+        if (IsLinked(name)) friendsHost.Children.Add(MText("Yükleniyor…", 14, "#C6D2F2"));
+        else { friendsHost.Children.Add(MText("Arkadaşlarını ekle, uygulamada olduklarını gör ve odalarına tek dokunuşla gir.", 14, "#D6DEF6")); var on = MarketButton("Arkadaş listemi aç", "on"); on.MinHeight = 46; on.Margin = new Thickness(0, 12, 0, 0); on.HorizontalAlignment = HorizontalAlignment.Left; on.Click += async (_, _) => { on.IsEnabled = false; Link(name); await Sync(name); if (view == "coklu") ShowMulti(serverUp == false ? "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et." : null); }; friendsHost.Children.Add(on); }
+        friendTick = 0; Mount(body, "coklu"); code.Loaded += (_, _) => code.Focus(); roomsTimer.Start(); LoadRooms();
     }
     async void LoadRooms()
     {
         if (view != "coklu" || roomsHost is not { } host || CurrentPlayer() is not { } name) { roomsTimer.Stop(); return; }
+        if (friendTick++ % 4 == 0) LoadFriends(name, new { room = (string?)null });
         try
         {
             var l = (await Call<RoomList>("api/odalar")).Rooms; serverUp = true; if (view != "coklu" || roomsHost != host) return; host.Children.Clear();
@@ -240,5 +244,35 @@ public partial class MainWindow
             }
         }
         catch (Exception ex) when (NetFail(ex)) { serverUp = false; if (view == "coklu" && roomsHost == host) { host.Children.Clear(); host.Children.Add(MText("Sunucuya ulaşılamıyor. Aynı bilgisayarda sırayla oynayabilirsin.", 14, "#FFB3C4")); } }
+    }
+
+    /// <summary>Arkadaş listesini tazeler; istek, kabul ve davet işlemleri de buradan geçer.</summary>
+    async void LoadFriends(string name, object body)
+    {
+        if (friendsHost is not { } host || !IsLinked(name)) return;
+        try
+        {
+            var f = await Friends(EnsureProfile(name).Token!, body); if (view != "coklu" || friendsHost != host) return;
+            if (f.Error != null) { Toast(f.Error); return; } if (f.Msg != null) Toast(f.Msg);
+            if (host.Children.OfType<DockPanel>().Any(d => d.Children.OfType<TextBox>().Any(t => t.Text != "")) && f.Msg == null) return;      // yazılan kod silinmesin
+            host.Children.Clear();
+            var add = new DockPanel(); host.Children.Add(add); var mine = MText("Arkadaş kodun  " + f.Code, 17, "#FFDD85", true); mine.VerticalAlignment = VerticalAlignment.Center; mine.Margin = new Thickness(0, 0, 20, 0); add.Children.Add(mine);
+            var go = MarketButton("İstek gönder", "on"); go.MinHeight = 46; go.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(go, Dock.Right); add.Children.Add(go); var box = CodeBox(6, 22, "Arkadaş kodu"); add.Children.Add(box);
+            go.Click += (_, _) => { if (box.Text.Length == 6) LoadFriends(name, new { act = "ekle", code = box.Text, name }); else Toast("Arkadaş kodu 6 karakterdir."); };
+            foreach (var x in f.Gelen) host.Children.Add(FriendRow(x, "Arkadaşlık isteği gönderdi", ("Kabul et", () => LoadFriends(name, new { act = "kabul", pid = x.Pid })), ("Reddet", () => LoadFriends(name, new { act = "sil", pid = x.Pid }))));
+            foreach (var x in f.List) host.Children.Add(x.Room != null ? FriendRow(x, "Şu an bir odada", ("Odasına katıl", () => JoinRoom(name, x.Room))) : FriendRow(x, x.On ? "Çevrimiçi" : "Çevrimdışı"));
+            if (f.List.Count == 0 && f.Gelen.Count == 0) host.Children.Add(MText("Arkadaşının kodunu yaz ya da kendi kodunu ona gönder.", 14, "#C6D2F2", false, 10));
+            if (f.Davet.FirstOrDefault() is { Room: { } room } d && seenInvite != d.Pid + room)
+            {
+                seenInvite = d.Pid + room; bool yes = Dialog($"{d.Name} seni odasına çağırıyor.", "Davet", "Katıl"); LoadFriends(name, new { act = "gordu" }); if (yes && view == "coklu") JoinRoom(name, room);
+            }
+        }
+        catch (Exception ex) when (NetFail(ex)) { if (view == "coklu" && friendsHost == host && host.Children.Count == 1) { host.Children.Clear(); host.Children.Add(MText("Arkadaş listesi yüklenemedi. İnternet bağlantını kontrol et.", 14, "#FFB3C4")); } }
+    }
+    FrameworkElement FriendRow(Friend x, string note, params (string Text, Action Go)[] acts)
+    {
+        var d = new DockPanel { Margin = new Thickness(0, 10, 0, 0) }; d.Children.Add(Portrait(x.Av, x.Fr, 58));
+        foreach (var (t, go) in acts.Reverse()) { var b = MarketButton(t, t == "Reddet" ? "plain" : "gold", x.Name + ", " + t); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(8, 0, 0, 0); b.Click += (_, _) => go(); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+        var s = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; s.Children.Add(MText(x.Name, 15, "#FFFFFF", true)); if (TitleText(x.Un) is { } u) s.Children.Add(u); s.Children.Add(MText(note, 13, x.On ? "#7DF0DC" : "#C6D2F2")); d.Children.Add(s); return d;
     }
 }

@@ -1,9 +1,9 @@
 import qrcode from "/qrcode.mjs";
 import { AVATARS } from "/avatars.js";
-import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, rarity } from "/catalog.js";
+import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, REACTIONS, TITLES, NEWYEAR_END, rarity } from "/catalog.js";
 import { runFx } from "/fx.js";
 
-const VERSION = "2.3.0";
+const VERSION = "2.4.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -53,7 +53,7 @@ export function parseNum(raw) {
   else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : null;
 }
-const PLAIN = new Set(["yil", "telefon", "plaka"]);
+const PLAIN = new Set(["yil", "telefon", "plaka", "alankodu", "ilharita"]);
 const fmt = (n, style) => n.toLocaleString("tr-TR", { maximumFractionDigits: 3, useGrouping: !PLAIN.has(style) });
 
 let toastT;
@@ -101,6 +101,7 @@ function connect() {
     lastSeen = Date.now();
     if (e.data === "pong") return;
     const m = JSON.parse(e.data);
+    if (m.t === "tepki") return showReact(m);
     if (m.t === "err") { pending = null; toast(m.m); return S && render(); }
     if (m.t === "state") { tries = 0; $("#net").hidden = true; onState(m.s); }
   };
@@ -166,9 +167,9 @@ async function api(act = "", body) {
   const r = await fetch("/api/hesap" + act, { method: body ? "POST" : "GET", headers: { "x-arena": token, ...(local ? { "x-yerel": encodeURIComponent(local) } : {}), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d;
 }
-async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); if (page === "market" || page === "profil") drawPage(); }
+async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); if (page === "market" || page === "profil") drawPage(); reactBar(); }
 async function act(path, body) {
-  try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : d.got ?? []) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
+  try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : (d.got ?? []).filter((x) => !x.startsWith("unvan:"))) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
   catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
 }
 let fxStop = () => {}, fxKey = "";
@@ -179,7 +180,7 @@ function setFx(box, id, key) { if (fxKey === key && box?.querySelector("canvas.f
 const last = new WeakMap();
 function put(sel, html) { const el = $(sel); if (el && last.get(el) !== html) { last.set(el, html); el.innerHTML = html; } }
 function mount(name, html, wide = false) { if (screen === name) return false; screen = name; app.className = wide ? "wide" : ""; stopFx(); app.innerHTML = html; scrollTo(0, 0); return true; }
-const top = (right = "") => `<header class="row between"><div class="brand"><img src="/icons/logo.svg" alt=""><span>Tahmin Arenası</span></div><div class="row">${right}<button class="icon" data-do="mute" aria-label="${muted ? "Sesi aç" : "Sesi kapat"}">${muted ? I.off : I.on}</button>${code ? `<button class="icon" data-do="menu" aria-label="Oda menüsü">${I.menu}</button>` : ""}</div></header>`;
+const top = (right = "") => `<header class="row between"><div class="brand"><img src="/icons/logo.svg" alt=""><span>Tahmin Arenası</span></div><div class="row">${right}${code ? '<button class="icon rxopen" data-do="reacts" aria-label="Tepki gönder"><img src="/kozmetik/tepki/gul.webp" alt=""></button>' : ""}<button class="icon" data-do="mute" aria-label="${muted ? "Sesi aç" : "Sesi kapat"}">${muted ? I.off : I.on}</button>${code ? `<button class="icon" data-do="menu" aria-label="Oda menüsü">${I.menu}</button>` : ""}</div></header>`;
 const goldBtn = (label = "") => `<button class="goldbtn" data-do="page" data-p="market" aria-label="Altının, markete git"><span id="mygold">${ME ? coin(ME.gold) : coin(0)}</span>${label ? `<b>${label}</b>` : ""}</button>`;
 
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -196,12 +197,12 @@ function home() {
     ${fresh ? `<button class="btn full" data-do="rejoin" data-code="${esc(l.code)}">${esc(l.title ?? l.code)}: geri dön</button>` : ""}
     <button class="btn main full" data-do="create">Oda kur</button>
     <section class="card stack"><h3>Açık odalar</h3><div class="stack" id="rooms"><p class="mute">Odalar aranıyor…</p></div><button class="btn ghost full" data-do="bycode">Kodla katıl</button></section>
-    <button class="shopban" data-do="page" data-p="market">${disc({ av: today("av").id, fr: today("fr").id })}<span class="grow"><b>Tahmin Market</b><span>Bugün vitrinde: ${esc(today("av").name)}</span></span></button>
-    <nav class="tiles">${[["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}</button>`).join("")}</nav>
+    <button class="shopban" data-do="page" data-p="market">${disc({ av: today("av").id, fr: today("fr").id })}<span class="grow"><b>Tahmin Market</b><span>${Date.now() < NEWYEAR_END ? "Yılbaşı paketi geldi, 15 Ocak’a kadar" : `Bugün vitrinde: ${esc(today("av").name)}`}</span></span></button>
+    <nav class="tiles four">${[["arkadas", "Arkadaşlar"], ["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}${k === "arkadas" ? '<i class="dot" id="fdot" hidden></i>' : ""}</button>`).join("")}</nav>
     <button class="btn ghost full" data-do="page" data-p="guncelle">Sürüm ${VERSION}${newer ? " · Yeni sürüm var" : " · Güncellemeleri denetle"}</button>
     ${standalone ? "" : `<button class="btn ghost full" data-do="install">Ana ekrana uygulama olarak ekle</button>`}
   </div>`);
-  loadMe(); loadRooms();
+  loadMe(); loadRooms(); snow(); friendDot();
 }
 async function loadRooms() {
   if (screen !== "home" || document.visibilityState !== "visible") return;
@@ -214,30 +215,36 @@ setInterval(loadRooms, 5000);
 
 /* ---------- sayfalar: market, profil, liderlik, ayarlar, güncelleme ---------- */
 const pageHead = (t, extra = "") => `<header class="row between"><div class="row"><button class="icon" data-do="back" aria-label="Geri dön">${I.back}</button><h2 class="ptitle">${t}</h2></div>${extra}</header>`;
-function openPage(n) { page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "guncelle") checkUpdate(true); }
+function openPage(n) { page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "arkadas") friendsCall({}); if (n === "guncelle") checkUpdate(true); }
 function closePage() { page = null; screen = ""; local = ""; if (S) { if (S.host && S.phase === "lobby" && !sentCustom) { sentCustom = true; send({ t: "custom", list: store.get("own", []) }); } render(); } else if (code) connect(); else home(); }
 let tab = "", BOARD = null, upd = { state: "", info: null };
 function drawPage() {
   const y = scrollY, same = screen === "page:" + page; screen = "page:" + page; app.className = "wide"; stopFx();
-  app.innerHTML = { market: marketHtml, profil: profileHtml, liderlik: boardHtml, ayarlar: settingsHtml, guncelle: updateHtml }[page]();
+  app.innerHTML = { market: marketHtml, profil: profileHtml, liderlik: boardHtml, ayarlar: settingsHtml, guncelle: updateHtml, arkadas: friendsHtml }[page]();
+  reactBar();
   scrollTo(0, same ? y : 0);
   paintEf();
   const cur = $(".tabs [aria-pressed=true]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.clientWidth / 2 + cur.offsetWidth / 2;
 }
 const KIND = { av: "Avatarlar", fr: "Çerçeveler", ef: "Efektler" };
-const SHOP = { vi: "Vitrin", ...KIND, ko: "Özel Koleksiyonlar", en: "Envanterim", jo: "Jokerler" };
+const SHOP = { vi: "Vitrin", ...KIND, ko: "Özel Koleksiyonlar", tp: "Tepkiler", en: "Envanterim", jo: "Jokerler" };
 const RARE = ["Hepsi", "Yaygın", "Alışılmadık", "Nadir", "Destansı", "Efsanevi"];
 let rare = 0;
 /** Vitrindeki ürün her gün değişir; herkes aynı gün aynı ürünü görür. */
-function today(k) { const l = ITEMS.filter((i) => i.kind === k && i.price > (k === "av" ? 700 : 600)); return l[Math.floor((Date.now() + 3 * 36e5) / 864e5) % l.length]; }
+function today(k) { const l = ITEMS.filter((i) => i.kind === k && !i.until && i.price > (k === "av" ? 700 : 600)); return l[Math.floor((Date.now() + 3 * 36e5) / 864e5) % l.length]; }
 const has = (id) => ME?.owned.includes(id);
 const view1 = (i, cls = "big") => (i.kind === "av" ? disc({ av: i.id }, cls) : i.kind === "fr" ? disc({ ...ME, fr: i.id }, cls) : `<span class="efbox" data-ef="${i.id}" style="${efNote(i.id)}"></span>`);
 const efNote = (i) => { const c = EFFECTS[i]; return c ? `background:linear-gradient(160deg,${c.bg},#0c1130 130%)` : ""; };
 /** Efekt kartlarına efektin kendi çiziminden bir kare koyar. */
 function paintEf() { document.querySelectorAll(".efbox[data-ef]").forEach((b) => { if (!b.firstChild) runFx(b, b.dataset.ef, true); }); }
+const onSale = (i) => !i.until || Date.now() < i.until;
+const reactPic = (k, big = "") => { const r = REACTIONS[k]; return r.t ? `<span class="say ${big}">${r.t}</span>` : `<img class="rx ${big}" src="/kozmetik/tepki/${k}.webp" alt="${r.n}" draggable="false">`; };
+const packOf = (id) => Object.keys(REACTIONS).filter((k) => REACTIONS[k].p === id);
+const reactShop = () => `<p class="mute">Tepkiler maç sırasında herkesin ekranında, senin avatarının yanında çıkar. Paketi bir kez alırsın, hep kullanırsın. ${Object.keys(REACTIONS).filter((k) => !REACTIONS[k].p).map((k) => reactPic(k)).join("")} herkeste ücretsiz.</p>
+  <div class="cols">${ITEMS.filter((i) => i.kind === "tp").map((i) => { const mine = has(i.id), poor = ME && !mine && ME.gold < i.price; return `<section class="card stack"><div class="row between"><h3>${i.name}</h3>${mine ? '<span class="tag go">Senin</span>' : coin(i.price)}</div><div class="rxgrid">${packOf(i.id).map((k) => `<button data-do="tryreact" data-k="${k}" aria-label="${esc(REACTIONS[k].t ?? REACTIONS[k].n)}, dene">${reactPic(k)}</button>`).join("")}</div><p class="mute sm">${i.id === "tp04" ? "Hareketli tepkiler. " : ""}Denemek için birine dokun.</p>${mine ? "" : `<button class="btn main full" data-do="buypack" data-id="${i.id}" ${poor ? "disabled" : ""}>${poor ? `${(i.price - ME.gold).toLocaleString("tr-TR")} altın daha gerekli` : "Satın al"}</button>`}</section>`; }).join("")}</div>`;
 function itemCard(i) {
   const [rn, rc] = rarity(i.price), on = ME && ME[i.kind] === i.id, mine = has(i.id), poor = ME && !mine && ME.gold < i.price;
-  return `<article class="item r${rc} ${on ? "on" : ""}"><button class="pic" data-do="try" data-id="${i.id}" aria-label="${esc(i.name)}, önizle">${view1(i)}<b>${esc(i.name)}</b><span class="rar">${rn}</span></button>
+  return `<article class="item r${rc} ${on ? "on" : ""}"><button class="pic" data-do="try" data-id="${i.id}" aria-label="${esc(i.name)}, önizle">${view1(i)}<b>${esc(i.name)}</b><span class="rar">${i.until ? (onSale(i) ? "15 Ocak’a kadar" : "Yılbaşı 2027") : rn}</span></button>
     ${on ? '<span class="act used">Kullanılıyor</span>' : mine ? `<button class="act use" data-do="equip" data-id="${i.id}">Kullan</button>` : `<button class="act ${poor ? "poor" : ""}" data-do="item" data-id="${i.id}" aria-label="${esc(i.name)}, ${i.price} altına satın al">${coin(i.price)}<span>${poor ? "Biriktir" : "Satın al"}</span></button>`}
     <button class="act see" data-do="try" data-id="${i.id}">${mine ? "Senin, önizle" : "Önizle"}</button></article>`;
 }
@@ -249,10 +256,11 @@ function setCard({ n, ids }, full) {
   return `<section class="card stack set ${done ? "done" : ""}"><div class="row between"><div style="min-width:0"><h3>${n}</h3><p class="mute sm">${done ? "Tamamlandı, ödülün hesabında" : `${got} / ${ids.length} parça, kalan ${coin(left)}`}</p><p class="sm">Tamamlama ödülü ${coin(SET_GOLD)}</p></div>${disc({ av: one("av"), fr: one("fr") }, "big")}</div><div class="bar"><i style="transform:scaleX(${got / ids.length})"></i></div>${full ? grid(ids.map(byId)) : `<div class="strip">${ids.map((x) => { const i = byId(x); return `<button data-do="try" data-id="${x}" aria-label="${esc(i.name)}" class="${has(x) ? "" : "dim"}">${view1(i, "")}</button>`; }).join("")}</div>`}</section>`;
 }
 function showcase() {
-  const a = today("av"), f = today("fr"), e = today("ef"), can = ME ? ITEMS.filter((i) => i.price && !has(i.id) && i.price <= ME.gold).reverse().slice(0, 6) : [], near = ME ? ITEMS.filter((i) => i.price > ME.gold && !has(i.id)).slice(0, 4) : [];
-  return `<section class="card q feat" id="feat"><div class="ftxt"><p class="cat">Günün vitrini</p><h2>${esc(a.name)}</h2><p class="mute">${esc(f.name)} çerçevesi ve ${esc(e.name)} efektiyle</p><div class="row wrap">${[a, f, e].map((i) => `<button class="btn" data-do="item" data-id="${i.id}">${{ av: "Avatar", fr: "Çerçeve", ef: "Efekt" }[i.kind]} ${has(i.id) ? "Senin" : coin(i.price)}</button>`).join("")}</div><button class="btn main" data-do="tryset" data-ids="${a.id} ${f.id} ${e.id}">Üzerimde dene</button></div>${disc({ av: a.id, fr: f.id }, "huge")}</section>
+  const a = today("av"), f = today("fr"), e = today("ef"), can = ME ? ITEMS.filter((i) => i.kind !== "tp" && onSale(i) && i.price && !has(i.id) && i.price <= ME.gold).reverse().slice(0, 6) : [], near = ME ? ITEMS.filter((i) => i.kind !== "tp" && onSale(i) && i.price > ME.gold && !has(i.id)).slice(0, 4) : [];
+  const ny = SETS.find((s) => s.until);
+  return `${ny && onSale(ny) ? `<section class="card ny stack"><div class="row between wrap"><div><h2>Yılbaşı paketi</h2><p class="mute">15 Ocak’a kadar. Hepsini toplayan ${coin(SET_GOLD)} ve YILBAŞI YILDIZI unvanını alır.</p></div><button class="btn" data-do="tryset" data-ids="av41 fr41 ef41">Üzerimde dene</button></div>${grid(ny.ids.map(byId))}</section>` : ""}<section class="card q feat" id="feat"><div class="ftxt"><p class="cat">Günün vitrini</p><h2>${esc(a.name)}</h2><p class="mute">${esc(f.name)} çerçevesi ve ${esc(e.name)} efektiyle</p><div class="row wrap">${[a, f, e].map((i) => `<button class="btn" data-do="item" data-id="${i.id}">${{ av: "Avatar", fr: "Çerçeve", ef: "Efekt" }[i.kind]} ${has(i.id) ? "Senin" : coin(i.price)}</button>`).join("")}</div><button class="btn main" data-do="tryset" data-ids="${a.id} ${f.id} ${e.id}">Üzerimde dene</button></div>${disc({ av: a.id, fr: f.id }, "huge")}</section>
   ${can.length ? `<h3>Altınınla alabileceklerin</h3>${grid(can)}` : near.length ? `<h3>Hedefindekiler</h3>${grid(near)}` : ""}
-  <div class="cols">${SETS.slice(0, 6).map((s) => setCard(s)).join("")}</div>
+  <div class="cols">${SETS.filter((s) => !s.until).slice(0, 6).map((s) => setCard(s)).join("")}</div>
   <section class="card stack"><h3>Altın nasıl kazanılır?</h3><ul class="news"><li>Maçı birinci bitir: 50 altın.</li><li>Bahis koyup kazan: bahsinin 2,5 katı.</li><li>Başarıları tamamla: 25 ile 1.000 altın arası.</li></ul><button class="btn" data-do="page" data-p="profil">Başarılarıma bak</button></section>`;
 }
 function inventory() {
@@ -261,10 +269,10 @@ function inventory() {
   ${Object.entries(KIND).map(([k, n]) => { const l = ITEMS.filter((i) => i.kind === k && has(i.id)); return `<h3>${n} <span class="mute sm">${l.length} / ${ITEMS.filter((i) => i.kind === k).length}</span></h3>${grid(l)}`; }).join("")}`;
 }
 function marketHtml() {
-  const list = ITEMS.filter((i) => i.kind === tab && (!rare || rarity(i.price)[1] === rare));
+  const list = ITEMS.filter((i) => i.kind === tab && (onSale(i) || has(i.id)) && (!rare || rarity(i.price)[1] === rare));
   return `${pageHead("Tahmin Market", goldBtn())}<div class="tabs" role="group" aria-label="Market bölümleri">${Object.entries(SHOP).map(([k, n]) => `<button data-do="tab" data-t="${k}" aria-pressed="${tab === k}">${n}</button>`).join("")}</div>
   ${local ? `<p class="info">${esc(local)} adına alışveriş yapıyorsun.</p>` : ""}
-  ${tab === "vi" ? showcase() : tab === "jo" ? jokers() : tab === "en" ? inventory() : tab === "ko" ? SETS.map((s) => setCard(s, true)).join("")
+  ${tab === "vi" ? showcase() : tab === "jo" ? jokers() : tab === "tp" ? reactShop() : tab === "en" ? inventory() : tab === "ko" ? SETS.filter((s) => onSale(s) || s.ids.some(has)).sort((a, b) => (b.until ? 1 : 0) - (a.until ? 1 : 0)).map((s) => setCard(s, true)).join("")
     : `<div class="seg" role="group" aria-label="Nadirlik">${RARE.map((n, i) => `<button data-do="rare" data-r="${i}" aria-pressed="${rare === i}">${n}</button>`).join("")}</div>${list.length ? grid(list) : '<p class="mute">Bu nadirlikte ürün yok.</p>'}`}`;
 }
 /** Deneme Odası: avatar, çerçeve ve efekti birlikte dener. Kalıcı seçimi değiştirmez. */
@@ -278,10 +286,11 @@ function tryBox(ids) {
   setFx($("#prev"), TRY.ef, "prev" + TRY.av + TRY.fr + TRY.ef);
 }
 function itemBox(id, bought) {
+  if (byId(id).kind === "tp") return bought ? toast(`${byId(id).name} artık senin. Maçta üstteki gülen yüzden kullan.`) : undefined;
   const i = byId(id), [rn, rc] = rarity(i.price), mine = has(id), on = ME?.[i.kind] === id, short = !mine && ME && ME.gold < i.price;
   const p = { ...ME, photo: i.kind === "av" ? null : ME?.photo, [i.kind]: id }, kind = { av: "avatar", fr: "çerçeve", ef: "efekt" }[i.kind];
   open(`<div class="stack center ${bought ? "won" : ""}"><div class="card q prev" id="prev">${disc(p, "huge")}</div><h3>${esc(i.name)}</h3><p class="rar r${rc}">${rn} ${kind}</p>${i.kind === "ef" && !bought ? '<p class="mute sm">Sıran geldiğinde soru kartında herkes görür.</p>' : ""}
-    ${bought ? `<p>Artık senin ve kuşanıldı. Kalan altının ${coin(ME.gold)}</p>${(bought.got ?? []).map((x) => { const a = ACHIEVEMENTS.find((y) => y.id === x); return `<p class="info">${a.id.startsWith("set_") ? "Koleksiyon tamam" : "Başarı"}: ${a.n}. +${a.gold} altın</p>`; }).join("")}<button class="btn main full" data-do="close">Harika</button>`
+    ${bought ? `<p>Artık senin ve kuşanıldı. Kalan altının ${coin(ME.gold)}</p>${(bought.got ?? []).map((x) => { if (x.startsWith("unvan:")) return `<p class="info">Yeni unvan: ${unvan(x.slice(6))}</p>`; const a = ACHIEVEMENTS.find((y) => y.id === x); return `<p class="info">${a.id.startsWith("set_") ? "Koleksiyon tamam" : "Başarı"}: ${a.n}. +${a.gold} altın</p>`; }).join("")}<button class="btn main full" data-do="close">Harika</button>`
       : on ? '<button class="btn full" disabled>Kullanılıyor</button><button class="btn ghost full" data-do="close">Kapat</button>'
       : mine ? `<button class="btn main full" data-do="equip" data-id="${id}">Kullan</button><button class="btn ghost full" data-do="close">Kapat</button>`
       : `<dl class="bill"><div><dt>Altının</dt><dd>${coin(ME?.gold ?? 0)}</dd></div><div><dt>Fiyat</dt><dd>${coin(i.price)}</dd></div><div class="sum"><dt>${short ? "Eksik" : "Kalan"}</dt><dd>${coin(Math.abs((ME?.gold ?? 0) - i.price))}</dd></div></dl>${short ? '<button class="btn full" disabled>Altının yetmiyor</button>' : `<p class="mute sm">Bu ${kind} için ${i.price.toLocaleString("tr-TR")} altın harcamayı onaylıyor musun?</p><button class="btn main full" data-do="buy" data-id="${id}">Onayla ve satın al</button>`}<button class="btn ghost full" data-do="close">Vazgeç</button>`}</div>`);
@@ -292,9 +301,10 @@ function profileHtml() {
   const locals = store.get("locals", []), lose = m.games - m.wins, bag = Object.entries(m.rewards.reduce((o, k) => ({ ...o, [k]: (o[k] ?? 0) + 1 }), {}));
   return `${pageHead("Profil", goldBtn())}
   ${locals.length ? `<div class="tabs"><button data-do="who" data-n="" aria-pressed="${!local}">${esc(store.get("name", "") || "Ben")}</button>${locals.map((n) => `<button data-do="who" data-n="${esc(n)}" aria-pressed="${local === n}">${esc(n)}</button>`).join("")}</div>` : ""}
-  <div class="cols"><div class="stack"><section class="card stack center">${disc(m, "huge")}<h3>${esc(local || store.get("name", "") || m.name || "İsimsiz oyuncu")}</h3>
+  <div class="cols"><div class="stack"><section class="card stack center">${disc(m, "huge")}<h3>${esc(local || store.get("name", "") || m.name || "İsimsiz oyuncu")}</h3>${unvan(m.un)}
     <div class="row wrap" style="justify-content:center"><button class="btn" data-do="photo">Fotoğraf yükle</button>${m.photo ? '<button class="btn" data-do="nophoto">Fotoğrafı kaldır</button>' : ""}<button class="btn" data-do="page" data-p="market">Market</button></div><input type="file" id="pfile" accept="image/*" hidden></section>
     <section class="card"><h3>İstatistik</h3><dl class="stats">${[["Maç", m.games], ["Galibiyet", m.wins], ["Mağlubiyet", lose], ["Toplam puan", m.points], ["En yüksek skor", m.high], ["Tam isabet", m.exact], ["En uzun seri", m.best], ["Kazanılan altın", m.earned]].map(([n, v]) => `<div><dt>${n}</dt><dd>${Number(v).toLocaleString("tr-TR")}</dd></div>`).join("")}</dl></section>
+    <section class="card stack"><h3>Unvanlar <span class="mute sm">${m.titles.length} / ${TITLES.length}</span></h3>${TITLES.map((t) => { const ok = m.titles.includes(t.id); return `<div class="row between"><div>${unvan(t.id, !ok)}<p class="mute sm">${t.d}${t.id === "firtina" && !ok && m.seri ? `. Serin: ${m.seri}` : ""}</p></div>${ok ? `<button class="btn" data-do="title" data-t="${m.un === t.id ? "" : t.id}">${m.un === t.id ? "Çıkar" : "Kullan"}</button>` : ""}</div>`; }).join("")}<p class="mute sm">Unvanlar en az 2 kişilik, en az 5 soruluk oda maçlarında kazanılır.</p></section>
     <section class="card stack"><h3>Çantam</h3>${bag.length ? bag.map(([k, n]) => `<div class="row between"><div><b>${REW[k][0]}</b><p class="mute sm">${REW[k][1]}</p></div><span class="num">${n}</span></div>`).join("") : '<p class="mute">Çarktan kazandığın ödüller ve jokerler burada birikir.</p>'}</section></div>
   <div class="stack">${["av", "fr", "ef"].map((k) => `<section class="card stack"><h3>${KIND[k]} <span class="mute sm">${m.owned.filter((x) => x.startsWith(k)).length} / ${ITEMS.filter((i) => i.kind === k).length}</span></h3><div class="mini">${ITEMS.filter((i) => i.kind === k && has(i.id)).map((i) => `<button data-do="equip" data-id="${i.id}" aria-pressed="${m[k] === i.id}" aria-label="${esc(i.name)}">${k === "ef" ? `<span class="efbox" data-ef="${i.id}" style="${efNote(i.id)}"></span>` : disc(k === "av" ? { av: i.id } : { ...m, fr: i.id })}<span>${esc(i.name)}</span></button>`).join("")}</div></section>`).join("")}
     <section class="card stack"><h3>Başarılar <span class="mute sm">${m.ach.length} / ${ACHIEVEMENTS.length}</span></h3>${ACHIEVEMENTS.map((a) => { const v = Math.min(a.goal, a.v(m)), ok = m.ach.includes(a.id); return `<div class="ach ${ok ? "ok" : ""}"><div class="grow"><b>${a.n}</b><p class="mute sm">${a.d}</p>${ok ? "" : `<div class="bar"><i style="transform:scaleX(${v / a.goal})"></i></div>`}</div>${ok ? '<span class="tag">Tamam</span>' : coin(a.gold)}</div>`; }).join("")}</section>
@@ -304,19 +314,87 @@ async function loadBoard() { try { BOARD = await fetch("/api/liderlik").then((r)
 function boardHtml() {
   const l = BOARD?.[tab];
   return `${pageHead("Liderlik")}<div class="tabs"><button data-do="tab" data-t="gold" aria-pressed="${tab === "gold"}">En zenginler</button><button data-do="tab" data-t="wins" aria-pressed="${tab === "wins"}">En çok kazananlar</button></div>
-  <section class="card">${!l ? '<p class="mute">Yükleniyor…</p>' : l.length ? l.map((p, i) => `<div class="res">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${esc(p.name)}</b><span class="g">${p.games} maç, ${p.wins} galibiyet, ${p.points.toLocaleString("tr-TR")} puan</span></div><div class="pts">${tab === "gold" ? coin(p.gold) : `${p.wins}<small>galibiyet</small>`}</div></div>`).join("") : '<p class="mute">Tamamlanan ilk maçtan sonra burada sıralama oluşur.</p>'}</section>`;
+  <section class="card">${!l ? '<p class="mute">Yükleniyor…</p>' : l.length ? l.map((p, i) => `<div class="res">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${esc(p.name)}</b>${unvan(p.un)}<span class="g">${p.games} maç, ${p.wins} galibiyet, ${p.points.toLocaleString("tr-TR")} puan</span></div><div class="pts">${tab === "gold" ? coin(p.gold) : `${p.wins}<small>galibiyet</small>`}</div></div>`).join("") : '<p class="mute">Tamamlanan ilk maçtan sonra burada sıralama oluşur.</p>'}</section>`;
 }
 const sw = (k, n, d, v) => `<button class="switch" role="switch" aria-checked="${v}" data-do="toggle" data-k="${k}"><span class="grow"><b>${n}</b><span class="mute sm">${d}</span></span><i></i></button>`;
 function settingsHtml() {
   const own = store.get("own", []), fav = store.get("fav", []);
   return `${pageHead("Ayarlar")}<div class="cols"><div class="stack"><section class="card stack"><h3>Görünüm ve ses</h3>
     <div class="seg two"><button data-do="theme" data-v="dark" aria-pressed="${theme !== "light"}">Gece</button><button data-do="theme" data-v="light" aria-pressed="${theme === "light"}">Gündüz</button></div>
-    ${sw("muted", "Sesler", "Kilit, cevap ve sıra sesleri", !muted)}${sw("nocount", "Son 5 saniye uyarısı", "Süre biterken tıklama sesi", !store.get("nocount", false))}${sw("noauto", "Otomatik güncelle", "Yeni sürüm çıkınca uygulama kendini yeniler", !store.get("noauto", false))}</section>
+    ${sw("muted", "Sesler", "Kilit, cevap ve sıra sesleri", !muted)}${sw("nocount", "Son 5 saniye uyarısı", "Süre biterken tıklama sesi", !store.get("nocount", false))}${sw("notepki", "Maç tepkileri", "Oyuncuların gönderdiği emoji ve sözler", !store.get("notepki", false))}${sw("noauto", "Otomatik güncelle", "Yeni sürüm çıkınca uygulama kendini yeniler", !store.get("noauto", false))}</section>
     <section class="card stack"><h3>Soru geçmişi</h3><p class="mute sm">Kurduğun odalarda daha önce çıkan ${store.get("seen", []).length} soru yeniden sorulmaz.</p><button class="btn" data-do="clearseen">Geçmişi sıfırla</button></section>
     <section class="card stack"><h3>Favori sorular</h3>${fav.length ? fav.map((f, i) => `<div class="row between"><div><b>${esc(f.q)}</b><p class="mute sm">Cevap: ${fmt(f.a, f.s)}</p></div><button class="icon" data-do="unfav" data-i="${i}" aria-label="Favoriden çıkar">${I.x}</button></div>`).join("") : '<p class="mute sm">Cevap ekranındaki yıldızla eklediğin sorular burada durur.</p>'}</section></div>
   <div class="stack"><section class="card stack"><h3>Kendi soruların <span class="mute sm">${own.length}</span></h3><p class="mute sm">Bu cihazdan kurduğun odalarda havuza katılır. Yalnızca bunlarla oynamak için odada Kendi Sorularımız kategorisini seç.</p>
     <form class="stack" data-form="own"><input class="field sm2" id="oq" maxlength="160" autocomplete="off" aria-label="Soru" placeholder="Soruyu yaz"><input class="field sm2" id="oa" inputmode="decimal" autocomplete="off" aria-label="Cevap" placeholder="Sayısal cevap"><button class="btn main full" type="submit">Soruyu ekle</button></form>
     ${own.map((f, i) => `<div class="row between"><div><b>${esc(f.q)}</b><p class="mute sm">Cevap: ${fmt(f.a, "yil")}</p></div><button class="icon" data-do="unown" data-i="${i}" aria-label="Soruyu sil">${I.x}</button></div>`).join("")}</section></div></div>`;
+}
+
+/* ---------- unvan, resimli soru, kar ---------- */
+const unvan = (id, dim) => { const t = TITLES.find((x) => x.id === id); return t ? `<span class="unvan ${dim ? "dim" : ""}" style="--u:${t.c}">${t.n}</span>` : ""; };
+/** Resim açılmazsa soru yazıyla oynanır: ülkenin ya da ilin adı görünür. */
+const qimg = (g, small) => (g.img ? `<figure class="qimg ${small ? "small" : ""}" data-ad="${esc(g.ad ?? "")}"><img src="${g.img}" alt="Soru resmi" width="720" height="480" draggable="false">${small && g.ad ? `<figcaption>${esc(g.ad)}</figcaption>` : ""}</figure>` : "");
+document.addEventListener("error", (e) => { const f = e.target.closest?.(".qimg"); if (f) f.outerHTML = `<p class="info">${f.dataset.ad ? `Resim açılmadı. Sorulan: <b>${esc(f.dataset.ad)}</b>` : "Resim açılmadı. Tahminini yine de yazabilirsin."}</p>`; }, true);
+function snow() {
+  if (Date.now() > NEWYEAR_END || matchMedia("(prefers-reduced-motion:reduce)").matches || $("#kar")) return;
+  const c = document.createElement("canvas"); c.id = "kar"; c.setAttribute("aria-hidden", "true"); document.body.append(c); const x = c.getContext("2d"); let w, h, last = 0;
+  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; }; size(); addEventListener("resize", size);
+  const f = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6, v: 0.3 + Math.random() * 0.7, a: Math.random() * 6 }));
+  (function go(t) { if (screen !== "home") { removeEventListener("resize", size); return c.remove(); } if (t - last > 33) { last = t; x.clearRect(0, 0, w, h); x.fillStyle = theme === "light" ? "#8fb4ff" : "#fff"; for (const p of f) { p.y += (p.v * 1.5) / h; if (p.y > 1.02) { p.y = -0.02; p.x = Math.random(); } x.globalAlpha = 0.25 + p.r / 6; x.beginPath(); x.arc(p.x * w + Math.sin(t / 1400 + p.a) * 14, p.y * h, p.r, 0, 7); x.fill(); } } requestAnimationFrame(go); })(0);
+}
+
+/* ---------- maç tepkileri ---------- */
+let reactOpen = false, reactAt = 0;
+function reactBar() {
+  let b = $("#tepki"); const on = S && code && !page && me() && !store.get("notepki", false);
+  document.documentElement.classList.toggle("canreact", !!on);
+  if (!on || !reactOpen) { b?.remove(); reactOpen = false; return; }
+  if (!b) { b = document.createElement("div"); b.id = "tepki"; document.body.append(b); }
+  const mine = Object.keys(REACTIONS).filter((k) => !REACTIONS[k].p || (me().tp ?? []).includes(REACTIONS[k].p)), wait = Math.max(0, 3000 - (Date.now() - reactAt));
+  const html = `<div class="tray">${mine.map((k) => `<button data-do="react" data-k="${k}" ${wait ? "disabled" : ""} aria-label="${esc(REACTIONS[k].t ?? REACTIONS[k].n)}">${reactPic(k)}</button>`).join("")}</div>`;
+  if (last.get(b) !== html) { last.set(b, html); b.innerHTML = html; }
+  clearTimeout(reactBar.t); if (wait) reactBar.t = setTimeout(reactBar, wait + 20);
+}
+document.addEventListener("pointerdown", (e) => { if (reactOpen && !e.target.closest("#tepki,.rxopen")) { reactOpen = false; reactBar(); } });
+/** Tepki, gönderenin avatarının yanında kısa süre görünür; soruya dokunmaz. */
+function showReact(m, test) {
+  const r = REACTIONS[m.k]; if (!r || (!test && (page || store.get("notepki", false)))) return;
+  const p = m.id && S ? pl(m.id) : null, el = m.el ?? (m.id && (document.querySelector(`.ord[data-pl="${m.id}"] .disc`) ?? document.querySelector(`[data-pl="${m.id}"] .disc`))), q = el?.getBoundingClientRect(), ok = q && q.width && q.bottom > 0 && q.top < innerHeight && q.right > 0 && q.left < innerWidth;
+  const d = document.createElement("div"); d.className = `pop ${r.big ? "big b-" + m.k : ""} ${r.t ? "txt" : ""}`; d.setAttribute("aria-hidden", "true"); d.innerHTML = reactPic(m.k) + (!ok && p ? `<b>${esc(p.name)}</b>` : "");
+  document.body.append(d); const wd = d.offsetWidth, x = ok ? q.left + q.width / 2 : innerWidth / 2, y = ok ? q.top + q.height / 2 : innerHeight - 170;
+  d.style.left = Math.max(6, Math.min(innerWidth - wd - 6, x - wd / 2)) + "px"; d.style.top = y - 30 + "px"; setTimeout(() => d.remove(), r.big ? 2600 : 2000);
+}
+
+/* ---------- arkadaşlar ---------- */
+let FR = null, asked = "";
+async function friendsCall(b) {
+  const quiet = !b.act || b.act === "gordu";
+  try {
+    const r = await fetch("/api/hesap/arkadas", { method: "POST", headers: { "x-arena": token, "content-type": "application/json" }, body: JSON.stringify({ name: store.get("name", ""), room: S && code && !S.settings.hidden ? code : null, ...b }) }), d = await r.json();
+    if (!r.ok) throw new Error(d.error); FR = d; friendDot(); if (page === "arkadas" && document.activeElement?.id !== "fc") drawPage(); else if (page === "arkadas" && b.act) { document.activeElement.blur(); drawPage(); }
+    if (d.davet.length) invited(d.davet[0]); return d;
+  } catch (e) { if (!quiet) toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
+}
+function friendDot() { const e = $("#fdot"); if (e) { e.hidden = !FR?.gelen.length; e.textContent = FR?.gelen.length ?? ""; } }
+/** Çevrimiçi durumu ve davetler: arkadaşı olmayan seyrek, olan 20 saniyede bir sorar. Yalnızca ekran açıkken. */
+let friendTick = 0;
+setInterval(() => { if (document.visibilityState !== "visible") return; friendTick++; if (FR?.list.length || friendTick % 6 === 0) friendsCall({}); }, 20_000);
+function invited(d) {
+  const key = d.pid + d.room; if (asked === key || d.room === code) return; if (S && S.phase !== "lobby") return; if (dlg.open) return; asked = key;
+  chime(); open(`<div class="stack center">${disc(d, "huge")}<h3>${esc(d.name)} seni odasına çağırıyor</h3>${unvan(d.un)}<button class="btn main full" data-do="joininv" data-code="${d.room}">Katıl</button><button class="btn ghost full" data-do="noinv">Şimdi değil</button></div>`);
+}
+const frow = (f, act) => `<div class="prow">${disc(f)}<span class="grow nm"><b>${esc(f.name)}</b>${unvan(f.un)}</span>${act}</div>`;
+function inviteBox() {
+  const on = FR?.list.filter((f) => f.on) ?? [];
+  open(`<div class="stack"><h3>Arkadaş çağır</h3>${on.length ? on.map((f) => frow(f, `<button class="btn" data-do="call" data-pid="${f.pid}">Çağır</button>`)).join("") : `<p class="mute">${FR?.list.length ? "Şu an uygulaması açık bir arkadaşın yok. Linki göndererek çağırabilirsin." : "Henüz arkadaşın yok. Arkadaşlar sayfasından ekleyebilirsin."}</p>`}<button class="btn full" data-do="share">${I.share} Linki gönder</button><button class="btn ghost full" data-do="close">Kapat</button></div>`);
+}
+function friendsHtml() {
+  const f = FR; if (!f) return `${pageHead("Arkadaşlar")}<p class="mute center">Yükleniyor…</p>`;
+  return `${pageHead("Arkadaşlar")}<div class="cols"><div class="stack"><section class="card stack center"><p class="mute">Arkadaş kodun</p><div class="ver">${f.code}</div><button class="btn full" data-do="fshare">${I.share} Arkadaş linkini gönder</button></section>
+    <form class="card stack" data-form="friend"><h3>Arkadaş ekle</h3><input id="fc" class="field codein" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Arkadaş kodu" placeholder="Kodunu yaz"><button class="btn main full" type="submit">İstek gönder</button></form></div>
+  <div class="stack">${f.gelen.length ? `<section class="card stack"><h3>Gelen istekler</h3>${f.gelen.map((x) => frow(x, `<button class="btn main" data-do="fact" data-a="kabul" data-pid="${x.pid}">Kabul et</button><button class="icon" data-do="fact" data-a="sil" data-pid="${x.pid}" aria-label="Reddet">${I.x}</button>`)).join("")}</section>` : ""}
+    <section class="card stack"><h3>Arkadaşların <span class="mute sm">${f.list.length}</span></h3>${f.list.length ? f.list.map((x) => frow(x, `${x.room && x.room !== code ? `<button class="btn main" data-do="joininv" data-code="${x.room}">Odasına katıl</button>` : `<span class="tag ${x.on ? "go" : ""}">${x.on ? "Çevrimiçi" : "Çevrimdışı"}</span>`}<button class="icon" data-do="fmenu" data-pid="${x.pid}" aria-label="${esc(x.name)} seçenekleri">${I.menu}</button>`)).join("") : '<p class="mute">Kodunu ya da linkini gönder. Maç sonunda birlikte oynadıklarını da ekleyebilirsin.</p>'}</section>
+    ${f.giden.length ? `<section class="card stack"><h3>Gönderdiğin istekler</h3>${f.giden.map((x) => frow(x, `<button class="btn" data-do="fact" data-a="sil" data-pid="${x.pid}">Geri al</button>`)).join("")}</section>` : ""}
+    ${f.engel.length ? `<section class="card stack"><h3>Engellediklerin</h3>${f.engel.map((x) => frow(x, `<button class="btn" data-do="fact" data-a="ac" data-pid="${x.pid}">Engeli kaldır</button>`)).join("")}</section>` : ""}</div></div>`;
 }
 
 /* ---------- güncelleme ---------- */
@@ -351,11 +429,13 @@ function updateHtml() {
     ${s === "new" ? '<button class="btn main full" data-do="update">Şimdi güncelle</button>' : `<button class="btn full" data-do="check" ${s === "wait" ? "disabled" : ""}>Güncellemeleri denetle</button>`}
     <p class="mute sm">Altınların, eşyaların ve istatistiklerin güncellemede silinmez.</p></section>
   <section class="card">${sw("noauto", "Otomatik güncelle", "Yeni sürüm çıkınca uygulama kendini yeniler", !store.get("noauto", false))}</section>
-  ${i ? `<section class="card stack"><h3>${esc(i.v)} sürümündeki yenilikler</h3><p class="mute sm">${esc(i.t)}</p><ul class="news">${i.n.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${(i.old ?? []).map((o) => `<p class="mute sm"><b>${esc(o.v)}</b> ${esc(o.n)}</p>`).join("")}</section>` : ""}`;
+  ${i ? `<section class="card stack"><h3>${esc(i.v)} sürümündeki yenilikler</h3><p class="mute sm">${esc(i.t)}</p><ul class="news">${i.n.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${(i.old ?? []).map((o) => `<p class="mute sm"><b>${esc(o.v)}</b> ${esc(o.n)}</p>`).join("")}</section>` : ""}
+  <section class="card stack"><h3>Kaynaklar</h3><p class="mute sm">Bayraklar: flag-icons (MIT). Haritalar: Natural Earth ve turkey-map-react (MIT). Üç boyutlu nesneler ve tepkiler: Microsoft Fluent Emoji (MIT). Şehir konumları: GeoNames (CC BY 4.0). Ülke bilgileri: world-countries (ODbL). İl bilgileri: turkey-neighbourhoods ve memleketim-tr-cities (MIT). Karakter ve çerçeveler bu oyun için çizildi.</p></section>`;
 }
 
 function render() {
   if (!S || page) return;
+  queueMicrotask(reactBar);
   autoUpdate();
   if (S.phase === "lobby") { return !me() && !watching ? joinScreen() : lobby(); }
   if (S.phase === "question") return question();
@@ -409,8 +489,8 @@ function lobby() {
     ${mine ? `<button class="look" data-do="page" data-p="profil">${disc(mine)}<span class="grow"><b>Görünümünü değiştir</b><span class="mute sm">Avatar, çerçeve, efekt ve çantan</span></span></button>` : `<p class="mute sm">Sorular ve cevaplar bu ekranda da görünür. Oynamak istersen Oyuncuyum’a bas.</p>`}
     ${own.length ? `<div class="stack"><b>Büyük ödül bahsi</b><p class="mute sm">Birinci bahsinin 2,5 katını alır, bahissiz birinci 50 altın. İkinci bahsini geri alır.</p>${own.map((p) => { const max = Math.min(200, Math.floor(p.gold / 10) * 10); return `<div class="row between"><span class="grow bname"><b>${esc(p.name)}</b> ${coin(p.gold)}</span><div class="step2"><button data-do="bet" data-id="${p.id}" data-v="${Math.max(0, p.bet - 10)}" ${p.bet <= 0 ? "disabled" : ""} aria-label="Bahsi azalt">−</button><output>${p.bet}</output><button data-do="bet" data-id="${p.id}" data-v="${Math.min(max, p.bet + 10)}" ${p.bet >= max ? "disabled" : ""} aria-label="Bahsi artır">+</button></div></div>`; }).join("")}</div>` : ""}`);
   put("#pcount", `Oyuncular (${n})${S.watchers ? ` <span class="tag">${S.watchers} izleyici</span>` : ""}`);
-  put("#players", n ? S.players.map((p) => `<div class="prow">${disc(p)}<b class="grow">${esc(p.name)}</b>${p.mine && !p.local ? '<span class="tag">Sen</span>' : ""}${p.local ? '<span class="tag">Telefonsuz</span>' : ""}${p.host ? '<span class="tag">Kurucu</span>' : ""}${!p.on ? '<span class="tag">Bağlı değil</span>' : ""}${h && !(p.mine && !p.local) ? `<button class="icon" data-do="remove" data-id="${p.id}" aria-label="${esc(p.name)} oyuncusunu çıkar">${I.x}</button>` : ""}</div>`).join("") : `<p class="mute">Linki gönder, katılanlar burada görünecek.</p>`);
-  put("#addlocal", h ? `<button class="btn ghost full" data-do="local">Telefonu olmayan birini ekle</button>` : "");
+  put("#players", n ? S.players.map((p) => `<div class="prow" data-pl="${p.id}">${disc(p)}<span class="grow nm"><b>${esc(p.name)}</b>${unvan(p.un)}</span>${p.mine && !p.local ? '<span class="tag">Sen</span>' : ""}${p.local ? '<span class="tag">Telefonsuz</span>' : ""}${p.host ? '<span class="tag">Kurucu</span>' : ""}${!p.on ? '<span class="tag">Bağlı değil</span>' : ""}${h && !(p.mine && !p.local) ? `<button class="icon" data-do="remove" data-id="${p.id}" aria-label="${esc(p.name)} oyuncusunu çıkar">${I.x}</button>` : ""}</div>`).join("") : `<p class="mute">Linki gönder, katılanlar burada görünecek.</p>`);
+  put("#addlocal", `<button class="btn full" data-do="invite" style="margin-bottom:8px">Arkadaş çağır</button>` + (!h ? "" : `<button class="btn ghost full" data-do="local">Telefonu olmayan birini ekle</button>`));
   const seg = (k, list) => `<div class="seg">${list.map(([v, t]) => `<button data-do="set" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${s[k] === v}" ${h ? "" : "disabled"}>${t}</button>`).join("")}</div>`;
   const mode = MODES.find((m) => m[0] === s.mode), elim = NOROUND.has(s.mode);
   put("#settings", `<h3 style="margin-bottom:14px">${h ? "Oyun ayarları" : "Oyun ayarları (kurucu seçer)"}</h3>
@@ -421,6 +501,7 @@ function lobby() {
     ${s.mode === "hayatta" ? `<div class="set"><label class="lbl">Can sayısı</label>${seg("lives", [1, 2, 3, 5].map((x) => [x, x]))}</div>` : ""}
     ${s.mode === "ozel" ? `<form class="set" data-form="points"><label class="lbl">Sıralama puanları</label><div class="pgrid">${s.points.map((x, i) => `<label>${i + 1}.<input class="field" inputmode="numeric" maxlength="4" value="${x}" ${h ? "" : "disabled"}></label>`).join("")}</div>${h ? '<button class="btn full" type="submit">Puanları kaydet</button>' : ""}</form>` : ""}
     ${elim || s.mode === "final" ? "" : `<div class="set"><label class="lbl">Son soru</label>${seg("final2x", [[true, "İki kat puan"], [false, "Normal"]])}</div>`}
+    <div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>
     <div class="set"><label class="lbl">Oda</label>${seg("hidden", [[false, "Ana sayfada görünsün"], [true, "Gizli"]])}</div>
     <div class="set"><label class="lbl">Kategoriler</label><div class="seg"><button data-do="cat" data-c="" aria-pressed="${!s.cats.length}" ${h ? "" : "disabled"}>Hepsi</button>${CATS.map((c) => `<button data-do="cat" data-c="${esc(c)}" aria-pressed="${s.cats.includes(c)}" ${h ? "" : "disabled"}>${esc(c)}</button>`).join("")}</div></div>`);
   put("#foot", foot(h ? `<button class="btn main full" data-do="start" ${n < 2 ? "disabled" : ""}>${n < 2 ? "En az 2 oyuncu gerekli" : "Oyunu başlat"}</button>` : `<p class="center mute">Kurucunun oyunu başlatması bekleniyor.</p>`));
@@ -443,12 +524,12 @@ function question() {
   const g = S.game, seq = S.settings.order === "sira";
   const fresh = mount("q" + g.qid, `${top(`<span class="clock" id="clock"></span>`)}
   <div class="bar" id="bar"><i></i></div>
-  <div class="cols play"><div class="stack"><section class="card q"><div class="row between"><span class="cat" id="cat"></span><span class="mute sm" id="rnd"></span></div><h2>${esc(g.q)}</h2></section>
+  <div class="cols play"><div class="stack"><section class="card q"><div class="row between"><span class="cat" id="cat"></span><span class="mute sm" id="rnd"></span></div>${qimg(g)}<h2>${esc(g.q)}</h2></section>
   <div class="order" id="order"></div></div><div class="stack"><section id="act"></section><section class="card stack" id="board"></section></div></div><div class="sticky" id="foot"></div>`, isWide());
   put("#board", board());
   put("#cat", esc(g.c) + (g.final2x ? ' <span class="x2">· İki kat puan</span>' : ""));
   put("#rnd", headLine());
-  put("#order", g.turn.map((id) => { const p = pl(id); return p ? `<div class="ord ${g.now.includes(id) && seq ? "now" : ""} ${g.locked.includes(id) ? "done" : ""}">${disc(p, g.now.includes(id) && seq && p.ef !== "ef00" ? "aura" : "")}<span>${esc(p.name)}</span></div>` : ""; }).join(""));
+  put("#order", g.turn.map((id) => { const p = pl(id); return p ? `<div data-pl="${id}" class="ord ${g.now.includes(id) && seq ? "now" : ""} ${g.locked.includes(id) ? "done" : ""}">${disc(p, g.now.includes(id) && seq && p.ef !== "ef00" ? "aura" : "")}<span>${esc(p.name)}</span></div>` : ""; }).join(""));
   if (seq && (fresh || g.now[0] !== question.now)) { const n = $("#order .now"); if (n) $("#order").scrollTo({ left: n.offsetLeft - $("#order").clientWidth / 2 + 30, behavior: fresh ? "auto" : "smooth" }); }
   question.now = g.now[0];
   { const who = seq ? pl(g.now[0]) : me(), ef = who?.ef ?? "ef00"; if (ef === "ef00") { if (fxKey) stopFx(); $(".q").classList.remove("hasfx"); } else setFx($(".q"), ef, g.qid + ef); }
@@ -511,14 +592,14 @@ function reveal() {
   const g = S.game, r = g.reveal, wide = isWide();
   const isFav = store.get("fav", []).some((f) => f.q === g.q);
   mount("r" + g.qid, `${top()}
-  <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button><p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}</section>
+  <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button>${qimg(g, true)}<p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}</section>
   <div class="stack"><div id="teams"></div><section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, wide);
   put("#teams", S.players.some((p) => p.team !== undefined) ? teamsBox() : r.duel ? `<section class="card">${vs(r.duel)}</section>` : "");
   put("#rows", r.rows.map((x) => {
     const p = pl(x.id); if (!p) return "";
     const off = x.d === null ? "Cevap vermedi" : `${fmt(x.g, g.s)}${x.d === 0 ? ", tam isabet" : `, ${fmt(x.d)} ${x.g < r.a ? "eksik" : "fazla"}`}`;
     const pts = g.tie ? "" : `<div class="pts ${x.pts > 0 ? "up" : x.pts < 0 ? "dn" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}<small>${r.duel ? (x.fast ? "Hızlı" : "") : g.elim ? (x.out ? "Elendi" : S.settings.mode === "hayatta" ? hearts(p) : p.score + " puan") : p.score + " puan"}</small></div>`;
-    return `<div class="res">${disc(p)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="g">${off}</span></div>${pts || (x.d !== null && x.d === r.rows[0].d ? '<div class="pts up">En yakın</div>' : "<div></div>")}</div>`;
+    return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="g">${off}</span></div>${pts || (x.d !== null && x.d === r.rows[0].d ? '<div class="pts up">En yakın</div>' : "<div></div>")}</div>`;
   }).join(""));
   const aliveN = S.players.filter((p) => p.score !== undefined && !p.out).length, end = (r.last && S.settings.mode !== "final") || (g.elim && aliveN <= 1);
   put("#foot", foot(S.host ? `<button class="btn main full" data-do="next">${end ? "Sonucu göster" : g.tie ? "Devam et" : "Sonraki soru"}</button>` : `<p class="center mute">Kurucu sıradaki soruyu açacak.</p>`));
@@ -528,9 +609,9 @@ function final() {
   const g = S.game, w = g.winners.map(pl).filter(Boolean), team = g.teamScore, order = g.final.map(pl).filter(Boolean);
   const title = team ? (team[0] === team[1] ? "Berabere" : teamName(team[0] > team[1] ? 0 : 1)) : w.map((p) => esc(p.name)).join(" ve ");
   const pod = !team && order.length > 2 ? `<div class="podium">${[1, 0, 2].map((i) => `<div class="step s${i + 1}">${disc(order[i])}<b>${esc(order[i].name)}</b><div class="blk"><span>${i + 1}</span>${order[i].score} puan</div></div>`).join("")}</div>` : "";
-  mount("final" + g.qid, `${top()}<div class="cols"><section class="champ ${w.length > 1 ? "many" : ""}"><div class="row wrap" style="justify-content:center">${w.map((p) => disc(p, "full")).join("")}</div><p>${team && team[0] === team[1] ? "Kazanan yok" : w.length > 1 && !team ? "Arenanın şampiyonları" : "Arenanın şampiyonu"}</p><h1>${title}</h1></section>
+  mount("final" + g.qid, `${top()}<div class="cols"><section class="champ ${w.length > 1 ? "many" : ""}"><div class="row wrap" style="justify-content:center">${w.map((p) => disc(p, "full")).join("")}</div><p>${team && team[0] === team[1] ? "Kazanan yok" : w.length > 1 && !team ? "Arenanın şampiyonları" : "Arenanın şampiyonu"}</p><h1>${title}</h1>${w.length === 1 && !team ? unvan(w[0].un) : ""}</section>
   <div class="stack"><div id="wheel"></div>${team ? teamsBox() : pod}<section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, isWide());
-  put("#rows", order.map((p, i) => { const st = g.stats[p.id] ?? { exact: 0, first: 0 }; return `<div class="res">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${esc(p.name)}</b><span class="g">${st.first} kez en yakın${st.exact ? `, ${st.exact} tam isabet` : ""}</span></div><div class="pts">${p.score}<small>${p.mine && g.settled && g.pay[p.id] ? "+" + g.pay[p.id] + " altın" : "puan"}</small></div></div>`; }).join("") + S.players.filter((p) => p.mine).flatMap((p) => (g.got?.[p.id] ?? []).map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id); return a ? `<p class="info">Başarı: ${a.n}. +${a.gold} altın</p>` : ""; })).join(""));
+  put("#rows", order.map((p, i) => { const st = g.stats[p.id] ?? { exact: 0, first: 0 }; return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${esc(p.name)}</b>${unvan(p.un)}<span class="g">${st.first} kez en yakın${st.exact ? `, ${st.exact} tam isabet` : ""}</span></div><div class="pts">${p.score}<small>${p.mine && g.settled && g.pay[p.id] ? "+" + g.pay[p.id] + " altın" : "puan"}</small></div></div>`; }).join("") + S.players.filter((p) => p.mine).flatMap((p) => (g.got?.[p.id] ?? []).map((id) => { if (id.startsWith("unvan:")) return `<div class="newtitle"><p>${esc(p.name)} yeni bir unvan kazandı</p>${unvan(id.slice(6))}<p class="mute sm">Profilinden değiştirebilirsin.</p></div>`; const a = ACHIEVEMENTS.find((x) => x.id === id); return a ? `<p class="info">Başarı: ${a.n}. +${a.gold} altın</p>` : ""; })).join("") + `<div class="seg" style="margin-top:12px">${S.players.filter((p) => p.pid && !p.mine && !FR?.list.some((f) => f.pid === p.pid)).map((p) => `<button data-do="fadd" data-pid="${p.pid}">${esc(p.name)} oyuncusunu arkadaş ekle</button>`).join("")}</div>`);
   if (g.wheel) wheel(g.wheel);
   put("#foot", foot(S.host ? `<button class="btn main full" data-do="lobby">Aynı odayla yeniden oyna</button>` : `<p class="center mute">Kurucu yeni oyunu başlatabilir. Odada kal.</p>`));
 }
@@ -597,7 +678,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   async buy(b) { b.disabled = true; b.textContent = "Alınıyor…"; const i = b.dataset.id, d = await act("/al", { item: i }); if (page) drawPage(); if (d) { chime(); itemBox(i, { got: d.got }); } else itemBox(i); },
   try(b) { if (ME) tryBox([b.dataset.id]); },
   tryset(b) { if (ME) tryBox(b.dataset.ids.split(" ")); },
-  step(b) { const { k, d } = b.dataset, l = ITEMS.filter((i) => i.kind === k), n = l.findIndex((i) => i.id === TRY[k]); TRY[k] = l[(n + Number(d) + l.length) % l.length].id; tryBox(); $(`[data-do=step][data-k=${k}][data-d="${d}"]`)?.focus(); },
+  step(b) { const { k, d } = b.dataset, l = ITEMS.filter((i) => i.kind === k && (onSale(i) || has(i.id))), n = l.findIndex((i) => i.id === TRY[k]); TRY[k] = l[(n + Number(d) + l.length) % l.length].id; tryBox(); $(`[data-do=step][data-k=${k}][data-d="${d}"]`)?.focus(); },
   async wear(b) { b.disabled = true; for (const [k, x] of Object.entries(TRY)) if (ME[k] !== x && !(await act("/kusan", { item: x }))) break; dlg.close(); drawPage(); toast("Yeni görünümün hazır."); },
   async equip(b) { const d = await act("/kusan", { item: b.dataset.id }); if (d) { if (dlg.open) dlg.close(); drawPage(); } },
   joker(b) { const j = JOKERS.find((x) => x.k === b.dataset.k), short = ME && ME.gold < j.price; open(`<div class="stack"><h3>${REW[j.k][0]}</h3><p class="mute">${REW[j.k][1]}</p><p>${coin(j.price)} · Alınca ${coin(Math.max(0, (ME?.gold ?? 0) - j.price))} kalır</p><button class="btn main full" data-do="buyjoker" data-k="${j.k}" ${short ? "disabled" : ""}>${short ? "Altının yetmiyor" : "Satın al"}</button><button class="btn ghost full" data-do="close">Vazgeç</button></div>`); },
@@ -612,7 +693,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   clearseen: () => confirmBox("Soru geçmişini sıfırla", "Daha önce çıkan sorular yeniden sorulabilir.", "Sıfırla", () => { store.set("seen", []); drawPage(); }),
   unfav(b) { const f = store.get("fav", []); f.splice(b.dataset.i, 1); store.set("fav", f); drawPage(); },
   unown(b) { const f = store.get("own", []); f.splice(b.dataset.i, 1); store.set("own", f); sentCustom = false; drawPage(); },
-  fav(b) { const g = S.game, f = store.get("fav", []), i = f.findIndex((x) => x.q === g.q); if (i < 0) f.push({ q: g.q, a: g.reveal.a, s: g.s }); else f.splice(i, 1); store.set("fav", f.slice(-200)); b.setAttribute("aria-pressed", i < 0); toast(i < 0 ? "Favorilere eklendi." : "Favorilerden çıkarıldı."); },
+  fav(b) { const g = S.game, f = store.get("fav", []), i = f.findIndex((x) => x.q === g.q); if (i < 0) f.push({ q: g.q + (g.ad ? ` (${g.ad})` : ""), a: g.reveal.a, s: g.s }); else f.splice(i, 1); store.set("fav", f.slice(-200)); b.setAttribute("aria-pressed", i < 0); toast(i < 0 ? "Favorilere eklendi." : "Favorilerden çıkarıldı."); },
   check: () => checkUpdate(true),
   update(b) { b.disabled = true; b.textContent = "Güncelleniyor…"; applyUpdate(); },
   bet: (b) => send({ t: "bet", id: b.dataset.id, v: Number(b.dataset.v) }),
@@ -629,10 +710,23 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
     open(`<div class="stack"><h3>${esc(S?.title ?? "Oda")}</h3><button class="btn full" data-do="share">${I.share} Linki gönder</button>
     ${S?.host && (S.phase === "question" || S.phase === "reveal") ? '<button class="btn full" data-do="end">Oyunu şimdi bitir</button>' : ""}
     ${S?.host && S.phase === "question" ? `<button class="btn full" data-do="pause">${S.game.paused ? "Devam et" : "Duraklat"}</button>` : ""}
-    ${S?.phase === "lobby" ? `<nav class="tiles">${[["market", "Market"], ["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"], ["guncelle", "Güncelleme"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}</button>`).join("")}</nav>` : ""}
+    ${S?.phase === "lobby" ? `<nav class="tiles">${[["market", "Market"], ["arkadas", "Arkadaşlar"], ["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"], ["guncelle", "Güncelleme"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}</button>`).join("")}</nav>` : ""}
     <button class="btn full" data-do="leave">Odadan çık</button><button class="btn ghost full" data-do="close">Kapat</button></div>`);
   },
   close: () => dlg.close(),
+  react(b) { if (send({ t: "tepki", k: b.dataset.k })) { reactAt = Date.now(); reactOpen = false; reactBar(); } },
+  reacts() { reactOpen = !reactOpen; reactBar(); },
+  tryreact(b) { showReact({ k: b.dataset.k, el: b }, true); },
+  buypack(b) { const i = byId(b.dataset.id); confirmBox(i.name, `Fiyatı ${coin(i.price)}. Alınca ${coin(ME.gold - i.price)} kalır.`, "Satın al", async () => { const d = await act("/al", { item: i.id }); if (d) { chime(); toast(`${i.name} artık senin. Maçta üstteki gülen yüzden kullan.`); drawPage(); } }); },
+  async title(b) { if (await act("/unvan", { item: b.dataset.t })) drawPage(); },
+  async fadd(b) { b.disabled = true; const d = await friendsCall({ act: "ekle", pid: b.dataset.pid }); if (d?.msg) { toast(d.msg); b.textContent = "Gönderildi"; } else b.disabled = false; },
+  async fact(b) { const { a, pid } = b.dataset, go = async () => { const d = await friendsCall({ act: a, pid }); if (d && a === "kabul") toast("Artık arkadaşsınız."); }; if (a === "sil") return confirmBox("Arkadaşlıktan çıkar", "Listenizden karşılıklı silinirsiniz.", "Çıkar", go); if (a === "engelle") return confirmBox("Engelle", "Bu oyuncu sana istek ve davet gönderemez.", "Engelle", go); go(); },
+  fmenu(b) { const f = FR.list.find((x) => x.pid === b.dataset.pid); if (f) open(`<div class="stack center">${disc(f, "huge")}<h3>${esc(f.name)}</h3>${unvan(f.un)}<button class="btn full" data-do="fact" data-a="sil" data-pid="${f.pid}">Arkadaşlıktan çıkar</button><button class="btn full" data-do="fact" data-a="engelle" data-pid="${f.pid}">Engelle</button><button class="btn ghost full" data-do="close">Kapat</button></div>`); },
+  async fshare() { const url = `${location.origin}/ekle/${FR.code}`; if (navigator.share && (ios || android)) { try { return await navigator.share({ title: "Tahmin Arenası", text: "Tahmin Arenası’nda arkadaş olalım", url }); } catch (e) { if (e.name === "AbortError") return; } } try { await navigator.clipboard.writeText(url); toast("Arkadaş linkin kopyalandı."); } catch { toast(url); } },
+  async invite() { open('<p class="mute center">Arkadaşların yükleniyor…</p>'); await friendsCall({}); inviteBox(); },
+  async call(b) { b.disabled = true; const d = await friendsCall({ act: "davet", pid: b.dataset.pid, room: code }); b.textContent = d ? "Çağrıldı" : "Olmadı"; },
+  joininv(b) { dlg.close(); friendsCall({ act: "gordu" }); if (code) { ws?.close(); } enter(b.dataset.code); },
+  noinv() { dlg.close(); friendsCall({ act: "gordu" }); },
   async share() {
     if (dlg.open) dlg.close();
     const url = `${location.origin}/o/${code}`;
@@ -658,6 +752,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {
   e.preventDefault(); const f = e.target;
+  if (f.dataset.form === "friend") { const c = $("#fc").value.trim(); if (c.length !== 6) return toast("Arkadaş kodu 6 karakterdir."); friendsCall({ act: "ekle", code: c }).then((d) => { if (d?.msg) toast(d.msg); }); }
   if (f.dataset.form === "code") { const c = $("#code").value.trim().toLocaleUpperCase("tr-TR").replace("İ", "I"); if (!/^[A-Z]{4}$/.test(c)) return toast("Kod 4 harften oluşur."); dlg.close(); enter(c); }
   if (f.dataset.form === "name") { const n = $("#name").value.trim(); if (!n) return toast("Bir isim yaz."); store.set("name", n); store.set("watch", null); $("#name").blur(); send({ t: "join", name: n }); }
   if (f.dataset.form === "play") { const n = $("#pname").value.trim(); if (!n) return toast("Bir isim yaz."); store.set("name", n); store.set("watch", null); if (send({ t: "join", name: n })) dlg.close(); }
@@ -671,6 +766,7 @@ document.addEventListener("submit", (e) => {
   }
 });
 document.addEventListener("input", (e) => {
+  if (e.target.id === "fc") e.target.value = e.target.value.toLocaleUpperCase("tr-TR").replace(/İ/g, "I").replace(/[^A-Z0-9]/g, "");
   if (e.target.id === "code") e.target.value = e.target.value.toLocaleUpperCase("tr-TR").replace(/İ/g, "I").replace(/[^A-Z]/g, "");
   if (e.target.id === "g") { const v = parseNum(e.target.value); $("#read").innerHTML = v === null ? (e.target.value.trim() ? "Sadece sayı yaz" : "") : `Tahminin: <b>${esc(fmt(v, S.game.s))}</b>`; }
 });
@@ -688,11 +784,11 @@ function setTheme(v) { theme = v; store.set("theme", v); document.documentElemen
 setTheme(theme);
 
 /* ---------- açılış ---------- */
-const m = location.pathname.match(/^\/o\/([a-z]{4})\/?$/i);
-if (m) enter(m[1].toUpperCase()); else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
+const m = location.pathname.match(/^\/o\/([a-z]{4})\/?$/i), ekle = location.pathname.match(/^\/ekle\/([a-z0-9]{6})\/?$/i);
+if (m) enter(m[1].toUpperCase()); else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 try { if (sessionStorage.getItem("arena_done")) { sessionStorage.removeItem("arena_done"); toast(`Uygulama güncel: ${VERSION}`); } } catch {}
-loadMe(); checkUpdate(false);
+loadMe(); checkUpdate(false); friendsCall({});
 setInterval(() => checkUpdate(false), 5 * 60_000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(false); });

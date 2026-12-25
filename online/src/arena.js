@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { ITEMS, FREE, JOKERS, ACHIEVEMENTS } from "../public/catalog.js";
+import { ITEMS, FREE, JOKERS, ACHIEVEMENTS, TITLES } from "../public/catalog.js";
 import { REWARDS } from "./engine.js";
 
 const START_GOLD = 200;
@@ -18,6 +18,9 @@ export class Arena extends DurableObject {
       CREATE TABLE IF NOT EXISTS done(g TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY, title TEXT, n INTEGER, phase TEXT, look TEXT, at INTEGER);
       CREATE TABLE IF NOT EXISTS pc(k TEXT PRIMARY KEY, imp INTEGER DEFAULT 0, day TEXT DEFAULT '', got INTEGER DEFAULT 0, wins INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS ek(k TEXT PRIMARY KEY, titles TEXT DEFAULT '[]', title TEXT, seri INTEGER DEFAULT 0, fcode TEXT UNIQUE);
+      CREATE TABLE IF NOT EXISTS friend(a TEXT, b TEXT, st TEXT, at INTEGER, PRIMARY KEY(a,b));
+      CREATE TABLE IF NOT EXISTS davet(too TEXT, frm TEXT, room TEXT, at INTEGER, PRIMARY KEY(too,frm));
       CREATE TABLE IF NOT EXISTS move(code TEXT PRIMARY KEY, k TEXT, exp INTEGER);`);
     // Yayın denemelerinden kalan hesaplar. Gerçek cihaz kimlikleri "test_" ile başlamaz.
     this.sql.exec("DELETE FROM acc WHERE substr(k,1,5)='test_'");
@@ -32,9 +35,22 @@ export class Arena extends DurableObject {
     } else if (name && name !== a.name) { this.sql.exec("UPDATE acc SET name=?, seen=? WHERE k=?", name, now(), k); a.name = name; }
     return a;
   }
-  look(a) { return { pid: a.pid, gold: a.gold, av: a.av, fr: a.fr, ef: a.ef, photo: a.photo ? `/api/foto/${a.pid}?v=${a.pv}` : null, wins: a.wins, rewards: parse(a.rewards) }; }
+  /** Unvan, seri ve arkadaş kodu: ana hesap tablosuna dokunmadan ayrı tutulur. */
+  ek(k) {
+    let e = this.sql.exec("SELECT * FROM ek WHERE k=?", k).toArray()[0];
+    for (let i = 0; !e && i < 5; i++) { this.sql.exec("INSERT OR IGNORE INTO ek(k,fcode) VALUES(?,?)", k, id(6, "ABCDEFGHJKLMNPRSTUVYZ23456789")); e = this.sql.exec("SELECT * FROM ek WHERE k=?", k).toArray()[0]; }
+    return e;
+  }
+  /** Unvan verir; ilk unvan kendiliğinden takılır. Yeni kazanılanları döndürür. */
+  grant(k, ids) {
+    const e = this.ek(k), have = parse(e.titles), add = ids.filter((x) => !have.includes(x) && TITLES.some((t) => t.id === x));
+    if (add.length) this.sql.exec("UPDATE ek SET titles=?, title=coalesce(title,?) WHERE k=?", JSON.stringify([...have, ...add]), add.at(-1), k);
+    return add.map((x) => "unvan:" + x);
+  }
+  setTitle(k, t) { const e = this.ek(k); if (t && !parse(e.titles).includes(t)) return { error: "Bu unvanı henüz kazanmadın." }; this.sql.exec("UPDATE ek SET title=? WHERE k=?", t || "", k); return this.me(k); }
+  look(a) { return { un: this.sql.exec("SELECT title FROM ek WHERE k=?", a.k).toArray()[0]?.title || null, tp: parse(a.owned).filter((x) => x.startsWith("tp")), pid: a.pid, gold: a.gold, av: a.av, fr: a.fr, ef: a.ef, photo: a.photo ? `/api/foto/${a.pid}?v=${a.pv}` : null, wins: a.wins, rewards: parse(a.rewards) }; }
   prof(k, name) { return this.look(this.ensure(k, name)); }
-  me(k, name) { const a = this.ensure(k, name); return { ...this.look(a), name: a.name, owned: [...FREE.av, "fr00", "ef00", ...parse(a.owned)], games: a.games, points: a.points, exact: a.exact, high: a.high, streak: a.streak, best: a.best, earned: a.earned, cats: parse(a.cats), ach: parse(a.ach) }; }
+  me(k, name) { const a = this.ensure(k, name), e = this.ek(k); return { titles: parse(e.titles), seri: e.seri, fcode: e.fcode, ...this.look(a), name: a.name, owned: [...FREE.av, "fr00", "ef00", ...parse(a.owned)], games: a.games, points: a.points, exact: a.exact, high: a.high, streak: a.streak, best: a.best, earned: a.earned, cats: parse(a.cats), ach: parse(a.ach) }; }
   /** Tamamlanan başarıları bir kez öder. */
   achieve(k) {
     const a = this.me(k), done = a.ach, add = ACHIEVEMENTS.filter((x) => !done.includes(x.id) && x.v(a) >= x.goal);
@@ -57,15 +73,18 @@ export class Arena extends DurableObject {
     const it = ITEMS.find((x) => x.id === item), a = this.ensure(k), own = parse(a.owned);
     if (!it) return { error: "Ürün bulunamadı." };
     if (!it.price || own.includes(item)) return { error: "Bu ürün zaten senin." };
+    if (it.until && now() > it.until) return { error: "Bu ürünün satışı bitti." };
     if (a.gold < it.price) return { error: `Altının yetmiyor. ${it.price - a.gold} altın daha gerekli.` };
     own.push(item);
-    this.sql.exec(`UPDATE acc SET gold=gold-?, owned=?, ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, it.price, JSON.stringify(own), item, k);
+    if (it.kind === "tp") this.sql.exec("UPDATE acc SET gold=gold-?, owned=? WHERE k=?", it.price, JSON.stringify(own), k);
+    else this.sql.exec(`UPDATE acc SET gold=gold-?, owned=?, ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, it.price, JSON.stringify(own), item, k);
     const got = this.achieve(k);
+    if (got.includes("set_yilbasi")) got.push(...this.grant(k, ["yilbasi"]));
     return { ...this.me(k), got };
   }
   equip(k, item) {
     const it = ITEMS.find((x) => x.id === item), a = this.ensure(k);
-    if (!it || (it.price && !parse(a.owned).includes(item))) return { error: "Önce bu ürünü almalısın." };
+    if (!it || it.kind === "tp" || (it.price && !parse(a.owned).includes(item))) return { error: "Önce bu ürünü almalısın." };
     this.sql.exec(`UPDATE acc SET ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, item, k);
     return this.me(k);
   }
@@ -96,6 +115,10 @@ export class Arena extends DurableObject {
         this.sql.exec("UPDATE acc SET gold=gold+?, games=games+?, wins=wins+?, points=points+?, exact=exact+?, seen=?, high=max(high,?), streak=?, best=max(best,?), earned=earned+?, cats=? WHERE k=?",
           x.pay, x.count, x.win, x.points, x.exact, now(), x.points, streak, streak, Math.max(0, x.pay - x.bet), JSON.stringify(cats), x.k);
         if (x.count) got[x.k] = this.achieve(x.k);
+        if (x.count && x.real) {
+          const s = x.win ? this.ek(x.k).seri + 1 : 0; this.ek(x.k); this.sql.exec("UPDATE ek SET seri=? WHERE k=?", s, x.k);
+          got[x.k].push(...this.grant(x.k, [s >= 3 && "firtina", s >= 5 && "yenilmez", s >= 10 && "efsane", x.exact >= 3 && "kahin", x.exact >= 5 && "zihin"].filter(Boolean)));
+        }
       }
       return got;
     });
@@ -109,6 +132,45 @@ export class Arena extends DurableObject {
     else this.sql.exec("INSERT OR REPLACE INTO rooms VALUES(?,?,?,?,?,?)", code, info.title, info.n, info.phase, JSON.stringify(info.look), now());
   }
   rooms() { return this.sql.exec("SELECT * FROM rooms WHERE at>? ORDER BY phase='lobby' DESC, at DESC LIMIT 30", now() - 6 * 36e5).toArray().map((r) => ({ code: r.code, title: r.title, n: r.n, phase: r.phase, look: parse(r.look) })); }
+
+  /* ---------- arkadaşlar ---------- */
+  /** st: iste (a, b'ye istek attı), dost, engel (a, b'yi engelledi). Dostluk tek satırdır. */
+  friends(k, b) {
+    const me = this.ensure(k, b.name), my = me.pid, act = String(b.act ?? ""), t = now(), q = (s, ...v) => this.sql.exec(s, ...v).toArray();
+    this.pres ??= new Map();
+    if ("room" in b) this.pres.set(my, { at: t, room: /^[A-Z]{4}$/.test(b.room ?? "") ? b.room : null });
+    const rel = (x) => q("SELECT * FROM friend WHERE (a=? AND b=?) OR (a=? AND b=?)", my, x, x, my);
+    const count = () => q("SELECT count(*) n FROM friend WHERE (a=? OR b=?) AND st<>'engel'", my, my)[0].n;
+    if (act === "ekle") {
+      const o = b.code ? q("SELECT acc.* FROM ek JOIN acc ON acc.k=ek.k WHERE fcode=?", String(b.code).toUpperCase())[0] : q("SELECT * FROM acc WHERE pid=?", String(b.pid))[0];
+      if (!o || o.k.includes("|")) return { error: "Bu kodla bir oyuncu bulunamadı." };
+      if (o.pid === my) return { error: "Bu senin kodun. Arkadaşınınkini yaz." };
+      const l = rel(o.pid);
+      if (l.some((x) => x.st === "engel")) return { error: "Bu oyuncuya istek gönderilemiyor." };
+      if (l.some((x) => x.st === "dost")) return { error: `${o.name || "Bu oyuncu"} zaten arkadaşın.` };
+      if (l.some((x) => x.a === my)) return { error: "İsteğin daha önce gönderildi, cevap bekleniyor." };
+      if (l.length) this.sql.exec("UPDATE friend SET st='dost', at=? WHERE a=? AND b=?", t, o.pid, my);
+      else if (count() >= 100) return { error: "Arkadaş listen dolu." };
+      else this.sql.exec("INSERT INTO friend VALUES(?,?,'iste',?)", my, o.pid, t);
+      return { ...this.friends(k, {}), msg: l.length ? `${o.name} artık arkadaşın.` : `${o.name || "Oyuncu"} için istek gönderildi.` };
+    }
+    const x = String(b.pid ?? "");
+    if (act === "kabul") this.sql.exec("UPDATE friend SET st='dost', at=? WHERE a=? AND b=? AND st='iste'", t, x, my);
+    if (act === "sil") this.sql.exec("DELETE FROM friend WHERE ((a=? AND b=?) OR (a=? AND b=?)) AND st<>'engel'", my, x, x, my);
+    if (act === "engelle" && x && x !== my) { this.sql.exec("DELETE FROM friend WHERE a=? AND b=?", my, x); this.sql.exec("DELETE FROM friend WHERE a=? AND b=? AND st<>'engel'", x, my); this.sql.exec("INSERT INTO friend VALUES(?,?,'engel',?)", my, x, t); }
+    if (act === "ac") this.sql.exec("DELETE FROM friend WHERE a=? AND b=? AND st='engel'", my, x);
+    if (act === "davet") {
+      if (!/^[A-Z]{4}$/.test(b.room ?? "")) return { error: "Önce bir odaya gir." };
+      if (!rel(x).some((r) => r.st === "dost")) return { error: "Yalnızca arkadaşlarını çağırabilirsin." };
+      this.sql.exec("INSERT OR REPLACE INTO davet VALUES(?,?,?,?)", x, my, b.room, t);
+    }
+    if (act === "gordu") this.sql.exec("DELETE FROM davet WHERE too=?", my);
+    this.sql.exec("DELETE FROM davet WHERE at<?", t - 6e5);
+    const who = (pid) => { const a = q("SELECT * FROM acc WHERE pid=?", pid)[0]; if (!a) return null; const { un, av, fr, ef, photo } = this.look(a); return { pid, name: a.name || "İsimsiz", un, av, fr, ef, photo }; };
+    const all = q("SELECT * FROM friend WHERE a=? OR b=? ORDER BY at DESC", my, my), of = (f) => all.filter(f).map((r) => who(r.a === my ? r.b : r.a)).filter(Boolean);
+    const list = of((r) => r.st === "dost").map((f) => { const p = this.pres.get(f.pid), on = !!p && t - p.at < 75e3; return { ...f, on, room: on ? p.room : null }; }).sort((a, c) => c.on - a.on || a.name.localeCompare(c.name, "tr"));
+    return { code: this.ek(k).fcode, list, gelen: of((r) => r.st === "iste" && r.b === my), giden: of((r) => r.st === "iste" && r.a === my), engel: of((r) => r.st === "engel" && r.a === my), davet: q("SELECT * FROM davet WHERE too=?", my).map((d) => ({ ...who(d.frm), room: d.room })).filter((d) => d.pid) };
+  }
 
   board() {
     const q = (o) => this.sql.exec(`SELECT * FROM acc WHERE name<>'' AND games>0 ORDER BY ${o} LIMIT 30`).toArray().map((a) => ({ ...this.look(a), rewards: undefined, name: a.name, games: a.games, points: a.points }));
@@ -167,6 +229,10 @@ export class Arena extends DurableObject {
       const price = (x) => ITEMS.find((i) => i.id === x)?.price ?? 0;
       for (const c of ["av", "fr", "ef"]) if (!price(b[c]) && price(a[c])) this.sql.exec(`UPDATE acc SET ${c}=? WHERE k=?`, a[c], to);
       this.sql.exec("UPDATE acc SET gold=0, owned='[]', cats='[]', rewards='[]', games=0, wins=0, points=0, exact=0, earned=0, high=0, best=0, streak=0, name='', av=?, fr='fr00', ef='ef00', photo=NULL WHERE k=?", FREE.av[0], from);
+      const t = parse(this.ek(from).titles), had = this.ek(to).title; if (t.length) { this.grant(to, t); if (had) this.sql.exec("UPDATE ek SET title=? WHERE k=?", had, to); }
+      this.sql.exec("DELETE FROM friend WHERE (a=? AND b=?) OR (a=? AND b=?)", a.pid, b.pid, b.pid, a.pid);
+      this.sql.exec("UPDATE OR IGNORE friend SET a=? WHERE a=?", b.pid, a.pid); this.sql.exec("UPDATE OR IGNORE friend SET b=? WHERE b=?", b.pid, a.pid);
+      this.sql.exec("DELETE FROM friend WHERE a=? OR b=?", a.pid, a.pid);
       if (this.sql.exec("SELECT imp FROM pc WHERE k=?", from).toArray()[0]?.imp) this.sql.exec("INSERT INTO pc(k,imp) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET imp=1", to);
     });
   }

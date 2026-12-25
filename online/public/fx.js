@@ -70,6 +70,7 @@ export function runFx(box, id, frozen = false) {
       if (e.k === "mist") { const g = x.createRadialGradient(0, 0, 0, 0, 0, p.s); g.addColorStop(0, p.c); g.addColorStop(1, "transparent"); x.fillStyle = g; x.fillRect(-p.s, -p.s, p.s * 2, p.s * 2); }
       else if (e.k === "rise" || e.k === "dragon") flame(p);
       else if (e.k === "burst") { const z = p.s * 3.2; x.drawImage(glow(p.c), -z, -z, z * 2, z * 2); x.fillStyle = "#fff"; star(p.s * 0.7); }
+      else if (e.shape === "snow") { const z = p.s * 1.5; x.drawImage(glow(p.c), -z, -z, z * 2, z * 2); }
       else if (e.shape === "flake") { x.rotate(p.a); flake(p.s); }
       else if (e.shape === "gem") { const z = p.s * 2.4; x.drawImage(glow(p.c), -z, -z, z * 2, z * 2); x.rotate(p.a / 3); star(p.s, 4, 0.42); x.globalAlpha *= 0.6; x.fillStyle = "#fff"; star(p.s * 0.45, 4, 0.5); }
       else if (e.k === "fall") { x.fillRect(-0.9, -p.s * 3, 1.8, p.s * 5); }

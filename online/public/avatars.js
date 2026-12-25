@@ -26,4 +26,7 @@ export const AVATARS = [
   {"id": "av34", "price": 1000, "n": "Gölge Suikastçısı", "c": "#8a4bff", "b": "#0c0620"},
   {"id": "av35", "price": 1500, "n": "Gökkuşağı Ejderhası", "c": "#ff8be0", "b": "#2a1670"},
   {"id": "av36", "price": 1350, "n": "Anka Muhafızı", "c": "#ff8a3d", "b": "#5a0f2a"},
+  {"id": "av41", "price": 600, "n": "Noel Baba", "c": "#ff5a5f", "b": "#5c0d1e", "until": 1},
+  {"id": "av42", "price": 450, "n": "Kardan Adam", "c": "#9fdcff", "b": "#164a86", "until": 1},
+  {"id": "av43", "price": 500, "n": "Ren Geyiği", "c": "#e8a05c", "b": "#4a2410", "until": 1},
 ];

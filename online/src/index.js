@@ -1,10 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
 import BANK from "./questions.json";
 import * as E from "./engine.js";
+import { REACTIONS } from "../public/catalog.js";
 export { Arena } from "./arena.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
-const CATS = [...new Set(BANK.map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
+const CATS = [...new Set(BANK.filter((q) => !q.img).map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
 const ABC = "ABCDEFGHJKLMNPRSTUVYZ";                  // karışan harfler (I, O, Q, W, X) yok
 const ROOM_TTL = 6 * 60 * 60 * 1000;                 // 6 saat boş kalan oda silinir
 const GRACE = 1200;                                  // ağ gecikmesi payı
@@ -49,6 +50,8 @@ export default {
       if (act === "/al") out = await arena.buy(k, String(b.item));
       else if (act === "/joker") out = await arena.buyJoker(k, String(b.item));
       else if (act === "/kusan") out = await arena.equip(k, String(b.item));
+      else if (act === "/unvan") out = await arena.setTitle(k, b.item ? String(b.item) : "");
+      else if (act === "/arkadas") out = await arena.friends(accKey(tok, ""), { ...b, name: E.normName(b.name ?? "") });
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
       else if (act === "/esitle") out = await arena.pcSync(k, E.normName(b.name ?? ""), Array.isArray(b.ops) ? b.ops.slice(0, 200) : []);
       else if (act === "/tasi") out = { code: await arena.moveCode(accKey(tok, "")) };
@@ -162,7 +165,8 @@ export class Room extends DurableObject {
     const r = this.r, g = r?.game;
     if (r?.phase !== "final" || g.settled || !g.gid) return;
     const by = this.by(), cats = g.aborted ? [] : [...new Set(g.qs.slice(0, g.round + 1).map((i) => by.get(i)?.c).filter(Boolean))];
-    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats }));
+    const real = !g.aborted && g.round >= 4 && new Set(Object.values(g.accs).filter((k) => k && !k.includes("|"))).size >= 2;
+    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats, real }));
     const got = (await this.arena.settle(g.gid, rows)) || {};
     g.got = Object.fromEntries(Object.keys(g.accs).map((id) => [id, got[g.accs[id]] ?? []]));
     g.settled = true;
@@ -199,6 +203,13 @@ export class Room extends DurableObject {
     }
     const tok = ws.deserializeAttachment()?.t;
     if (!tok) return;
+    if (m.t === "tepki") {
+      // Tepkiler kaydedilmez, yalnızca odadakilere iletilir. Paket sahibi olmayan gönderemez; 3 saniyede bir.
+      const x = Object.hasOwn(REACTIONS, m.k) ? REACTIONS[m.k] : null, p = r.players.find((p) => p.owner === tok && !p.local), at = Date.now(); this.tepki ??= new Map();
+      if (!x || !p || (x.p && !p.prof?.tp?.includes(x.p)) || at - (this.tepki.get(tok) ?? 0) < 2900) return;
+      this.tepki.set(tok, at); for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.t) this.send(w, { t: "tepki", id: p.id, k: m.k });
+      return;
+    }
     const now = Date.now(), by = this.by(), cur = r.game?.qs[r.game.round];
     try {
       switch (m.t) {

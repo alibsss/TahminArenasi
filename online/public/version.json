@@ -1,12 +1,19 @@
 {
-  "v": "2.3.0",
+  "v": "2.4.0",
   "t": "25 Aralık 2026",
   "n": [
-    "Bilgisayar oyunu artık aynı odalara giriyor: 4 harfli kodu yaz, telefondakilerle birlikte oyna",
-    "Altın, avatar, çerçeve, efekt ve jokerlerin telefonda ve bilgisayarda ortak",
-    "Hesap bağlarken iki cihazdaki altın ve eşyalar birleşir, hiçbiri kaybolmaz"
+    "Yılbaşı paketi: Noel Baba, Kardan Adam, Ren Geyiği, ışıklı çam çerçevesi, kar ve havai fişek. 15 Ocak’a kadar",
+    "Resimli sorular: bayraklar, haritalar ve “Resimde kaç tane var?”",
+    "Maçta tepkiler: 3 ücretsiz, markette 4 paket",
+    "Unvanlar: FIRTINA, YENİLMEZ, EFSANE, KÂHİN, ZİHİN OKUYUCU",
+    "Arkadaş sistemi: kodla ekle, çevrimiçi olanı gör, odana çağır",
+    "Soru havuzu 684’ten 1.750’nin üzerine çıktı"
   ],
   "old": [
+    {
+      "v": "2.3",
+      "n": "Bilgisayar oyunuyla ortak oda ve ortak hesap"
+    },
     {
       "v": "2.2",
       "n": "HD market, Deneme Odası, 8 koleksiyon, yeni efektler"

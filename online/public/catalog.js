@@ -29,6 +29,7 @@ const F = [
   ["fr17", "Kadim Rün", 980],
   ["fr20", "Ejderha Kralı", 1500],
   ["fr28", "Efsanevi Kraliyet", 1450],
+  ["fr41", "Işıklı Çam", 700, 1],
 ];
 const EF = [
   ["ef00", "Efekt Yok", 0, null],
@@ -47,12 +48,35 @@ const EF = [
   ["ef05", "Elmas", 900, { k: "twinkle", c: ["#ffffff", "#8fe8ff"], n: 26, size: 11, shape: "gem", bg: "#17508c" }],
   ["ef09", "Beyaz Enerji", 850, { k: "bolt", c: ["#ffffff", "#bfe4ff"], n: 5, bg: "#2c4a78" }],
   ["ef06", "Kozmik Enerji", 1200, { k: "twinkle", c: ["#ffffff", "#ffd6ff", "#b99bff", "#ffca4b"], n: 60, size: 5, shape: "star", bg: "#2b0f63" }],
+  ["ef41", "Kar Yağışı", 400, { k: "fall", c: ["#ffffff", "#e6f6ff"], n: 60, size: 5, shape: "snow", bg: "#1f4f8f" }, 1],
+  ["ef42", "Havai Fişek", 900, { k: "burst", c: ["#ff4f5e", "#ffd83d", "#5fdc6a", "#3cc4ff", "#d36bff"], n: 70, size: 4, bg: "#1a1450" }, 1],
 ];
 export const EFFECTS = Object.fromEntries(EF.map(([id, , , e]) => [id, e]));
+/** Yılbaşı paketi 15 Ocak gece yarısına kadar satılır; alanlarda kalır. */
+export const NEWYEAR_END = Date.UTC(2027, 0, 15, 21);
+const until = (u) => (u ? { until: NEWYEAR_END } : {});
+
+/** Maç tepkileri. t: hazır söz, big: hareketli. Görselleri /kozmetik/tepki içinde. */
+export const REACTIONS = {
+  begen: { n: "Beğendim" }, alkis: { n: "Alkış" }, gul: { n: "Gülmek" },
+  cilgin: { n: "Çılgın", p: "tp01" }, parti: { n: "Parti", p: "tp01" }, havali: { n: "Havalı", p: "tp01" }, palyaco: { n: "Palyaço", p: "tp01" }, hayalet: { n: "Hayalet", p: "tp01" }, maymun: { n: "Görmedim", p: "tp01" },
+  ates: { n: "Ateş", p: "tp02" }, bum: { n: "Bum", p: "tp02" }, ciglik: { n: "Çığlık", p: "tp02" }, beyin: { n: "Şok", p: "tp02" }, kizgin: { n: "Kızgın", p: "tp02" }, kuru: { n: "Kurukafa", p: "tp02" },
+  s1: { t: "Yok artık!", p: "tp03" }, s2: { t: "Az kaldı!", p: "tp03" }, s3: { t: "Nasıl bildin?", p: "tp03" }, s4: { t: "Bu soru benim!", p: "tp03" }, s5: { t: "Kolaydı!", p: "tp03" }, s6: { t: "Helal olsun!", p: "tp03" }, s7: { t: "Hadi, hızlan!", p: "tp03" }, s8: { t: "Şans işte!", p: "tp03" },
+  roket: { n: "Roket", p: "tp04", big: 1 }, tac: { n: "Taç", p: "tp04", big: 1 }, kupa: { n: "Kupa", p: "tp04", big: 1 }, ejderha: { n: "Ejderha", p: "tp04", big: 1 }, gokkusagi: { n: "Gökkuşağı", p: "tp04", big: 1 }, simsek: { n: "Şimşek", p: "tp04", big: 1 },
+};
+const TP = [["tp01", "Eğlence Paketi", 200], ["tp02", "Ateşli Paket", 300], ["tp03", "Hazır Sözler", 350], ["tp04", "Efsane Paketi", 600]];
+
+/** Kalıcı unvanlar. Yalnızca en az 2 gerçek oyunculu, en az 5 soruluk oda maçlarında kazanılır. */
+export const TITLES = [
+  { id: "firtina", n: "FIRTINA", d: "Üst üste 3 maç kazan", c: "#5fd0ff" }, { id: "yenilmez", n: "YENİLMEZ", d: "Üst üste 5 maç kazan", c: "#ff9a4a" }, { id: "efsane", n: "EFSANE", d: "Üst üste 10 maç kazan", c: "#ffca4b" },
+  { id: "kahin", n: "KÂHİN", d: "Aynı maçta 3 soruyu tam bil", c: "#c39bff" }, { id: "zihin", n: "ZİHİN OKUYUCU", d: "Aynı maçta 5 soruyu tam bil", c: "#ff8be0" }, { id: "yilbasi", n: "YILBAŞI YILDIZI", d: "Yılbaşı koleksiyonunu tamamla", c: "#8dffb0" },
+];
+
 export const ITEMS = [
-  ...AVATARS.map((a) => ({ id: a.id, kind: "av", name: a.n, price: a.price })),
-  ...F.map(([id, name, price]) => ({ id, kind: "fr", name, price })),
-  ...EF.map(([id, name, price]) => ({ id, kind: "ef", name, price })),
+  ...AVATARS.map((a) => ({ id: a.id, kind: "av", name: a.n, price: a.price, ...until(a.until) })),
+  ...F.map(([id, name, price, u]) => ({ id, kind: "fr", name, price, ...until(u) })),
+  ...EF.map(([id, name, price, , u]) => ({ id, kind: "ef", name, price, ...until(u) })),
+  ...TP.map(([id, name, price]) => ({ id, kind: "tp", name, price })),
 ].sort((a, b) => a.price - b.price);
 export const FREE = { av: AVATARS.filter((a) => !a.price).map((a) => a.id) };
 
@@ -73,6 +97,7 @@ export const SETS = [
   { id: "gokkusagi", n: "Gökkuşağı Koleksiyonu", ids: ["av35", "fr13", "ef11"] },
   { id: "anka", n: "Anka Koleksiyonu", ids: ["av36", "av22", "fr01", "ef01"] },
   { id: "golge", n: "Gölge Koleksiyonu", ids: ["av34", "av18", "fr14", "ef13"] },
+  { id: "yilbasi", n: "Yılbaşı Koleksiyonu", ids: ["av41", "av42", "av43", "fr41", "ef41", "ef42"], until: NEWYEAR_END },
 ];
 /** need: hesap bilgisi a ile kaçta kaç yapıldığı */
 export const ACHIEVEMENTS = [
@@ -85,7 +110,7 @@ export const ACHIEVEMENTS = [
   { id: "kat", n: "Her Telden", d: "10 farklı kategoride soru cevapla", gold: 100, goal: 10, v: (a) => a.cats.length },
   { id: "efsane", n: "Efsane Doğuyor", d: "Efsanevi bir avatar al", gold: 150, goal: 1, v: (a) => a.owned.filter((x) => ITEMS.some((i) => i.id === x && i.kind === "av" && i.price > 1000)).length },
   { id: "mac50", n: "Arena Emektarı", d: "50 maç tamamla", gold: 300, goal: 50, v: (a) => a.games },
-  { id: "cerceve", n: "Koleksiyoncu", d: "Bütün çerçeveleri topla", gold: 1000, goal: F.length, v: (a) => a.owned.filter((x) => x.startsWith("fr")).length },
+  { id: "cerceve", n: "Koleksiyoncu", d: "Bütün çerçeveleri topla", gold: 1000, goal: F.filter((f) => !f[3]).length, v: (a) => a.owned.filter((x) => F.some((f) => f[0] === x && !f[3])).length },
   { id: "zafer100", n: "Arenanın Efendisi", d: "100 maç kazan", gold: 1000, goal: 100, v: (a) => a.wins },
   ...SETS.map((s) => ({ id: "set_" + s.id, n: s.n, d: "Koleksiyonun bütün parçalarını topla", gold: SET_GOLD, goal: s.ids.length, v: (a) => s.ids.filter((x) => a.owned.includes(x)).length })),
 ];

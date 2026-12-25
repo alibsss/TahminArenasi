@@ -23,3 +23,23 @@ t = await api(tel, ""); assert.equal(t.gold, tg + pg - Math.min(200, tg, pg)); a
 assert.equal((await api(pc, "")).gold, 0, "eski hesap boşaldı"); assert.ok((await api(pc, "/getir", { code })).error, "kod tek kullanımlık");
 assert.equal((await api(tel, "/esitle", { ops: [op("aktar", { gold: 9000 })] })).gold, t.gold, "birleşen hesaba yeniden aktarım yok");
 console.log("Ortak hesap denemesi geçti.");
+// 2.4: süreli satış, tepki paketi, unvan ve arkadaşlık kuralları
+{
+  const a = P(), b = P(), c = P(), f = (t, x) => api(t, "/arkadas", x);
+  await api(a, "/esitle", { name: "ALİ", ops: [op("aktar", { gold: 5000 })] });
+  let r = await api(a, "/al", { item: "tp01" }); assert.equal(r.gold, 4800); assert.ok(r.tp.includes("tp01")); assert.ok((await api(a, "/kusan", { item: "tp01" })).error); assert.ok((await api(a, "/unvan", { item: "efsane" })).error, "kazanılmayan unvan takılamaz");
+  const A = await f(a, { name: "Ali" }), Bf = await f(b, { name: "Can" });
+  assert.match((await f(a, { act: "ekle", code: Bf.code })).msg, /istek gönderildi/); assert.ok((await f(a, { act: "ekle", code: Bf.code })).error); assert.ok((await f(a, { act: "ekle", code: "ZZZZZZ" })).error);
+  let s = await f(b, {}); assert.equal(s.gelen[0].name, "ALİ"); assert.equal(s.list.length, 0); const pa = s.gelen[0].pid;
+  assert.ok((await f(b, { act: "davet", pid: pa, room: "ABCD" })).error, "arkadaş olmayan çağrılamaz");
+  s = await f(b, { act: "kabul", pid: pa }); assert.equal(s.list.length, 1); const pb = (await f(a, { room: "ABCD" })).list[0].pid;
+  assert.equal((await f(b, {})).list[0].room, "ABCD"); await f(a, { act: "davet", pid: pb, room: "ABCD" }); assert.equal((await f(b, {})).davet[0].room, "ABCD"); assert.equal((await f(b, { act: "gordu" })).davet.length, 0);
+  await f(b, { act: "engelle", pid: pa }); assert.equal((await f(a, {})).list.length, 0); assert.ok((await f(a, { act: "ekle", code: Bf.code })).error, "engellenen istek atamaz"); await f(b, { act: "ac", pid: pa }); assert.match((await f(a, { act: "ekle", code: Bf.code })).msg, /istek/);
+  // hesap birleşince arkadaşlık taşınır
+  await f(b, { act: "kabul", pid: pa }); await api(c, ""); const { code } = await api(c, "/tasi", {}); await api(a, "/getir", { code }); assert.equal((await f(c, {})).list.length, 1); assert.equal((await f(b, {})).list.length, 1);
+  // paketi olmayan tepki gönderemez
+  const room = (await (await fetch(B + "/api/rooms", { method: "POST", body: JSON.stringify({ token: b }) })).json()).code, got = [], ws = (t, n) => new Promise((ok) => { const w = new WebSocket(`${B.replace("http", "ws")}/api/rooms/${room}/ws`); w.onopen = () => { w.send(JSON.stringify({ t: "hello", token: t })); w.send(JSON.stringify({ t: "join", name: n })); setTimeout(() => ok(w), 500); }; w.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === "tepki") got.push(m.k); }; });
+  const w1 = await ws(b, "Can"), w2 = await ws(c, "Ali"), go = (w, k) => new Promise((ok) => { w.send(JSON.stringify({ t: "tepki", k })); setTimeout(ok, 300); });
+  await go(w1, "cilgin"); await go(w1, "constructor"); assert.equal(got.length, 0); await go(w2, "cilgin"); await go(w2, "begen"); assert.deepEqual(got, ["cilgin", "cilgin"], "3 saniyede bir"); w1.close(); w2.close();
+}
+console.log("Arkadaş, tepki ve unvan denemesi geçti.");
