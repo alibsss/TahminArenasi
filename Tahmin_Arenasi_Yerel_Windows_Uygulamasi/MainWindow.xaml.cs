@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using System.Media;
 
@@ -41,7 +42,7 @@ public partial class MainWindow : Window
     void SaveCosmetics(){try{Directory.CreateDirectory(dataDir);File.WriteAllText(cosmeticsPath,JsonSerializer.Serialize(new CosmeticSave{Gold=goldBalance,Avatars=ownedAvatars.ToList(),Frames=ownedFrames.ToList(),Effects=ownedEffects.ToList(),SelectedAvatar=selectedAvatar,SelectedFrame=selectedFrame,SelectedEffect=selectedEffect},new JsonSerializerOptions{WriteIndented=true}));}catch(Exception ex){MessageBox.Show("Kozmetik envanteri kaydedilemedi: "+ex.Message);}}
     string CosmeticColor(string name) => frameCatalog.FirstOrDefault(x=>x.Name==name).Color ?? "#B87333";
     string EffectColor(string name) => effectCatalog.FirstOrDefault(x=>x.Name==name).Color ?? "#94A3B8";
-    void RefreshPlayerCosmetics(){if(activePlayerCard==null)return;var frame=CosmeticColor(selectedFrame);var glow=EffectColor(selectedEffect);activePlayerCard.BorderBrush=BrushFrom(frame);activePlayerCard.Background=new LinearGradientBrush(ColorFrom("#1B2448"),ColorFrom(glow),35);activePlayerCard.Effect=selectedEffect=="Aura Yok"?null:new System.Windows.Media.Effects.DropShadowEffect{Color=ColorFrom(glow),BlurRadius=28,ShadowDepth=0,Opacity=.95};if(turnName!=null){var player=turnName.Text.Split(new[]{"  ·  "},StringSplitOptions.None).First();turnName.Text=$"{avatarCatalog.FirstOrDefault(x=>x.Name==selectedAvatar).Emoji}  {player}  ·  {selectedEffect}";turnName.Foreground=BrushFrom("#FFFFFF");}}
+    void RefreshPlayerCosmetics(){if(activePlayerCard==null)return;var frame=CosmeticColor(selectedFrame);var glow=EffectColor(selectedEffect);activePlayerCard.BorderBrush=BrushFrom(frame);activePlayerCard.Background=new LinearGradientBrush(ColorFrom("#1B2448"),ColorFrom(glow),35);if(selectedEffect=="Aura Yok")activePlayerCard.Effect=null;else{var glowEffect=new System.Windows.Media.Effects.DropShadowEffect{Color=ColorFrom(glow),BlurRadius=22,ShadowDepth=0,Opacity=.95};activePlayerCard.Effect=glowEffect;glowEffect.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.BlurRadiusProperty,new DoubleAnimation(14,36,TimeSpan.FromSeconds(1.15)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});}if(turnName!=null){var player=turnName.Text.Split(new[]{"  ·  "},StringSplitOptions.None).First();turnName.Text=$"{avatarCatalog.FirstOrDefault(x=>x.Name==selectedAvatar).Emoji}  {player}  ·  {selectedEffect}";turnName.Foreground=BrushFrom("#FFFFFF");}}
     readonly string[] wheelRewards = { "+2 PUAN", "RAKİP -2 PUAN", "X2 PUAN", "+5 PUAN", "RAKİP -3 PUAN", "PUAN TRANSFERİ", "İPUCU", "GÜÇLÜ İPUCU", "SORU DEĞİŞTİRME", "+10 SANİYE", "-5 PUAN" };
     HashSet<int> doubleNextRound = new();
     int[] rankPoints = new[]{5,4,3,2,1,0,0,0,0,0};
