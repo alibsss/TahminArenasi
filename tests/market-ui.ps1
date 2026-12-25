@@ -86,7 +86,7 @@ try {
     for ($z = 0; $z -lt 40; $z++) { $b = Find-El "CEVABI KİLİTLE"; if ($b.Current.IsEnabled) { break }; Start-Sleep -Milliseconds 400 }
     $q = Texts | Where-Object { $bank.ContainsKey($_) } | Select-Object -First 1; if (-not $q) { Shot "HATA"; throw "Soru okunamadı" }
     if ($k -eq 1) { Shot "13-tekli-mac" }
-    Answer ([double]$bank[$q]).ToString([Globalization.CultureInfo]::GetCultureInfo("tr-TR")); [void](Find-El "SONRAKİ SORU →" 25); if ($k -eq 1) { Shot "14-tekli-cevap" }; Click "SONRAKİ SORU →"
+    Answer ([double]$bank[$q]).ToString([Globalization.CultureInfo]::GetCultureInfo("tr-TR")); $go = if ($k -eq 4) { "ŞAMPİYONU GÖR 🏆" } else { "SONRAKİ SORU →" }; [void](Find-El $go 25); if ($k -eq 1) { Shot "14-tekli-cevap" }; Click $go
   }
   [void](Find-El "Tebrikler, 10 altın kazandın."); Shot "15-tekli-sonuc"; Same "tekli ödülü" (Get-Data "player_wallets.json").ALİ 2070
   if ((Get-Data "player_names.json") -match "ROBOT") { throw "Robotlar oyunculara karışmış" }; Click "ANA MENÜ"
