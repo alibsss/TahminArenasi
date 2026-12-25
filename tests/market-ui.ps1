@@ -103,7 +103,7 @@ try {
   for ($z = 0; $z -lt 40 -and -not $code; $z++) { $code = Texts | Where-Object { $_ -match "^Oda kodu [A-Z]{4}$" } | Select-Object -First 1; Start-Sleep -Milliseconds 500 }
   if (-not $code) { Texts | Write-Host; Shot "HATA"; throw "Oda açılmadı" }; $code = $code.Substring(9); Start-Sleep 5; Shot "20-oda"
   $o = Phone katil $code; Same "odada iki kişi" $o.n 2; Same "avatar odada aynı" $o.av "av11"; Same "çerçeve odada aynı" $o.fr "fr20"
-  $w = (Get-Data "player_wallets.json").ALİ; Same "altın odada aynı" $o.gold $w; Shot "21-oda-telefonlu"
+  $w = (Get-Data "player_wallets.json").ALİ; Same "altın sunucuda aynı" (Phone bak (Get-Data "player_profiles.json").ALİ.Token).gold $w; Shot "21-oda-telefonlu"
   Click "← Odadan çık"; Click "Çık"
 
   # Telefonun kurduğu odaya kodla gir
