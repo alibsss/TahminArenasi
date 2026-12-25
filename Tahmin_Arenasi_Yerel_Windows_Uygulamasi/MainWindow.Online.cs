@@ -257,6 +257,8 @@ public partial class MainWindow
             c.NavigationStarting += (_, e) => { if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) || u.GetLeftPart(UriPartial.Authority) != origin) { e.Cancel = true; OpenBrowser(e.Uri); } };
             c.NewWindowRequested += (_, e) => { e.Handled = true; OpenBrowser(e.Uri); };
             c.SourceChanged += (_, _) => { if (roomView == v && Uri.TryCreate(c.Source, UriKind.Absolute, out var u) && u.AbsolutePath == "/") Dispatcher.BeginInvoke(() => { if (roomView == v) LeaveRoom(); }); };
+            // Resimlerin yüklenmesi beklenmez: sayfa kurulur kurulmaz oda gösterilir.
+            c.DOMContentLoaded += (_, _) => { if (roomView == v) v.Visibility = Visibility.Visible; };
             c.ProcessFailed += (_, _) => Dispatcher.BeginInvoke(() => { if (roomView == v) { LeaveRoom(); Toast("Oda ekranı kapandı. Aynı kodla yeniden girebilirsin."); } });
             c.Navigate(origin + "/o/" + code);
         }

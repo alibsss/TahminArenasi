@@ -114,7 +114,7 @@ try {
   $job = Start-Job { param($p, $s) & node $p $s kur } -ArgumentList $phone, $Server; $line = $null
   for ($z = 0; $z -lt 40 -and -not $line; $z++) { Start-Sleep -Milliseconds 500; $line = Receive-Job $job -Keep | Select-Object -First 1 }
   $rc = ($line | ConvertFrom-Json).code; (Find-El "Oda kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($rc); Start-Sleep 6; Shot "22-acik-odalar"
-  Click "Odaya gir"; for ($z = 0; $z -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $z++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 2; Shot "23-odada-soru"
+  Click "Odaya gir"; for ($z = 0; $z -lt 60 -and @(Receive-Job $job -Keep).Count -lt 2; $z++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 1; Shot "23-odada-soru"; if (Texts | Where-Object { $_ -eq "Oda açılıyor…" }) { $rv = Find-El "Oda kodu $rc"; Start-Sleep 4; Shot "23b-odada-soru" }
   $r2 = @(Receive-Job $job -Keep); if ($r2.Count -lt 2) { throw "Kodla girilen odada oyun başlamadı" }; Write-Host "GEÇTİ: kodla girildi, oyun başladı ($($r2[1]))"; Stop-Job $job
   Click "← Odadan çık"; Click "Çık"; Start-Sleep 2; Click "← Geri"
 
