@@ -62,7 +62,7 @@ public partial class MainWindow : Window
     void LoadPreferences(){try{var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(dataDir,"settings.json")));if(p!=null){secondsPerTurn=p.Seconds;darkTheme=p.Dark;soundsEnabled=p.Sounds;musicEnabled=p.Music;doubleFinal=p.DoubleFinal;countdownSoundsEnabled=p.CountdownSounds; if(p.RankPoints!=null && p.RankPoints.Length>0){rankPoints=Enumerable.Range(0,10).Select(i=>i<p.RankPoints.Length?p.RankPoints[i]:0).ToArray();}}}catch{}}
     void SavePreferences(){Directory.CreateDirectory(dataDir);File.WriteAllText(Path.Combine(dataDir,"settings.json"),JsonSerializer.Serialize(new Preferences{Seconds=secondsPerTurn,Dark=darkTheme,Sounds=soundsEnabled,Music=musicEnabled,DoubleFinal=doubleFinal,CountdownSounds=countdownSoundsEnabled,RankPoints=rankPoints},new JsonSerializerOptions{WriteIndented=true}));}
     void ApplyTheme(){Background=Bg; if(Root!=null){Root.Background=darkTheme?new LinearGradientBrush(new GradientStopCollection{new GradientStop(ColorFrom("#10152F"),0),new GradientStop(ColorFrom("#28164D"),0.48),new GradientStop(ColorFrom("#073D53"),1)},35):new LinearGradientBrush(ColorFrom("#F2EFFF"),ColorFrom("#DDF7F7"),35);}}
-    void LoadBank(){try{var user=Path.Combine(dataDir,"questions.json");var bundled=Path.Combine(AppContext.BaseDirectory,"questions.json");var userBank=File.Exists(user)?JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(user))??new():new List<Question>();var bundledBank=File.Exists(bundled)?JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(bundled))??new():new List<Question>();var merged=userBank.Concat(bundledBank).Where(x=>!string.IsNullOrWhiteSpace(x.q)).GroupBy(x=>QuestionKey(x),StringComparer.Ordinal).Select(g=>g.First()).ToList();bank=merged.Where(x=>!new[]{"Zihin hesabı","Ölçü birimleri","Matematik"}.Contains(x.c,StringComparer.OrdinalIgnoreCase)).ToList();if(!Directory.Exists(dataDir))Directory.CreateDirectory(dataDir);File.WriteAllText(user,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));}catch{MessageBox.Show("Soru havuzu okunamadı.");bank=new();}}
+    void LoadBank(){try{var user=Path.Combine(dataDir,"questions.json");var bundled=Path.Combine(AppContext.BaseDirectory,"questions.json");var userBank=File.Exists(user)?JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(user))??new():new List<Question>();var bundledBank=File.Exists(bundled)?JsonSerializer.Deserialize<List<Question>>(File.ReadAllText(bundled))??new():new List<Question>();var merged=userBank.Concat(bundledBank).Where(x=>!string.IsNullOrWhiteSpace(x.q)&&!string.IsNullOrWhiteSpace(x.c)).GroupBy(x=>QuestionKey(x),StringComparer.Ordinal).Select(g=>g.First()).ToList();bank=merged;if(!Directory.Exists(dataDir))Directory.CreateDirectory(dataDir);File.WriteAllText(user,JsonSerializer.Serialize(bank,new JsonSerializerOptions{WriteIndented=true}));}catch(Exception ex){MessageBox.Show("Soru havuzu okunamadı: "+ex.Message);bank=new();}}
     static string QuestionKey(Question q) => string.Concat((q.q ?? "").ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")).Where(char.IsLetterOrDigit));
     void LoadUsedQuestions(){try{var f=Path.Combine(dataDir,"used_questions.json");if(File.Exists(f))usedQuestionKeys=JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(f))??new(StringComparer.Ordinal);}catch{usedQuestionKeys=new(StringComparer.Ordinal);}}
     void SaveUsedQuestions(){try{Directory.CreateDirectory(dataDir);var f=Path.Combine(dataDir,"used_questions.json");var temp=f+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(usedQuestionKeys.OrderBy(x=>x).ToList(),new JsonSerializerOptions{WriteIndented=true}));File.Move(temp,f,true);}catch(Exception ex){MessageBox.Show("Soru geçmişi kaydedilemedi: "+ex.Message);}}
@@ -195,16 +195,39 @@ public partial class MainWindow : Window
         if(fresh.Count<totalRounds){if(MessageBox.Show($"Tekrar edilmemiş yalnızca {fresh.Count} soru kaldı. Aynı soruları tekrarlamamak için oyun {fresh.Count} soruyla başlatılsın mı?","Soru sayısı ayarlanıyor",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;totalRounds=fresh.Count;}
         gameQuestions=PickBalancedQuestions(fresh,totalRounds);scores=players.Select(_=>0).ToList();round=0;roundStarterOffset=0;ShowGame();LoadRound();
     }
+    static string QuestionStyleKey(Question q)
+    {
+        var s=(q.q??"").ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+        if(s.Contains("yüz ölçümü")||s.Contains("toplam alan")||s.Contains("km² alan")) return "ülke-yüzölçümü";
+        if(s.Contains("telefon")&&(s.Contains("kod")||s.Contains("aran"))) return "telefon-kodu";
+        if(s.Contains("kara sınırı")||s.Contains("komşu ülke")) return "kara-komşusu-sayısı";
+        if(s.Contains("saat dilimi")) return "saat-dilimi";
+        if(s.Contains("kaç farklı dil")||s.Contains("dil listelen")||s.Contains("dil kayıtlı")||s.Contains("ilişkilendirilen dil")) return "dil-sayısı";
+        if(s.Contains("idari bölge")||s.Contains("idari birim")||s.Contains("eyalet, il veya bölge")) return "idari-birim-sayısı";
+        return (q.c??"").Trim().ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+    }
+
     List<Question> PickBalancedQuestions(List<Question> available,int count)
     {
-        // Kategorileri karıştırarak arka arkaya aynı tip soruların gelmesini azalt.
-        var remaining=available.OrderBy(_=>Random.Shared.Next()).ToList(); var result=new List<Question>(); var recentCategories=new Queue<string>();
+        // Son altı soruda aynı konu/şablon türünü yeniden seçme; havuz daralırsa en eski kısıtı sırayla gevşet.
+        var remaining=available.OrderBy(_=>Random.Shared.Next()).ToList();
+        var result=new List<Question>();
+        var recentStyles=new Queue<string>();
         while(result.Count<count && remaining.Count>0)
         {
-            var eligible=remaining.Where(q=>!recentCategories.Contains(q.c)).ToList();
-            if(eligible.Count==0) eligible=remaining.Where(q=>recentCategories.Count==0 || q.c==recentCategories.Peek()).ToList();
-            var picked=eligible[Random.Shared.Next(eligible.Count)]; result.Add(picked); remaining.Remove(picked);
-            recentCategories.Enqueue(picked.c); if(recentCategories.Count>7)recentCategories.Dequeue();
+            var blocked=recentStyles.ToList();
+            var eligible=remaining.Where(q=>!blocked.Contains(QuestionStyleKey(q),StringComparer.Ordinal)).ToList();
+            while(eligible.Count==0 && blocked.Count>0)
+            {
+                blocked.RemoveAt(0);
+                eligible=remaining.Where(q=>!blocked.Contains(QuestionStyleKey(q),StringComparer.Ordinal)).ToList();
+            }
+            if(eligible.Count==0) eligible=remaining;
+            var picked=eligible[Random.Shared.Next(eligible.Count)];
+            result.Add(picked);
+            remaining.Remove(picked);
+            recentStyles.Enqueue(QuestionStyleKey(picked));
+            if(recentStyles.Count>6) recentStyles.Dequeue();
         }
         foreach(var q in result)usedQuestionKeys.Add(QuestionKey(q));
         SaveUsedQuestions();
