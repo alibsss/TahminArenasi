@@ -72,7 +72,7 @@ public sealed class EffectLayer : FrameworkElement
     }
 
     protected override Size MeasureOverride(Size a) => new(0, 0);
-    protected override void OnRenderSizeChanged(SizeChangedInfo info) { base.OnRenderSizeChanged(info); Reset(); }
+    protected override void OnRenderSizeChanged(SizeChangedInfo info) { base.OnRenderSizeChanged(info); Reset(); InvalidateVisual(); }
 
     static double Rnd => Random.Shared.NextDouble();
     static Color Col(string c) => (Color)ColorConverter.ConvertFromString(c);

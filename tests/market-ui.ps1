@@ -54,22 +54,22 @@ try {
   Click "Efektler"; Shot "05-efektler"
 
   # Vazgeçince hiçbir şey değişmemeli
-  Click "Ejderha Ateşi, 1.400 altın, satın al"; Shot "06-onay"; Click "No"
+  Click "Ejderha Ateşi, 1.400 altın, satın al"; Shot "06-onay"; Click "Vazgeç"
   Same "vazgeçince bakiye aynı" (Get-Data "player_wallets.json").ALİ 6000
-  Click "Ejderha Ateşi, 1.400 altın, satın al"; Click "Yes"
+  Click "Ejderha Ateşi, 1.400 altın, satın al"; Click "Satın al"
   Same "efekt alındı, bakiye" (Get-Data "player_wallets.json").ALİ 4600; Same "efekt kuşanıldı" (Get-Data "player_profiles.json").ALİ.EffectId "ef14"
 
   # Deneme Odası kalıcı seçimi değiştirmez
   Click "Avatarlar"; Click "Ejderha Kralı, önizle"; [void](Find-El "Eksikleri al ve kullan: 1.500 altın"); Start-Sleep 1; Shot "07-deneme-odasi"; Click "Sonraki Çerçeve"; Click "Kapat"
   Same "deneme avatarı değiştirmedi" (Get-Data "player_profiles.json").ALİ.AvatarId "av20"
-  Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Yes"
-  Click "Çerçeveler"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Yes"; Start-Sleep 1; Shot "08-koleksiyon-odulu"; Click "OK"
+  Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Satın al"
+  Click "Çerçeveler"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Satın al"; Start-Sleep 1; Shot "08-koleksiyon-odulu"; Click "Tamam"
   Same "koleksiyon ödülü bir kez" (Get-Data "player_wallets.json").ALİ 2100
   Click "Özel Koleksiyonlar"; Shot "09-koleksiyonlar"; Same "ödül tekrar verilmedi" (Get-Data "player_wallets.json").ALİ 2100
-  Click "Jokerler"; Click "Ek Süre, 40 altın, satın al"; Click "Yes"; Shot "10-jokerler"
+  Click "Jokerler"; Click "Ek Süre, 40 altın, satın al"; Click "Satın al"; Shot "10-jokerler"
   Same "joker bakiyesi" (Get-Data "player_wallets.json").ALİ 2060; Same "joker çantada" @((Get-Data "player_rewards.json").ALİ)[0] "+10 SANİYE"
   Click "Envanterim"; Shot "11-envanter"
-  Click "Oyuncu OKTAY"; Click "Avatarlar"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "OK"
+  Click "Oyuncu OKTAY"; Click "Avatarlar"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Tamam"
   Same "altını yetmeyen alamadı" (Get-Data "player_wallets.json").OKTAY 200
 
   # Maç: bahisler, sıra kartı, joker, cevaplar, sonuç

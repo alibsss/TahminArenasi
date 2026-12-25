@@ -27,6 +27,7 @@ public partial class MainWindow
     };
     static readonly Dictionary<string, BitmapImage?> kozmetikImages = new();
     static ControlTemplate? marketButtonTemplate;
+    ScrollViewer? marketScroll; string marketShown = "";
     string marketTab = "vitrin";
     string? marketPlayer;
 
@@ -73,7 +74,7 @@ public partial class MainWindow
             var brush = new ImageBrush(src) { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.HighQuality);
             disc.Children.Add(new Ellipse { Fill = brush });
         }
-        else disc.Children.Add(new TextBlock { Text = avatar?.Icon ?? "🙂", FontSize = Math.Max(8, face * .56), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+        else disc.Children.Add(new TextBlock { Text = avatar?.Icon ?? "🙂", FontSize = Math.Max(8, face * .56), Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
         box.Children.Add(disc);
         if (ring != null)
         {
@@ -107,7 +108,7 @@ public partial class MainWindow
         if (label != null) AutomationProperties.SetName(b, label);
         return b;
     }
-    FrameworkElement Coin(double s) => new Ellipse { Width = s, Height = s, Fill = new RadialGradientBrush(ColorFrom("#FFF0A8"), ColorFrom("#E59A12")), Stroke = BrushFrom("#FFE9A3"), StrokeThickness = 1, VerticalAlignment = VerticalAlignment.Center };
+    FrameworkElement Coin(double s) => new Ellipse { Width = s, Height = s, Fill = new RadialGradientBrush(ColorFrom("#FFF6C8"), ColorFrom("#E08A00")), Stroke = BrushFrom("#8A5200"), StrokeThickness = Math.Max(1, s / 11), VerticalAlignment = VerticalAlignment.Center };
     StackPanel GoldText(int n, double size, Brush fg)
     {
         var s = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
@@ -123,6 +124,17 @@ public partial class MainWindow
         return new Border { Height = height, CornerRadius = new CornerRadius(corner), Background = new RadialGradientBrush(ColorFrom(EffectLayer.BackOf(effectId) ?? "#2A3C78"), ColorFrom("#0C1330")) { RadiusX = .9, RadiusY = .9 }, Child = g };
     }
 
+    /// <summary>Marketin kendi penceresi. confirm verilirse onay ister, verilmezse yalnızca bilgi gösterir.</summary>
+    bool Dialog(string message, string title, string? confirm = null)
+    {
+        var w = new Window { Title = title, Width = 460, SizeToContent = SizeToContent.Height, Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Background = BrushFrom("#121A36") };
+        var s = new StackPanel { Margin = new Thickness(24, 20, 24, 22) }; s.Children.Add(MText(title, 22, "#FFFFFF", true)); s.Children.Add(MText(message, 15, "#E4EAFF", false, 10));
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) }; s.Children.Add(row);
+        if (confirm != null) { var no = MarketButton("Vazgeç", "plain"); no.IsCancel = true; no.MinWidth = 110; no.MinHeight = 42; no.Margin = new Thickness(0, 0, 10, 0); row.Children.Add(no); }
+        var ok = MarketButton(confirm ?? "Tamam", confirm != null ? "gold" : "on"); ok.IsDefault = true; ok.IsCancel = confirm == null; ok.MinWidth = 130; ok.MinHeight = 42; ok.Click += (_, _) => w.DialogResult = true; row.Children.Add(ok);
+        w.Content = s; return w.ShowDialog() == true;
+    }
+
     // ---- Sayfa ----
     void ShowMarket()
     {
@@ -130,7 +142,7 @@ public partial class MainWindow
         if (marketPlayer == null || !previousPlayerNames.Contains(marketPlayer, StringComparer.OrdinalIgnoreCase)) marketPlayer = previousPlayerNames.OrderByDescending(GoldOf).ThenBy(x => x).FirstOrDefault();
         var name = marketPlayer; if (name != null) CheckSets(name);
 
-        var body = new StackPanel { Margin = new Thickness(28, 18, 28, 28), MaxWidth = 1500 };
+        var body = new StackPanel { Margin = new Thickness(28, 18, 28, 28), MaxWidth = 1344 };
         var top = new DockPanel { Margin = new Thickness(0, 0, 0, 14), LastChildFill = false };
         var back = MarketButton("← Ana menü", "plain"); back.Click += (_, _) => ShowSetup(); DockPanel.SetDock(back, Dock.Left); top.Children.Add(back);
         var title = MText("Tahmin Market", 28, "#FFFFFF", true); title.Margin = new Thickness(16, 0, 0, 0); title.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(title, Dock.Left); top.Children.Add(title);
@@ -180,9 +192,12 @@ public partial class MainWindow
     }
     void Mount(FrameworkElement body)
     {
-        Root.Children.Clear();
-        Root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        // Aynı sekme yenilenirken kaydırma yeri korunur; satın alınca sayfa başa atlamaz.
+        var key = marketTab + "|" + marketPlayer; double keep = marketShown == key && marketScroll != null && Root.Children.Contains(marketScroll) ? marketScroll.VerticalOffset : 0;
+        Root.Children.Clear(); marketShown = key;
+        Root.Children.Add(marketScroll = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Background = new LinearGradientBrush(new GradientStopCollection { new(ColorFrom("#241A5E"), 0), new(ColorFrom("#0E1534"), .45), new(ColorFrom("#0A1026"), 1) }, 65) });
+        marketScroll.ScrollToVerticalOffset(keep);
     }
 
     FrameworkElement Preview(PlayerProfile p, MarketItem x, double height, bool frozen = true) => x.Kind switch
@@ -226,8 +241,8 @@ public partial class MainWindow
     {
         var p = EnsureProfile(name); var list = items.Where(x => !Owns(p, x) && !x.Retired).DistinctBy(x => x.Id).ToList(); if (list.Count == 0) return false;
         int cost = list.Sum(x => x.Price), gold = GoldOf(name); var names = string.Join(", ", list.Select(x => x.Name));
-        if (gold < cost) { MessageBox.Show(this, $"{names}\n\nFiyat: {Gold(cost)}\nBakiyen: {Gold(gold)}\n\n{Gold(cost - gold)} daha kazanman gerekiyor.", "Altın yetmiyor", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
-        if (MessageBox.Show(this, $"{names}\n\nFiyat: {Gold(cost)}\nAldıktan sonra kalan: {Gold(gold - cost)}\n\nSatın alınsın mı?", "Satın al", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+        if (gold < cost) { Dialog($"{names}\n\nFiyat: {Gold(cost)}\nBakiyen: {Gold(gold)}\n\n{Gold(cost - gold)} daha kazanman gerekiyor.", "Altın yetmiyor"); return false; }
+        if (!Dialog($"{names}\n\nFiyat: {Gold(cost)}\nAldıktan sonra kalan: {Gold(gold - cost)}\n\nSatın alınsın mı?", "Satın al", "Satın al")) return false;
         playerBalances[name] = gold - cost; foreach (var x in list) p.Owned.Add(x.Id);
         SaveProfiles(); return true;
     }
@@ -238,7 +253,7 @@ public partial class MainWindow
         foreach (var set in MarketSets.Where(s => !p.ClaimedSets.Contains(s.Id) && s.Items.All(i => FindItem(i) is { } x && Owns(p, x))).ToList())
         {
             p.ClaimedSets.Add(set.Id); playerBalances[name] = GoldOf(name) + SetGold; SaveProfiles();
-            MessageBox.Show(this, $"{set.Name} tamamlandı.\n\n{Gold(SetGold)} kazandın.", "Koleksiyon ödülü", MessageBoxButton.OK, MessageBoxImage.Information);
+            Dialog($"{set.Name} tamamlandı.\n\n{Gold(SetGold)} kazandın.", "Koleksiyon ödülü");
         }
     }
 
@@ -280,11 +295,11 @@ public partial class MainWindow
         foreach (var set in MarketSets)
         {
             var parts = set.Items.Select(i => FindItem(i)!).ToList(); int have = parts.Count(x => Owns(p, x)); bool done = have == parts.Count;
-            var card = Plate(done ? "#FFCA4B" : "#3A4A78"); card.Width = 456; card.Margin = new Thickness(0, 0, 14, 14); var s = new StackPanel(); card.Child = s;
+            var card = Plate(done ? "#FFCA4B" : "#3A4A78"); card.Width = 438; card.Margin = new Thickness(0, 0, 14, 14); var s = new StackPanel(); card.Child = s;
             s.Children.Add(MText(set.Name, 18, "#FFFFFF", true)); s.Children.Add(MText(done ? "Tamamlandı, ödülün verildi" : $"{have} / {parts.Count} parça, kalan {Gold(parts.Where(x => !Owns(p, x)).Sum(x => x.Price))}", 13, done ? "#FFDD85" : "#C6D2F2", true, 3));
             var bar = new Grid { Height = 8, Margin = new Thickness(0, 10, 0, 10) }; bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(have, GridUnitType.Star) }); bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(parts.Count - have, GridUnitType.Star) });
             var under = new Border { Background = BrushFrom("#0B1230"), CornerRadius = new CornerRadius(4) }; Grid.SetColumnSpan(under, 2); bar.Children.Add(under); bar.Children.Add(new Border { Background = BrushFrom("#FFCA4B"), CornerRadius = new CornerRadius(4) }); s.Children.Add(bar);
-            var row = new UniformGrid { Rows = 1, Columns = 5, HorizontalAlignment = HorizontalAlignment.Left, Width = 420 }; s.Children.Add(row);
+            var row = new UniformGrid { Rows = 1, Columns = 5, HorizontalAlignment = HorizontalAlignment.Left, Width = 402 }; s.Children.Add(row);
             foreach (var x in parts)
             {
                 bool own = Owns(p, x); var cell = new StackPanel(); FrameworkElement pic = x.Kind == "effect" ? Stage(x.Id, null, 52, true, 12) : Portrait(x.Kind == "avatar" ? x.Id : p.AvatarId, x.Kind == "frame" ? x.Id : "fr00", 68, x.Kind == "frame" ? p.CustomAvatarPath : null);
@@ -321,8 +336,8 @@ public partial class MainWindow
             b.Click += (_, _) =>
             {
                 int gold = GoldOf(name);
-                if (gold < j.Price) { MessageBox.Show(this, $"{j.Name} için {Gold(j.Price - gold)} daha kazanman gerekiyor.", "Altın yetmiyor", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-                if (MessageBox.Show(this, $"{j.Name}\n\nFiyat: {Gold(j.Price)}\nAldıktan sonra kalan: {Gold(gold - j.Price)}\n\nSatın alınsın mı?", "Satın al", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (gold < j.Price) { Dialog($"{j.Name} için {Gold(j.Price - gold)} daha kazanman gerekiyor.", "Altın yetmiyor"); return; }
+                if (!Dialog($"{j.Name}\n\nFiyat: {Gold(j.Price)}\nAldıktan sonra kalan: {Gold(gold - j.Price)}\n\nSatın alınsın mı?", "Satın al", "Satın al")) return;
                 playerBalances[name] = gold - j.Price; if (!playerRewards.TryGetValue(name, out var bag)) playerRewards[name] = bag = new List<string>(); bag.Add(j.Reward);
                 SavePlayerRewards(); SaveEconomy(); ShowMarket();
             };

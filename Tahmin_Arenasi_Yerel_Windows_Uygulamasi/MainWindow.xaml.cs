@@ -213,7 +213,7 @@ public partial class MainWindow : Window
         var grid=new Grid();grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(.88,GridUnitType.Star)});grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1.12,GridUnitType.Star)});card.Child=grid;
         var left=new StackPanel{Margin=new Thickness(0,0,24,0)};Grid.SetColumn(left,0);grid.Children.Add(left);
         left.Children.Add(Text("01  ·  OYUNCULAR",12,Accent,true));left.Children.Add(Label("OYUNCU SAYISI"));
-        playerCountBox=new ComboBox{ItemsSource=Enumerable.Range(2,9).Select(x=>x.ToString()).ToArray(),SelectedItem="2",Height=40,FontSize=15,Margin=new Thickness(0,6,0,12),Background=BrushFrom("#17263A"),Foreground=TextMain};left.Children.Add(playerCountBox);
+        playerCountBox=new ComboBox{ItemsSource=Enumerable.Range(2,9).Select(x=>x.ToString()).ToArray(),SelectedItem="2",Height=40,FontSize=15,Margin=new Thickness(0,6,0,12),Background=BrushFrom("#17263A"),Foreground=BrushFrom("#182238")};left.Children.Add(playerCountBox);
         var namesGrid=new UniformGrid{Columns=2};left.Children.Add(namesGrid);
         void RebuildNames()
         {
@@ -235,7 +235,7 @@ public partial class MainWindow : Window
                     Padding=new Thickness(7),
                     Margin=new Thickness(0,2,0,0),
                     Background=BrushFrom("#17263A"),
-                    Foreground=TextMain
+                    Foreground=BrushFrom("#182238")
                 };
                 combo.AddHandler(TextBox.TextChangedEvent,new TextChangedEventHandler((sender,args)=>
                 {
@@ -258,8 +258,8 @@ public partial class MainWindow : Window
             }
         }
         playerCountBox.SelectionChanged+=(s,e)=>RebuildNames();RebuildNames();
-        left.Children.Add(Label("SORU SAYISI"));questionCountBox=new ComboBox{ItemsSource=new[]{"10","20","30","50","100"},SelectedItem="10",Height=40,FontSize=15,Margin=new Thickness(0,6,0,10),Background=BrushFrom("#17263A"),Foreground=TextMain};left.Children.Add(questionCountBox);
-        left.Children.Add(Label("OYUN MODU"));var modeBox=new ComboBox{ItemsSource=new[]{"Klasik","Risk (2x puan)","Maraton","Zamana Karşı","Hayatta Kalma","Eleme","Takım","Turnuva","Özel"},SelectedItem=gameMode,Height=40,FontSize=15,Margin=new Thickness(0,6,0,0),Background=BrushFrom("#17263A"),Foreground=TextMain};modeBox.SelectionChanged+=(a,e)=>gameMode=modeBox.SelectedItem?.ToString()??"Klasik";left.Children.Add(modeBox);
+        left.Children.Add(Label("SORU SAYISI"));questionCountBox=new ComboBox{ItemsSource=new[]{"10","20","30","50","100"},SelectedItem="10",Height=40,FontSize=15,Margin=new Thickness(0,6,0,10),Background=BrushFrom("#17263A"),Foreground=BrushFrom("#182238")};left.Children.Add(questionCountBox);
+        left.Children.Add(Label("OYUN MODU"));var modeBox=new ComboBox{ItemsSource=new[]{"Klasik","Risk (2x puan)","Maraton","Zamana Karşı","Hayatta Kalma","Eleme","Takım","Turnuva","Özel"},SelectedItem=gameMode,Height=40,FontSize=15,Margin=new Thickness(0,6,0,0),Background=BrushFrom("#17263A"),Foreground=BrushFrom("#182238")};modeBox.SelectionChanged+=(a,e)=>gameMode=modeBox.SelectedItem?.ToString()??"Klasik";left.Children.Add(modeBox);
 
         var right=new StackPanel();Grid.SetColumn(right,1);grid.Children.Add(right);
         right.Children.Add(Text("02  ·  KATEGORİLER",12,Accent,true));right.Children.Add(Text("Hangi konularda yarışmak istiyorsunuz?",17,TextMain,true));
