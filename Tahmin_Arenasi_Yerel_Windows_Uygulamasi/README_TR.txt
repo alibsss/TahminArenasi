@@ -22,3 +22,9 @@ GÜNCELLEME NOTLARI – 22.12.2026
 - Ayarlar bölümünden 1–5. sıra puanları değiştirilebilir. Son sıra 0 puan alır.
 - Son 5 saniyede ayrı uyarı sesi çalar. Cevap kilitleme sesi farklı kalır.
 - Güncelleme sonrası eski kullanıcı soru havuzunun üzerine yeni paket içindeki questions.json dosyası kopyalanır.
+
+GÜNCELLEME NOTLARI – 25.12.2026 (1.4.0)
+- Tahmin Market yenilendi: HD avatar ve çerçeveler, canlı efektler, Deneme Odası, 8 koleksiyon, jokerler.
+- Ürün kodları ve fiyatlar online sürümle aynı. Eski kayıtlar korunur; satıştan kalkan ürünler sahiplerinde kalır.
+- Sanal para birimi 'altın' olarak gösterilir; bakiyeler değişmez.
+- Kurulum ekranındaki seçim kutularında okunmayan yazılar düzeltildi.
