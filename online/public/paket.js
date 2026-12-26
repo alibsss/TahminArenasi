@@ -23,7 +23,7 @@ export function paketBolum(X) {
       <section class="card stack"><h3>Sorular <span class="mute sm">${T.qs.length} / ${PAKET_MAX}</span></h3>${T.qs.map((s, i) => `<div class="row between"><div><b>${i + 1}. ${esc(s.q)}</b><p class="mute sm">Cevap: ${say(s.a)}</p></div><div class="row"><button class="icon" data-do="pkdeg" data-i="${i}" aria-label="Soruyu değiştir">✎</button><button class="icon" data-do="pkcik" data-i="${i}" aria-label="Soruyu sil">${I.x}</button></div></div>`).join("") || '<p class="mute">Eklediğin sorular burada sıralanır.</p>'}</section></div>
       <div class="sticky"><button class="btn main full" data-do="pkkaydet" ${T.qs.length < PAKET_MIN ? "disabled" : ""}>${T.qs.length < PAKET_MIN ? `En az ${PAKET_MIN} soru gerekli, ${PAKET_MIN - T.qs.length} soru daha ekle` : "Paketi kaydet"}</button></div>`;
   }
-  const yaz = () => { sakla(); X.drawPage(); };
+  const yaz = () => { sakla(); X.yeniSayfa(); };
   /** Odadaki paket seçimi. Yalnızca kurucu kendi paketlerini görür. */
   function oda() {
     const S = X.S, p = S.paket; if (S.host && !L) { L = []; cagir({}).then(() => { if (X.screen === "lobby") X.render(); }); }
@@ -53,12 +53,12 @@ export function paketBolum(X) {
     hub: [{ p: "paket", ikon: "paket", renk: "pakk", ad: "Soru paketlerim", ne: () => "Kendi sorularınla oyna" }],
     pages: { paket: { html: () => (T ? duzen() : liste()), open: yukle } },
     do: {
-      pkyeni() { T = { ad: "", renk: RENKLER[0], qs: [] }; X.drawPage(); scrollTo(0, 0); }, pktaslak() { T = store.get("taslak"); X.drawPage(); },
-      pkgeri() { T = null; X.drawPage(); }, pkrenk(b) { T.renk = b.dataset.r; yaz(); },
-      pkduz(b) { const p = L.find((x) => x.id === b.dataset.id); T = { id: p.id, ad: p.ad, renk: p.renk, qs: p.qs.map((x) => ({ ...x })) }; X.drawPage(); scrollTo(0, 0); },
+      pkyeni() { T = { ad: "", renk: RENKLER[0], qs: [] }; X.yeniSayfa(); scrollTo(0, 0); }, pktaslak() { T = store.get("taslak"); X.yeniSayfa(); },
+      pkgeri() { T = null; X.yeniSayfa(); }, pkrenk(b) { T.renk = b.dataset.r; yaz(); },
+      pkduz(b) { const p = L.find((x) => x.id === b.dataset.id); T = { id: p.id, ad: p.ad, renk: p.renk, qs: p.qs.map((x) => ({ ...x })) }; X.yeniSayfa(); scrollTo(0, 0); },
       pkcik(b) { T.qs.splice(b.dataset.i, 1); yaz(); }, pkdeg(b) { const [s] = T.qs.splice(b.dataset.i, 1); yaz(); $("#pkq").value = s.q; $("#pka").value = say(s.a); $("#pkq").focus(); },
       pkown() { const v = new Set(T.qs.map((x) => x.q)); T.qs = [...T.qs, ...store.get("own", []).filter((x) => !v.has(x.q)).map(({ q, a }) => ({ q, a }))].slice(0, PAKET_MAX); yaz(); },
-      async pkkaydet(b) { if ((T.ad ?? "").trim().length < 2) { $("#pkad").focus(); return toast("Pakete bir ad ver."); } b.disabled = true; const d = await cagir({ act: "kaydet", ...T }); if (!d) { b.disabled = false; return; } T = null; store.set("taslak", null); X.drawPage(); scrollTo(0, 0); toast("Paketin hazır. Oda kurarken seçebilirsin."); },
+      async pkkaydet(b) { if ((T.ad ?? "").trim().length < 2) { $("#pkad").focus(); return toast("Pakete bir ad ver."); } b.disabled = true; const d = await cagir({ act: "kaydet", ...T }); if (!d) { b.disabled = false; return; } T = null; store.set("taslak", null); X.yeniSayfa(); scrollTo(0, 0); toast("Paketin hazır. Oda kurarken seçebilirsin."); },
       pksil(b) { const p = L.find((x) => x.id === b.dataset.id); X.confirmBox("Paketi sil", `${esc(p.ad)} silinir. Linkle verdiğin kopyalar arkadaşlarında kalır.`, "Sil", async () => { await cagir({ act: "sil", id: p.id }); X.drawPage(); }); },
       async pkpay(b) { const p = L.find((x) => x.id === b.dataset.id), url = `${location.origin}/p/${p.link}`; if (navigator.share && /Android|iP/.test(navigator.userAgent)) { try { return await navigator.share({ title: p.ad, text: `Tahmin Arenası soru paketi: ${p.ad}`, url }); } catch (e) { if (e.name === "AbortError") return; } } try { await navigator.clipboard.writeText(url); toast("Paketin linki kopyalandı. Yalnız linki verdiğin kişi görür."); } catch { toast(url); } },
       async pkal(b) { b.disabled = true; const d = await cagir({ act: "al", link: b.dataset.l }); X.close(); if (d) { toast("Paket eklendi."); X.openPage("paket"); } },

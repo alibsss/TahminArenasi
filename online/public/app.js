@@ -244,7 +244,11 @@ function closePage() { if (ust) return openPage(ust); page = null; screen = ""; 
 let tab = "", BOARD = null, upd = { state: "", info: null };
 function drawPage() {
   const y = scrollY, same = screen === "page:" + page; screen = "page:" + page; app.className = "wide"; stopFx();
+  // Sayfa kendiliğinden yenilenirse yazılmakta olan yazı ve imleç kaybolmaz.
+  const typed = same ? [...app.querySelectorAll("input[id]:not([type=file])")].filter((x) => x.value !== x.defaultValue).map((x) => [x.id, x.value]) : [], act0 = same && document.activeElement?.matches?.("input[id]") ? document.activeElement.id : "", sel = act0 ? $("#" + act0).selectionStart : 0;
   app.innerHTML = ({ market: marketHtml, profil: profileHtml, liderlik: boardHtml, ayarlar: settingsHtml, guncelle: updateHtml, arkadas: friendsHtml }[page] ?? PAGES[page].html)();
+  for (const [i, v] of drawPage.temiz ? [] : typed) { const x = $("#" + i); if (x) x.value = v; } drawPage.temiz = false;
+  if (act0) { const x = $("#" + act0); x?.focus({ preventScroll: true }); try { x?.setSelectionRange(sel, sel); } catch {} }
   reactBar();
   scrollTo(0, same ? y : 0);
   paintEf();
@@ -426,7 +430,7 @@ async function friendsCall(b) {
   const quiet = !b.act || b.act === "gordu";
   try {
     const r = await fetch("/api/hesap/arkadas", { method: "POST", headers: { "x-arena": token, "content-type": "application/json" }, body: JSON.stringify({ name: store.get("name", ""), room: S && code && !S.settings.hidden ? code : null, ...b }) }), d = await r.json();
-    if (!r.ok) throw new Error(d.error); if (d.karne) return d; FR = d; friendDot(); if (page === "arkadas" && document.activeElement?.id !== "fc") drawPage(); else if (page === "arkadas" && b.act) { document.activeElement.blur(); drawPage(); }
+    if (!r.ok) throw new Error(d.error); if (d.karne) return d; FR = d; friendDot(); if (b.act) drawPage.temiz = true; if (page === "arkadas" && document.activeElement?.id !== "fc") drawPage(); else if (page === "arkadas" && b.act) { document.activeElement.blur(); drawPage(); }
     if (d.davet.length) invited(d.davet[0]); return d;
   } catch (e) { if (!quiet) toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
 }
@@ -840,7 +844,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
 };
 /* ---------- ayrı dosyalardaki bölümler ---------- */
 const X = {
-  $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx,
+  $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, yeniSayfa() { drawPage.temiz = true; drawPage(); }, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx,
   close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
 for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
@@ -853,7 +857,7 @@ document.addEventListener("submit", (e) => {
   if (f.dataset.form === "name") { const n = $("#name").value.trim(); if (!n) return toast("Bir isim yaz."); store.set("name", n); store.set("watch", null); $("#name").blur(); send({ t: "join", name: n }); }
   if (f.dataset.form === "play") { const n = $("#pname").value.trim(); if (!n) return toast("Bir isim yaz."); store.set("name", n); store.set("watch", null); if (send({ t: "join", name: n })) dlg.close(); }
   if (f.dataset.form === "local") { const n = $("#lname").value.trim(); if (!n) return toast("Bir isim yaz."); if (send({ t: "local", name: n })) { const up = n.toLocaleUpperCase("tr-TR"); store.set("locals", [...new Set([up, ...store.get("locals", [])])].slice(0, 12)); dlg.close(); } }
-  if (f.dataset.form === "own") { const q = $("#oq").value.trim(), a = parseNum($("#oa").value), own = store.get("own", []); if (q.length < 6) return toast("Soruyu biraz daha açık yaz."); if (a === null) return toast("Cevap bir sayı olmalı."); if (own.some((x) => x.q.toLocaleLowerCase("tr-TR") === q.toLocaleLowerCase("tr-TR"))) return toast("Bu soru zaten ekli."); if (own.length >= 200) return toast("En fazla 200 soru ekleyebilirsin."); own.unshift({ q, a }); store.set("own", own); sentCustom = false; drawPage(); toast("Soru eklendi."); }
+  if (f.dataset.form === "own") { const q = $("#oq").value.trim(), a = parseNum($("#oa").value), own = store.get("own", []); if (q.length < 6) return toast("Soruyu biraz daha açık yaz."); if (a === null) return toast("Cevap bir sayı olmalı."); if (own.some((x) => x.q.toLocaleLowerCase("tr-TR") === q.toLocaleLowerCase("tr-TR"))) return toast("Bu soru zaten ekli."); if (own.length >= 200) return toast("En fazla 200 soru ekleyebilirsin."); own.unshift({ q, a }); store.set("own", own); sentCustom = false; drawPage.temiz = true; drawPage(); toast("Soru eklendi."); }
   if (f.dataset.form === "points") { const v = [...f.querySelectorAll("input")].map((x) => Number(x.value)); if (v.some((x) => !Number.isInteger(x) || x < 0 || x > 1000)) return toast("Puanlar 0 ile 1000 arasında tam sayı olmalı."); if (send({ t: "settings", s: { points: v } })) toast("Puanlar kaydedildi."); }
   if (f.dataset.form === "move") { act("/getir", { code: $("#mv").value.trim() }).then((d) => { if (!d) return; token = d.token; store.set("token", token); dlg.close(); if (code) connect(); loadMe(); if (pushOn()) pushJoin().catch(() => {}); toast("Hesabın bu cihaza geldi."); }); }
   if (f.dataset.form === "guess" && !pending) {

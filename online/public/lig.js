@@ -39,7 +39,7 @@ export function ligBolum(X) {
   /* ---------- günün sorusu ---------- */
   async function gunYukle(b = {}) {
     if (bekle) return; bekle = true;
-    try { const d = await X.api("/gunluk", b); if (d.yeni) toast("Gece yarısı geçti, yeni sorular geldi."); GUN = d; if (d.gold !== undefined && X.me) X.me.gold = d.gold; if (X.page === "gunluk") { X.drawPage(); scrollTo(0, 0); } if (d.got) { X.play("reveal"); X.goldFly(d.got.gold + d.got.ek); if (d.got.ek) toast("5 gün üst üste oynadın: +50 altın."); X.loadMe(); } }
+    try { const d = await X.api("/gunluk", b); if (d.yeni) toast("Gece yarısı geçti, yeni sorular geldi."); GUN = d; if (d.gold !== undefined && X.me) X.me.gold = d.gold; if (X.page === "gunluk") { X.yeniSayfa(); scrollTo(0, 0); } if (d.got) { X.play("reveal"); X.goldFly(d.got.gold + d.got.ek); if (d.got.ek) toast("5 gün üst üste oynadın: +50 altın."); X.loadMe(); } }
     catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok. Cevapların kayıtlı, birazdan devam et." : e.message); const s = $("[data-form=gunluk] button"); if (s) { s.disabled = false; s.textContent = "Cevabı kilitle"; } }
     finally { bekle = false; }
   }
