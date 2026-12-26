@@ -40,7 +40,7 @@
       for (i = 0; i < S.players.length; i++) { p = S.players[i]; h += '<div class="kisi">' + yuz(p) + "<b>" + esc(p.name) + "</b></div>"; } h += '</div></div></div><div class="alt">Oyunu odanın kurucusu başlatır</div>';
     } else if (S.phase === "final") {
       var w = g.winners.map(kisi).filter(Boolean), t = g.teamScore, ad = t ? (t[0] === t[1] ? "Berabere" : t[0] > t[1] ? "Mavi takım" : "Turuncu takım") : w.map(function (x) { return x.name; }).join(" ve ");
-      h += '<div class="orta son"><div class="pat">'; for (i = 0; i < w.length && i < 4 && !(t && t[0] === t[1]); i++) h += yuz(w[i], w.length > 1 ? "" : "dev"); h += '</div><p class="kim">' + (t && t[0] === t[1] ? "Kazanan yok" : "Arenanın şampiyonu") + "</p><h1" + (ad.length > 18 ? ' style="font-size:5rem"' : "") + ">" + esc(ad) + '</h1><div class="liste">';
+      h += '<div class="orta son"><div class="pat">'; for (i = 0; i < w.length && i < 4 && !(t && t[0] === t[1]); i++) h += Dans.html(w[i].dn, yuz(w[i], w.length > 1 ? "" : "dev")); h += '</div><p class="kim">' + (t && t[0] === t[1] ? "Kazanan yok" : "Arenanın şampiyonu") + "</p><h1" + (ad.length > 18 ? ' style="font-size:5rem"' : "") + ">" + esc(ad) + '</h1><div class="liste">';
       for (i = 0; i < g.final.length && i < 5; i++) { p = kisi(g.final[i]); if (p) h += "<div>" + (i + 1) + ". " + esc(p.name) + "<i>" + p.score + "</i></div>"; } h += "</div></div>";
     } else {
       var a = S.phase === "reveal" && g.reveal, bas = g.kupa ? kupaAd(g.kupa, g.kupa.tur) + (g.kupa.ek ? ", ek soru" : ", soru " + g.kupa.no + " / 5") : g.tie ? "Eşitlik sorusu" : g.open ? "Soru " + g.round : "Soru " + g.round + " / " + g.total;

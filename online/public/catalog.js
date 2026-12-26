@@ -66,6 +66,8 @@ export const REACTIONS = {
   s1: { t: "Yok artık!", p: "tp03" }, s2: { t: "Az kaldı!", p: "tp03" }, s3: { t: "Nasıl bildin?", p: "tp03" }, s4: { t: "Bu soru benim!", p: "tp03" }, s5: { t: "Kolaydı!", p: "tp03" }, s6: { t: "Helal olsun!", p: "tp03" }, s7: { t: "Hadi, hızlan!", p: "tp03" }, s8: { t: "Şans işte!", p: "tp03" },
   roket: { n: "Roket", p: "tp04", big: 1 }, tac: { n: "Taç", p: "tp04", big: 1 }, kupa: { n: "Kupa", p: "tp04", big: 1 }, ejderha: { n: "Ejderha", p: "tp04", big: 1 }, gokkusagi: { n: "Gökkuşağı", p: "tp04", big: 1 }, simsek: { n: "Şimşek", p: "tp04", big: 1 },
 };
+/** Kazanma dansları: maç bitince kazananın avatarı 3-4 saniye oynar. İlk ikisi herkeste ücretsizdir. */
+const DN = [["dn00", "Zıplama", 0], ["dn01", "Sallanma", 0], ["dn02", "Takla", 250], ["dn03", "Robot Dansı", 300], ["dn04", "Ay Yürüyüşü", 350], ["dn05", "Kasırga", 450], ["dn06", "Disko", 550], ["dn07", "Roket", 650], ["dn08", "Şimşek Çarpması", 750], ["dn09", "Kral Selamı", 900]];
 const TP = [["tp01", "Eğlence Paketi", 200], ["tp02", "Ateşli Paket", 300], ["tp03", "Hazır Sözler", 350], ["tp04", "Efsane Paketi", 600]];
 
 /** Kalıcı unvanlar. Yalnızca en az 2 gerçek oyunculu, en az 5 soruluk oda maçlarında kazanılır. */
@@ -79,6 +81,7 @@ export const ITEMS = [
   ...F.map(([id, name, price, u]) => ({ id, kind: "fr", name, price, ...until(u) })),
   ...EF.map(([id, name, price, , u]) => ({ id, kind: "ef", name, price, ...until(u) })),
   ...TP.map(([id, name, price]) => ({ id, kind: "tp", name, price })),
+  ...DN.map(([id, name, price]) => ({ id, kind: "dn", name, price })),
 ].sort((a, b) => a.price - b.price).concat(LF.map(([id, name, sv]) => ({ id, kind: "fr", name, price: 0, sv })));
 export const FREE = { av: AVATARS.filter((a) => !a.price).map((a) => a.id) };
 

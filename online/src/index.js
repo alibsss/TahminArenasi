@@ -65,6 +65,8 @@ export default {
       else if (act === "/hata") out = await arena.hata(accKey(tok, ""), String(b.q), String(b.tur));
       else if (act === "/paket") out = await arena.paket(accKey(tok, ""), b);
       else if (act === "/duello") out = await arena.duello(accKey(tok, ""), b);
+      else if (act === "/hediye") out = await arena.hediye(accKey(tok, ""), b);
+      else if (act === "/kulup") out = await arena.kulup(accKey(tok, ""), b);
       else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
       else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);

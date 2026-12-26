@@ -5,6 +5,7 @@ import { LEVEL_GOLD, XP, level, TASKS, TASK_GOLD, ALL_GOLD, LOGIN_GOLD, pickTask
 import { Lig } from "./lig.js";
 import { Paket } from "./paket.js";
 import { Duello } from "./duello.js";
+import { Kulup } from "./kulup.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
 const START_GOLD = 200;
@@ -216,12 +217,12 @@ class Cekirdek extends DurableObject {
   meEk() { return {}; }
   settled() {}
   mergeEk() {}
-  who(a) { const { sv, un, av, fr, ef, photo, tac, rz } = this.look(a); return { pid: a.pid, name: a.name || "İsimsiz", sv, un, av, fr, ef, photo, tac, rz }; }
+  who(a) { const { sv, un, av, fr, ef, photo, tac, rz, kb } = this.look(a); return { pid: a.pid, name: a.name || "İsimsiz", sv, un, av, fr, ef, photo, tac, rz, kb }; }
   dostlar(pid) { return this.sql.exec("SELECT a,b FROM friend WHERE st='dost' AND (a=? OR b=?)", pid, pid).toArray().map((r) => (r.a === pid ? r.b : r.a)); }
   byPid(pid) { return this.sql.exec("SELECT * FROM acc WHERE pid=?", pid).toArray()[0] ?? null; }
   look(a) { return { ...this.lookEk(a), sv: level(this.xp(a.k)).l, un: this.sql.exec("SELECT title FROM ek WHERE k=?", a.k).toArray()[0]?.title || null, tp: parse(a.owned).filter((x) => x.startsWith("tp")), pid: a.pid, gold: a.gold, av: a.av, fr: a.fr, ef: a.ef, photo: a.photo ? `/api/foto/${a.pid}?v=${a.pv}` : null, wins: a.wins, rewards: parse(a.rewards) }; }
   prof(k, name) { return this.look(this.ensure(k, name)); }
-  me(k, name) { this.ensure(k, name); this.xp(k); this.gun(k); const a = this.row(k), e = this.ek(k); return { titles: parse(e.titles), seri: e.seri, fcode: e.fcode, puan: level(this.xp(k)), gun: this.gun(k), ...this.meEk(k, a), ...this.look(a), name: a.name, owned: [...FREE.av, "fr00", "ef00", ...parse(a.owned)], games: a.games, points: a.points, exact: a.exact, high: a.high, streak: a.streak, best: a.best, earned: a.earned, cats: parse(a.cats), ach: parse(a.ach) }; }
+  me(k, name) { this.ensure(k, name); this.xp(k); this.gun(k); const a = this.row(k), e = this.ek(k); return { titles: parse(e.titles), seri: e.seri, fcode: e.fcode, puan: level(this.xp(k)), gun: this.gun(k), ...this.meEk(k, a), ...this.look(a), name: a.name, owned: [...FREE.av, "fr00", "ef00", "dn00", "dn01", ...parse(a.owned)], games: a.games, points: a.points, exact: a.exact, high: a.high, streak: a.streak, best: a.best, earned: a.earned, cats: parse(a.cats), ach: parse(a.ach) }; }
   /** Tamamlanan başarıları bir kez öder. */
   achieve(k) {
     const a = this.me(k), done = a.ach, add = ACHIEVEMENTS.filter((x) => !done.includes(x.id) && x.v(a) >= x.goal);
@@ -248,7 +249,7 @@ class Cekirdek extends DurableObject {
     if (it.until && now() > it.until) return { error: "Bu ürünün satışı bitti." };
     if (a.gold < it.price) return { error: `Altının yetmiyor. ${it.price - a.gold} altın daha gerekli.` };
     own.push(item);
-    if (it.kind === "tp") this.sql.exec("UPDATE acc SET gold=gold-?, owned=? WHERE k=?", it.price, JSON.stringify(own), k);
+    if (it.kind === "tp" || it.kind === "dn") { this.sql.exec("UPDATE acc SET gold=gold-?, owned=? WHERE k=?", it.price, JSON.stringify(own), k); if (it.kind === "dn") this.dansSec(k, item); }
     else this.sql.exec(`UPDATE acc SET gold=gold-?, owned=?, ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, it.price, JSON.stringify(own), item, k);
     const got = this.achieve(k);
     if (got.includes("set_yilbasi")) got.push(...this.grant(k, ["yilbasi"]));
@@ -257,7 +258,7 @@ class Cekirdek extends DurableObject {
   equip(k, item) {
     const it = ITEMS.find((x) => x.id === item), a = this.ensure(k);
     if (!it || it.kind === "tp" || ((it.price || it.sv) && !parse(a.owned).includes(item))) return { error: it?.sv ? `Bu çerçeve ${it.sv}. seviyede açılır.` : "Önce bu ürünü almalısın." };
-    this.sql.exec(`UPDATE acc SET ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, item, k);
+    if (it.kind === "dn") this.dansSec(k, item); else this.sql.exec(`UPDATE acc SET ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, item, k);
     return this.me(k);
   }
   setPhoto(k, data) {
@@ -447,4 +448,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Duello(Paket(Lig(Cekirdek))) {}
+export class Arena extends Kulup(Duello(Paket(Lig(Cekirdek)))) {}

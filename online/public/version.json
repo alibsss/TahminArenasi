@@ -1,12 +1,16 @@
 {
-  "v": "2.8.0",
+  "v": "2.9.0",
   "t": "26 Aralık 2026",
   "n": [
-    "Düello: arkadaşına meydan oku, 24 saat içinde istediğin saatte oyna, kazanan 30 altın",
-    "Turnuva: 4 ya da 8 kişilik eşleşme tablosu, birinciye 200 altına kadar",
-    "Blöf: isimsiz tahminlerden doğru olana puan koy"
+    "Kulüpler: 5. seviyeden sonra kulübünü kur, arkadaşlarını davet et, haftalık yarışa katıl",
+    "Hediye: marketten seçtiğin ürünü notunla arkadaşına gönder",
+    "Kazanma dansları: kazanınca avatarın oynar, ikisi ücretsiz sekizi markette"
   ],
   "old": [
+    {
+      "v": "2.8",
+      "n": "Düello, 4 ve 8 kişilik turnuva, blöf modu"
+    },
     {
       "v": "2.7",
       "n": "Soru paketleri, televizyon ekranı ve sunucu sesi"

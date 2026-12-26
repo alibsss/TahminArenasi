@@ -50,3 +50,8 @@ export const PAKET_MIN = 5, PAKET_MAX = 50, PAKET_SAYI = 20, RENKLER = ["mor", "
 
 /* ---------- düello, turnuva, blöf ---------- */
 export const DUELLO_GOLD = 30, DUELLO_GUN = 3, DUELLO_SURE = 864e5, KUPA_GOLD = { 4: [100], 8: [200, 75] }, KUPA_BEKLE = 60_000, BLOF_BAS = 10, BLOF_KOY = [1, 2, 3];
+
+/* ---------- hediye ve kulüp ---------- */
+export const HEDIYE_SV = 3, HEDIYE_GUN = 7, HEDIYE_NOT = ["Sana çok yakışır!", "İyi ki varsın!", "Doğum günün kutlu olsun!", "Tebrikler, hak ettin!", "Bir sonraki maç benim!", "Teşekkür ederim!", "Güle güle kullan!", "Seninle oynamak çok keyifli!"];
+export const KULUP_SV = 5, KULUP_FIYAT = 200, KULUP_UYE = 20, KULUP_ODUL = 50;
+export const AMBLEM = { kalkan: "Kalkan", aslan: "Aslan", kartal: "Kartal", kurt: "Kurt", ejderha: "Ejderha", kaplan: "Kaplan", yildiz: "Yıldız", alev: "Alev", simsek: "Şimşek", tac: "Taç", elmas: "Elmas", roket: "Roket" };

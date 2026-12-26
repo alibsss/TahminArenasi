@@ -614,7 +614,7 @@ export function claimHost(r, tok, online) {
 }
 
 /** Bir cihazın görebileceği durum. Açıklanmamış cevap ve tahminler asla gönderilmez. */
-const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0, un: p.prof?.un ?? null, sv: p.prof?.sv ?? 1, tac: p.prof?.tac ?? 0, rz: p.prof?.rz ?? 0, pid: p.local ? null : p.prof?.pid ?? null });
+const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0, un: p.prof?.un ?? null, sv: p.prof?.sv ?? 1, tac: p.prof?.tac ?? 0, rz: p.prof?.rz ?? 0, kb: p.prof?.kb ?? null, dn: p.prof?.dn ?? "dn00", pid: p.local ? null : p.prof?.pid ?? null });
 export function view(r, tok, bankById, online, now, tv = 0) {
   const g = r.game, s = r.settings;
   const v = {
