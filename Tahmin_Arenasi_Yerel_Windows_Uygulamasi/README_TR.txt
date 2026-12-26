@@ -38,3 +38,9 @@ GÜNCELLEME NOTLARI – 25.12.2026 (1.6.0)
 - Yılbaşı paketi (15 Ocak'a kadar), tepki paketleri, arkadaş listesi ve unvanlar.
 - Çok oyunculu odalarda resimli sorular ve maç tepkileri.
 - Sorulardaki İngilizce ülke adları Türkçeleştirildi.
+
+GÜNCELLEME NOTLARI – 26.12.2026 (1.7.0)
+- Seviye sistemi: ortak hesapta 50 seviye, her seviyede 25 altın, satılmayan 5 özel çerçeve.
+- Giriş ekranında günlük görevler ve giriş ödülü.
+- Arkadaş karnesi: kim kaç kez önde bitirdi, tam isabetler, son 5 maç.
+- 347 yeni soru: Futbol, Yemek, Sinema ve Uzay. Eski sorular ve kayıtlar korunur.

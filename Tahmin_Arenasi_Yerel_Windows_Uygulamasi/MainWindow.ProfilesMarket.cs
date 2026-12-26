@@ -15,10 +15,10 @@ public partial class MainWindow
     readonly string profilesPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "player_profiles.json");
     readonly Dictionary<string, PlayerProfile> profiles = new(StringComparer.OrdinalIgnoreCase);
     Border? activeProfileCard;
-    sealed record MarketItem(string Id, string Name, string Icon, int Price, string Kind, string? Back = null, bool Retired = false, bool NewYear = false);
+    sealed record MarketItem(string Id, string Name, string Icon, int Price, string Kind, string? Back = null, bool Retired = false, bool NewYear = false, int Level = 0);
     /// <summary>Yılbaşı paketi 15 Ocak gece yarısına kadar satılır; alanlarda kalır.</summary>
     static readonly DateTime NewYearEnd = new(2027, 1, 15, 21, 0, 0, DateTimeKind.Utc);
-    static bool OnSale(MarketItem x) => !x.Retired && (!x.NewYear || DateTime.UtcNow < NewYearEnd);
+    static bool OnSale(MarketItem x) => !x.Retired && x.Level == 0 && (!x.NewYear || DateTime.UtcNow < NewYearEnd);
     sealed record MarketSet(string Id, string Name, string[] Items);
     const int SetGold = 500;
 
@@ -100,6 +100,12 @@ public partial class MainWindow
         new("fr41", "Işıklı Çam", "🎄", 700, "frame", NewYear: true),
         new("ef41", "Kar Yağışı", "❄", 400, "effect", NewYear: true),
         new("ef42", "Havai Fişek", "✦", 900, "effect", NewYear: true),
+        // Seviye ödülleri: satılmaz, ortak hesapta o seviyeye ulaşınca verilir.
+        new("fr51", "Bronz Yıldız", "★", 0, "frame", Level: 10),
+        new("fr52", "Gümüş Kanat", "★", 0, "frame", Level: 20),
+        new("fr53", "Altın Defne", "★", 0, "frame", Level: 30),
+        new("fr54", "Kristal Taht", "★", 0, "frame", Level: 40),
+        new("fr55", "Arena Efsanesi", "★", 0, "frame", Level: 50),
         new("tp01", "Eğlence Paketi", "🤪", 200, "react"),
         new("tp02", "Ateşli Paket", "🔥", 300, "react"),
         new("tp03", "Hazır Sözler", "💬", 350, "react"),
@@ -295,6 +301,7 @@ public partial class MainWindow
         public string? SrvEf { get; set; }
         public string? SrvPhoto { get; set; }
         public string? Title { get; set; }                 // çok oyunculu odalarda kazanılan unvan
+        public int Level { get; set; }                     // ortak hesabın seviyesi
         public bool PhotoDirty { get; set; }
         public HashSet<string> ClaimedSets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> Owned { get; set; } = new(StringComparer.OrdinalIgnoreCase);

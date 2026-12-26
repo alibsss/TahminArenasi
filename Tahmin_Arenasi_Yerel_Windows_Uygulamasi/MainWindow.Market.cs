@@ -33,11 +33,11 @@ public partial class MainWindow
     string? marketPlayer;
 
     static MarketItem? FindItem(string? id) => MarketCatalog.FirstOrDefault(x => x.Id == id);
-    static bool Owns(PlayerProfile p, MarketItem x) => (x.Price == 0 && !x.Retired) || p.Owned.Contains(x.Id);
+    static bool Owns(PlayerProfile p, MarketItem x) => (x.Price == 0 && !x.Retired && x.Level == 0) || p.Owned.Contains(x.Id);
     static bool Wears(PlayerProfile p, MarketItem x) => x.Kind == "avatar" ? p.AvatarId == x.Id && string.IsNullOrWhiteSpace(p.CustomAvatarPath) : x.Kind == "frame" ? p.FrameId == x.Id : p.EffectId == x.Id;
     int GoldOf(string name) => playerBalances.TryGetValue(name, out var b) ? b : 200;
     static string Gold(int n) => n.ToString("N0", Tr) + " altın";
-    static (string Name, string Color) RarityOf(MarketItem x) => x.Price <= 0 ? ("Ücretsiz", "#AAB6CC") : x.Price <= 250 ? ("Yaygın", "#AAB6CC") : x.Price <= 450 ? ("Alışılmadık", "#75DDAA")
+    static (string Name, string Color) RarityOf(MarketItem x) => x.Level > 0 ? ($"{x.Level}. seviye ödülü", "#FFCA4B") : x.Price <= 0 ? ("Ücretsiz", "#AAB6CC") : x.Price <= 250 ? ("Yaygın", "#AAB6CC") : x.Price <= 450 ? ("Alışılmadık", "#75DDAA")
         : x.Price <= 700 ? ("Nadir", "#62D6FF") : x.Price <= 1000 ? ("Destansı", "#C3A5FF") : ("Efsanevi", "#FFCA4B");
 
     static BitmapImage? Kozmetik(string id)
@@ -176,7 +176,7 @@ public partial class MainWindow
             case "vitrin": RenderShowcase(body, name, p); break;
             default:
                 var grid = new WrapPanel { Margin = new Thickness(0, 0, -12, 0) };
-                foreach (var x in MarketCatalog.Where(x => x.Kind == marketTab && (OnSale(x) || p.Owned.Contains(x.Id))).OrderBy(x => !x.NewYear || !OnSale(x)).ThenBy(x => x.Retired).ThenBy(x => x.Price)) grid.Children.Add(ItemCard(name, p, x));
+                foreach (var x in MarketCatalog.Where(x => x.Kind == marketTab && (OnSale(x) || x.Level > 0 || p.Owned.Contains(x.Id))).OrderBy(x => x.Level).ThenBy(x => !x.NewYear || !OnSale(x)).ThenBy(x => x.Retired).ThenBy(x => x.Price)) grid.Children.Add(ItemCard(name, p, x));
                 body.Children.Add(grid); break;
         }
         Mount(body, "market|" + marketTab + "|" + marketPlayer);
@@ -205,8 +205,8 @@ public partial class MainWindow
         var s = new StackPanel(); card.Child = s; s.Children.Add(Preview(p, x, 150));
         s.Children.Add(MText(x.Name, 15, "#FFFFFF", true, 9)); s.Children.Add(MText(x.Retired ? "Satıştan kalktı" : x.NewYear ? OnSale(x) ? "15 Ocak'a kadar" : "Yılbaşı 2027" : rn, 12, rc, true, 1));
         var act = owned ? MarketButton(worn ? "Kullanılıyor" : "Kullan", worn ? "ok" : "on", x.Name + (worn ? ", kullanılıyor" : ", kullan"))
-                        : MarketButton(PriceRow(x), "gold", x.Name + ", " + Gold(x.Price) + ", satın al");
-        act.Margin = new Thickness(0, 9, 0, 0); act.IsEnabled = !worn; act.Click += (_, _) => { if (owned) Wear(name, x); else if (Buy(name, new[] { x })) Wear(name, x); }; s.Children.Add(act);
+                        : x.Level > 0 ? MarketButton($"{x.Level}. seviyede açılır", "plain", x.Name + $", {x.Level}. seviyede açılır") : MarketButton(PriceRow(x), "gold", x.Name + ", " + Gold(x.Price) + ", satın al");
+        act.Margin = new Thickness(0, 9, 0, 0); act.IsEnabled = !worn && (owned || x.Level == 0); act.Click += (_, _) => { if (owned) Wear(name, x); else if (Buy(name, new[] { x })) Wear(name, x); }; s.Children.Add(act);
         var look = MarketButton("Önizle", "plain", x.Name + ", önizle"); look.Margin = new Thickness(0, 7, 0, 0); look.Click += (_, _) => TryRoom(name, x.Id); s.Children.Add(look);
         return card;
     }
@@ -378,17 +378,17 @@ public partial class MainWindow
             side.Children.Add(MText("Deneme Odası", 24, "#FFFFFF", true)); side.Children.Add(MText("Burada denemek kullandığın eşyaları değiştirmez.", 13, "#C6D2F2", false, 2));
             foreach (var (kind, label) in new[] { ("avatar", "Avatar"), ("frame", "Çerçeve"), ("effect", "Efekt") })
             {
-                var list = MarketCatalog.Where(x => x.Kind == kind && (OnSale(x) || p.Owned.Contains(x.Id))).ToList(); string cur = kind == "avatar" ? av : kind == "frame" ? fr : ef; int i = list.FindIndex(x => x.Id == cur); var x = list[Math.Max(0, i)];
+                var list = MarketCatalog.Where(x => x.Kind == kind && (OnSale(x) || x.Level > 0 || p.Owned.Contains(x.Id))).ToList(); string cur = kind == "avatar" ? av : kind == "frame" ? fr : ef; int i = list.FindIndex(x => x.Id == cur); var x = list[Math.Max(0, i)];
                 var plate = Plate("#3A4A78", 10); plate.Margin = new Thickness(0, 12, 0, 0); var row = new DockPanel(); plate.Child = row;
                 void Move(int d) { var n = list[((i < 0 ? 0 : i) + d + list.Count) % list.Count].Id; if (kind == "avatar") { av = n; photo = null; } else if (kind == "frame") fr = n; else ef = n; Draw(); }
                 var prev = MarketButton("‹", "plain", "Önceki " + label); prev.FontSize = 20; prev.Padding = new Thickness(13, 2, 13, 5); prev.Click += (_, _) => Move(-1); DockPanel.SetDock(prev, Dock.Left); row.Children.Add(prev);
                 var next = MarketButton("›", "plain", "Sonraki " + label); next.FontSize = 20; next.Padding = new Thickness(13, 2, 13, 5); next.Click += (_, _) => Move(1); DockPanel.SetDock(next, Dock.Right); row.Children.Add(next);
                 var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; var t = MText(kind == "avatar" && photo != null ? "Kendi fotoğrafın" : x.Name, 15, "#FFFFFF", true); t.TextAlignment = TextAlignment.Center; mid.Children.Add(t);
-                var st = MText(label + ", " + (Owns(p, x) ? "sende var" : Gold(x.Price)), 12, Owns(p, x) ? "#7DF0DC" : "#FFDD85", true); st.TextAlignment = TextAlignment.Center; mid.Children.Add(st); row.Children.Add(mid); side.Children.Add(plate);
+                var st = MText(label + ", " + (Owns(p, x) ? "sende var" : x.Level > 0 ? $"{x.Level}. seviyede açılır" : Gold(x.Price)), 12, Owns(p, x) ? "#7DF0DC" : "#FFDD85", true); st.TextAlignment = TextAlignment.Center; mid.Children.Add(st); row.Children.Add(mid); side.Children.Add(plate);
             }
             var worn = new[] { av, fr, ef }.Select(i => FindItem(i)).OfType<MarketItem>().ToList(); var missing = worn.Where(x => !Owns(p, x)).ToList();
-            var go = missing.Count > 0 ? MarketButton($"Eksikleri al ve kullan: {Gold(missing.Sum(x => x.Price))}", "gold") : MarketButton("Bu görünümü kullan", "on");
-            go.MinHeight = 48; go.FontSize = 15; go.Margin = new Thickness(0, 18, 0, 0);
+            var locked = missing.FirstOrDefault(x => x.Level > 0); var go = locked != null ? MarketButton($"{locked.Name} {locked.Level}. seviyede açılır", "plain") : missing.Count > 0 ? MarketButton($"Eksikleri al ve kullan: {Gold(missing.Sum(x => x.Price))}", "gold") : MarketButton("Bu görünümü kullan", "on");
+            go.IsEnabled = locked == null; go.MinHeight = 48; go.FontSize = 15; go.Margin = new Thickness(0, 18, 0, 0);
             go.Click += (_, _) => { if (missing.Count > 0 && !Buy(name, missing)) return; foreach (var x in worn) if (x.Kind != "avatar" || photo == null) { if (!Wears(p, x)) RecordWear(name, x); SetWorn(p, x); } SaveProfiles(); dlg.Close(); ShowMarket(); _ = Sync(name); }; side.Children.Add(go);
             var close = MarketButton("Kapat", "plain"); close.IsCancel = true; close.Margin = new Thickness(0, 8, 0, 0); close.Click += (_, _) => dlg.Close(); side.Children.Add(close);
             dlg.Content = g;

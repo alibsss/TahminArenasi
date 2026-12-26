@@ -85,7 +85,7 @@ public partial class MainWindow
         if (name == null) { RenderFirstPlayer(body); Mount(body, "giris"); return; }
 
         var me = new StackPanel { Orientation = Orientation.Horizontal }; me.Children.Add(Portrait(EnsureProfile(name), 50));
-        var mt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) }; mt.Children.Add(MText(name, 15, "#FFFFFF", true)); if (TitleText(EnsureProfile(name).Title, 11) is { } un) mt.Children.Add(un); mt.Children.Add(MText(IsLinked(name) ? serverUp == false ? "Ortak hesap, çevrimdışı" : "Ortak hesap" : "Hesabım", 12, IsLinked(name) && serverUp != false ? "#7DF0DC" : "#C6D2F2")); me.Children.Add(mt);
+        var mt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) }; mt.Children.Add(NameLevel(name, EnsureProfile(name).Level)); if (TitleText(EnsureProfile(name).Title, 11) is { } un) mt.Children.Add(un); mt.Children.Add(MText(IsLinked(name) ? serverUp == false ? "Ortak hesap, çevrimdışı" : "Ortak hesap" : "Hesabım", 12, IsLinked(name) && serverUp != false ? "#7DF0DC" : "#C6D2F2")); me.Children.Add(mt);
         var acc = MarketButton(me, "plain", "Hesabım"); acc.Padding = new Thickness(8, 2, 14, 2); acc.Margin = new Thickness(12, 0, 0, 0); acc.Click += (_, _) => ShowAccount(name); DockPanel.SetDock(acc, Dock.Right); top.Children.Add(acc);
         var purse = Purse(name); DockPanel.SetDock(purse, Dock.Right); top.Children.Add(purse);
 
@@ -98,6 +98,7 @@ public partial class MainWindow
         cards.Children.Add(ModeCard("Çok oyunculu", "Oda kur ya da kodla gir. Arkadaşların telefondan veya bilgisayardan katılır.", "Çok oyunculu oyna", "ef11",
             Pair(("av11", "fr20", 160, new Thickness(-240, 22, 0, 0)), ("av21", "fr30", 160, new Thickness(240, 22, 0, 0)), ("av24", "fr02", 190, new Thickness(0))), () => ShowMulti(null)));
 
+        body.Children.Add(DailyCard(name));
         var nav = new UniformGrid { Columns = 3, Margin = new Thickness(-6, 18, -6, 0) }; body.Children.Add(nav);
         foreach (var (t, go) in new (string, Action)[] { ("Tahmin Market", ShowMarket), ("Liderlik", ShowLeaderboard), ("Ayarlar", ShowSettings) })
         { var b = MarketButton(t, "plain"); b.MinHeight = 54; b.FontSize = 16; b.Margin = new Thickness(6, 0, 6, 0); b.Click += (_, _) => go(); nav.Children.Add(b); }
@@ -272,7 +273,7 @@ public partial class MainWindow
     FrameworkElement FriendRow(Friend x, string note, params (string Text, Action Go)[] acts)
     {
         var d = new DockPanel { Margin = new Thickness(0, 10, 0, 0) }; d.Children.Add(Portrait(x.Av, x.Fr, 58));
-        foreach (var (t, go) in acts.Reverse()) { var b = MarketButton(t, t == "Reddet" ? "plain" : "gold", x.Name + ", " + t); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(8, 0, 0, 0); b.Click += (_, _) => go(); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
-        var s = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; s.Children.Add(MText(x.Name, 15, "#FFFFFF", true)); if (TitleText(x.Un) is { } u) s.Children.Add(u); s.Children.Add(MText(note, 13, x.On ? "#7DF0DC" : "#C6D2F2")); d.Children.Add(s); return d;
+        foreach (var (t, go) in acts.Reverse().Prepend(("Karne", (Action)(() => ShowCard(x)))).Where(a => a.Item1 != "Karne" || !acts.Any(b => b.Text == "Kabul et"))) { var b = MarketButton(t, t is "Reddet" or "Karne" ? "plain" : "gold", x.Name + ", " + t); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(8, 0, 0, 0); b.Click += (_, _) => go(); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+        var s = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; s.Children.Add(NameLevel(x.Name, x.Sv)); if (TitleText(x.Un) is { } u) s.Children.Add(u); s.Children.Add(MText(note, 13, x.On ? "#7DF0DC" : "#C6D2F2")); d.Children.Add(s); return d;
     }
 }

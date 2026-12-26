@@ -64,7 +64,7 @@ try {
   $p = Get-Data "player_profiles.json"; Same "eski avatar korunuyor" $p.ALİ.AvatarId "av20"; Same "eski ürün sayısı korunuyor" @($p.ALİ.Owned).Count 6
   Click "Tahmin Market"; [void](Find-El "Günün vitrini"); Start-Sleep 1; Shot "02-vitrin"
   Click "Avatarlar"; [void](Find-El "Kristal, kullanılıyor"); Shot "03-avatarlar"
-  Click "Çerçeveler"; Shot "04-cerceveler"
+  Click "Çerçeveler"; [void](Find-El "Bronz Yıldız, 10. seviyede açılır"); Shot "04-cerceveler"
   Click "Efektler"; Shot "05-efektler"
 
   # Vazgeçince hiçbir şey değişmemeli
@@ -132,6 +132,11 @@ try {
   (Find-El "Taşıma kodu" 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($m.code); Click "Hesabı bağla"; Start-Sleep 4; Shot "24-hesap"; Click "Kapat"
   $w2 = (Get-Data "player_wallets.json").ALİ; Same "hesaplar birleşti" $w2 ($w + $m.gold - [Math]::Min(200, $m.gold)); $pp = (Get-Data "player_profiles.json").ALİ
   if (@($pp.Owned) -notcontains "fr22" -or @($pp.Owned) -notcontains "av11" -or @($pp.Owned) -notcontains "av20") { throw "Birleşince eşya eksildi" }; Same "satın alınmış avatar korundu" $pp.AvatarId "av11"; Write-Host "GEÇTİ: iki hesabın eşyaları birlikte"
+  # 1.7: telefonla gerçek maç, seviye, karne, günlük ödül
+  $tok = (Get-Data "player_profiles.json").ALİ.Token; $g = Phone mac $tok; Same "karnede bir maç" $g.n 1; if ($g.puan -lt 20) { throw "Seviye puanı yazılmadı" }; Write-Host "GEÇTİ: seviye puanı $($g.puan)"
+  Click "Çok oyunculu oyna"; Click "TELEFON, Karne"; [void](Find-El "Birlikte 1 maç. Galibiyet, maçı onun önünde bitirmendir."); Shot "24b-karne"; Click "Kapat"; Click "← Geri"
+  Click "Oyuncu OKTAY"; Click "Oyuncu ALİ"; Start-Sleep 3; Same "maçtan sonra bakiye" (Get-Data "player_wallets.json").ALİ $g.gold; Shot "24c-gorevler"
+  Click "Giriş ödülü, ödülü al"; Start-Sleep 3; Same "giriş ödülü bir kez" (Get-Data "player_wallets.json").ALİ ($g.gold + 10); [void](Find-El "Alındı"); Shot "24d-odul"; Same "sunucuda da aynı" (Phone bak $tok).gold ($g.gold + 10)
   Click "Ayarlar"; Shot "25-ayarlar"; Click "← ANA MENÜ"; Start-Sleep 1; Shot "26-giris-son"
   $log = Join-Path $env:LOCALAPPDATA "TahminArenasi\startup-error.log"; if (Test-Path $log) { Get-Content $log; throw "Oyun hata kaydı yazdı" }
   $proc.Refresh(); Write-Host ("Bellek: {0:N0} MB" -f ($proc.WorkingSet64 / 1MB)); Write-Host "Bütün denemeler geçti."

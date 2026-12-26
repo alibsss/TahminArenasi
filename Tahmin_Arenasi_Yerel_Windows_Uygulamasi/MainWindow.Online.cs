@@ -52,13 +52,20 @@ public partial class MainWindow
     sealed class Account
     {
         public string? Error { get; set; } public string? Token { get; set; } public string? Code { get; set; }
-        public string Pid { get; set; } = ""; public int Gold { get; set; } public string Av { get; set; } = ""; public string Fr { get; set; } = ""; public string Ef { get; set; } = ""; public string? Photo { get; set; } public string? Un { get; set; }
+        public string Pid { get; set; } = ""; public int Gold { get; set; } public string Av { get; set; } = ""; public string Fr { get; set; } = ""; public string Ef { get; set; } = ""; public string? Photo { get; set; } public string? Un { get; set; } public int Sv { get; set; } public LevelInfo? Puan { get; set; } public Daily? Gun { get; set; } public int Odul { get; set; }
         public List<string> Rewards { get; set; } = new(); public List<string> Owned { get; set; } = new(); public List<string> Ach { get; set; } = new(); public List<Rejected> No { get; set; } = new();
     }
+    sealed class LevelInfo { public int L { get; set; } public int Cur { get; set; } public int Need { get; set; } }
+    sealed class DailyTask { public string Id { get; set; } = ""; public string N { get; set; } = ""; public int V { get; set; } public int Goal { get; set; } public int Z { get; set; } public int Gold { get; set; } public bool Ok { get; set; } public bool Al { get; set; } }
+    sealed class LoginGift { public int Gun { get; set; } public int Gold { get; set; } public bool Al { get; set; } public List<int> Liste { get; set; } = new(); }
+    sealed class Daily { public List<DailyTask> Gorev { get; set; } = new(); public DailyTask Hep { get; set; } = new(); public LoginGift Giris { get; set; } = new(); public long Kalan { get; set; } }
+    sealed class CardGame { public long T { get; set; } public int Ben { get; set; } public int O { get; set; } public string W { get; set; } = ""; }
+    sealed class FriendCard { public int N { get; set; } public int Ben { get; set; } public int O { get; set; } public int TamBen { get; set; } public int TamO { get; set; } public List<CardGame> Son { get; set; } = new(); }
+    sealed class FriendCardReply { public string? Error { get; set; } public FriendCard? Karne { get; set; } }
     sealed class OpenRoom { public string Code { get; set; } = ""; public string Title { get; set; } = ""; public int N { get; set; } public string Phase { get; set; } = ""; public RoomLook? Look { get; set; } }
     sealed class RoomLook { public string? Av { get; set; } public string? Fr { get; set; } }
     sealed class RoomList { public List<OpenRoom> Rooms { get; set; } = new(); }
-    sealed class Friend { public string Pid { get; set; } = ""; public string Name { get; set; } = ""; public string? Un { get; set; } public string Av { get; set; } = "av07"; public string Fr { get; set; } = "fr00"; public bool On { get; set; } public string? Room { get; set; } }
+    sealed class Friend { public string Pid { get; set; } = ""; public int Sv { get; set; } public string Name { get; set; } = ""; public string? Un { get; set; } public string Av { get; set; } = "av07"; public string Fr { get; set; } = "fr00"; public bool On { get; set; } public string? Room { get; set; } }
     sealed class FriendList { public string? Error { get; set; } public string? Msg { get; set; } public string Code { get; set; } = ""; public List<Friend> List { get; set; } = new(); public List<Friend> Gelen { get; set; } = new(); public List<Friend> Davet { get; set; } = new(); }
     static readonly Dictionary<string, (string Name, string Color)> Titles = new() { ["firtina"] = ("FIRTINA", "#5FD0FF"), ["yenilmez"] = ("YENİLMEZ", "#FF9A4A"), ["efsane"] = ("EFSANE", "#FFCA4B"), ["kahin"] = ("KÂHİN", "#C39BFF"), ["zihin"] = ("ZİHİN OKUYUCU", "#FF8BE0"), ["yilbasi"] = ("YILBAŞI YILDIZI", "#8DFFB0") };
     TextBlock? TitleText(string? id, double size = 12) => id != null && Titles.TryGetValue(id, out var t) ? MText(t.Name, size, t.Color, true) : null;
@@ -130,8 +137,8 @@ public partial class MainWindow
     async Task<bool> Adopt(string name, PlayerProfile p, Account a)
     {
         string before = Print();
-        string Print() => GoldOf(name) + "|" + p.AvatarId + p.FrameId + p.EffectId + p.CustomAvatarPath + p.Owned.Count + p.Title + "|" + (playerRewards.TryGetValue(name, out var l) ? string.Join(",", l) : "");
-        playerBalances[name] = a.Gold; p.Title = a.Un;
+        string Print() => GoldOf(name) + "|" + p.AvatarId + p.FrameId + p.EffectId + p.CustomAvatarPath + p.Owned.Count + p.Title + DayKey(name) + p.Level + "|" + (playerRewards.TryGetValue(name, out var l) ? string.Join(",", l) : "");
+        playerBalances[name] = a.Gold; p.Title = a.Un; if (a.Sv > 0) p.Level = a.Sv; accounts[name] = a; accountAt = DateTime.UtcNow;
         var kept = p.Owned.Where(x => x is "av00" or "fr00" or "ef00" || FindItem(x) is { Retired: true }).ToList();
         p.Owned.Clear(); foreach (var x in kept.Concat(a.Owned)) p.Owned.Add(x);
         // Sunucudaki seçim değiştiyse (telefondan değiştirilmişse) buraya da geçer; satıştan kalkan eski ürünler yalnızca burada durur.
@@ -172,7 +179,7 @@ public partial class MainWindow
         var w = new Window { Title = "Hesabım", Width = 560, SizeToContent = SizeToContent.Height, Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Background = BrushFrom("#121A36") };
         var s = new StackPanel { Margin = new Thickness(26, 20, 26, 24) }; w.Content = s;
         var head = new StackPanel { Orientation = Orientation.Horizontal }; head.Children.Add(Portrait(EnsureProfile(name), 104));
-        var t = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; t.Children.Add(Head(name, 26)); t.Children.Add(MText(Gold(GoldOf(name)), 16, "#FFDD85", true, 2)); if (TitleText(EnsureProfile(name).Title, 14) is { } tt) t.Children.Add(tt); head.Children.Add(t); s.Children.Add(head);
+        var t = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; t.Children.Add(Head(name, 26)); t.Children.Add(MText(Gold(GoldOf(name)), 16, "#FFDD85", true, 2)); if (TitleText(EnsureProfile(name).Title, 14) is { } tt) t.Children.Add(tt); head.Children.Add(t); s.Children.Add(head); if (LevelBar(name) is { } bar) s.Children.Add(bar);
         var note = MText(IsLinked(name) ? "Bu oyuncunun altını ve eşyaları ortak hesapta. Çok oyunculu odalarda da aynıları kullanılır." : "Bu oyuncu şu an yalnızca bu bilgisayarda. Çok oyunculuya ilk girişte ortak hesabı kendiliğinden açılır.", 14, "#D6DEF6", false, 12); s.Children.Add(note);
 
         s.Children.Add(MText("Telefondaki hesabı bağla", 17, "#FFFFFF", true, 20));
