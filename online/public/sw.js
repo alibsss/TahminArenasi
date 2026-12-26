@@ -1,6 +1,6 @@
 // Uygulama kabuğu: önce ağ, ağ yoksa son kopya. Oda verisi (/api) hiç önbelleğe alınmaz.
-const CACHE = "arena-online-v9";
-const SHELL = ["/", "/style.css", "/app.js", "/qrcode.mjs", "/avatars.js", "/catalog.js", "/fx.js", "/icons/logo.svg", "/fonts/paytone-one-latin-400-normal.woff2", "/fonts/paytone-one-latin-ext-400-normal.woff2", "/manifest.webmanifest", "/icons/icon-192.png",
+const CACHE = "arena-online-v10";
+const SHELL = ["/", "/style.css", "/app.js", "/qrcode.mjs", "/avatars.js", "/catalog.js", "/fx.js", "/ilerleme.js", "/icons/logo.svg", "/fonts/paytone-one-latin-400-normal.woff2", "/fonts/paytone-one-latin-ext-400-normal.woff2", "/manifest.webmanifest", "/icons/icon-192.png",
   "/fonts/rubik-latin-wght-normal.woff2", "/fonts/rubik-latin-ext-wght-normal.woff2",
   "/sounds/lock.wav", "/sounds/reveal.wav", "/sounds/countdown.wav"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
@@ -22,5 +22,22 @@ self.addEventListener("fetch", (e) => {
       if (hit) return hit;
       throw err;
     }
+  })());
+});
+// Uygulama kapalıyken gelen bildirim. Uygulama ekrandaysa bildirim yerine uygulama içi pencere açılır (iPhone her zaman bildirim ister).
+self.addEventListener("push", (e) => e.waitUntil((async () => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).filter((c) => c.visibilityState === "visible");
+  for (const c of open) c.postMessage({ push: true });
+  if (open.length && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return;
+  await self.registration.showNotification(d.t || "Tahmin Arenası", { body: d.m || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: d.tag, renotify: !!d.tag, data: { u: d.u || "/" }, lang: "tr" });
+})()));
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const u = e.notification.data?.u || "/";
+  e.waitUntil((async () => {
+    const [c] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (!c) return self.clients.openWindow(u);
+    await c.focus().catch(() => {}); c.postMessage({ git: u });
   })());
 });

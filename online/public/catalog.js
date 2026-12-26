@@ -31,6 +31,8 @@ const F = [
   ["fr28", "Efsanevi Kraliyet", 1450],
   ["fr41", "Işıklı Çam", 700, 1],
 ];
+/** Seviye ödülü çerçeveler: satılmaz, sv seviyesine ulaşınca verilir. */
+const LF = [["fr51", "Bronz Yıldız", 10], ["fr52", "Gümüş Kanat", 20], ["fr53", "Altın Defne", 30], ["fr54", "Kristal Taht", 40], ["fr55", "Arena Efsanesi", 50]];
 const EF = [
   ["ef00", "Efekt Yok", 0, null],
   ["ef01", "Alev", 500, { k: "rise", c: ["#ff4d1f", "#ff9a32", "#ffd34d"], n: 110, size: 9, bg: "#4a1006" }],
@@ -77,7 +79,7 @@ export const ITEMS = [
   ...F.map(([id, name, price, u]) => ({ id, kind: "fr", name, price, ...until(u) })),
   ...EF.map(([id, name, price, , u]) => ({ id, kind: "ef", name, price, ...until(u) })),
   ...TP.map(([id, name, price]) => ({ id, kind: "tp", name, price })),
-].sort((a, b) => a.price - b.price);
+].sort((a, b) => a.price - b.price).concat(LF.map(([id, name, sv]) => ({ id, kind: "fr", name, price: 0, sv })));
 export const FREE = { av: AVATARS.filter((a) => !a.price).map((a) => a.id) };
 
 export const rarity = (p) => (p <= 0 ? ["Ücretsiz", 0] : p <= 250 ? ["Yaygın", 1] : p <= 450 ? ["Alışılmadık", 2] : p <= 700 ? ["Nadir", 3] : p <= 1000 ? ["Destansı", 4] : ["Efsanevi", 5]);

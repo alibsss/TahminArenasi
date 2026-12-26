@@ -1,0 +1,110 @@
+// Hesap sunucusunu gerçek SQLite üzerinde, saati ileri alarak dener. Ağ kullanmaz.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { DatabaseSync } from "node:sqlite";
+registerHooks({ resolve: (s, c, n) => (s === "cloudflare:workers" ? { url: "data:text/javascript,export class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}", shortCircuit: true } : n(s, c)) });
+const { Arena } = await import("../src/arena.js");
+const { TASKS, level, need, pickTasks, quiet, XP } = await import("../public/ilerleme.js");
+const { encrypt, unb64, b64, validSub, sendPush, newKeys } = await import("../src/push.js");
+
+let T = Date.UTC(2026, 11, 26, 9); Date.now = () => T;                     // 12.00 Türkiye
+function make(db = new DatabaseSync(":memory:")) {
+  const x = { db, alarm: null, jobs: [] };
+  const sql = { exec(q, ...v) { if (!v.length && q.includes(";")) { db.exec(q); return { toArray: () => [] }; } const s = db.prepare(q); const r = /^\s*SELECT/i.test(q) ? s.all(...v) : (s.run(...v), []); return { toArray: () => r.map((o) => ({ ...o })) }; } };
+  x.a = new Arena({ waitUntil: (p) => x.jobs.push(p), storage: { sql, transactionSync(f) { db.exec("SAVEPOINT s"); try { const r = f(); db.exec("RELEASE s"); return r; } catch (e) { db.exec("ROLLBACK TO s"); throw e; } }, getAlarm: async () => x.alarm, setAlarm: async (t) => { x.alarm = t; } } }, {});
+  return x;
+}
+let n = 0; const A = "a".repeat(24), B = "b".repeat(24), C = "c".repeat(24);
+const row = (k, o = {}) => ({ k, pay: 0, count: 1, win: 0, points: 10, exact: 0, bet: 0, cats: [], real: true, resim: 0, rank: 1, ...o });
+const dost = (a, x, y) => { const code = a.friends(y, { name: "Y" }).code; a.friends(x, { act: "ekle", code, name: "X" }); a.friends(y, { act: "kabul", pid: a.me(x).pid }); };
+
+test("seviye eğrisi: 100 puan, her seviyede 25 fazlası, en çok 50", () => {
+  assert.deepEqual([level(0).l, level(99).l, level(100).l, level(224).l, level(225).l], [1, 1, 2, 2, 3]);
+  let s = 0; for (let l = 1; l < 50; l++) s += need(l); assert.equal(level(s - 1).l, 49); assert.equal(level(s).l, 50); assert.equal(level(9e9).l, 50);
+});
+test("maç puanı, seviye altını bir kez, gerçek olmayan maçta puan yok", () => {
+  const { a } = make(); a.ensure(A, "A"); a.ensure(B, "B"); a.sql.exec("UPDATE gun SET g='[]'"); const g0 = a.me(A).gold;
+  const rows = [row(A, { win: 1, rank: 0, exact: 5 }), row(B)]; const got = a.settle("m1", rows);
+  assert.ok(got[A].some((x) => x.startsWith("sv:"))); const m = a.me(A), xp = a.xp(A);
+  assert.ok(xp >= XP.mac + XP.birinci + 5 * XP.tam); assert.equal(a.settle("m1", rows), false); assert.equal(a.xp(A), xp); assert.equal(a.me(A).gold, m.gold); assert.ok(m.gold > g0);
+  a.settle("m2", [row(A, { real: false, win: 1, exact: 5 }), row(B, { real: false })]); assert.equal(a.xp(A), xp);
+  a.settle("m3", [row(A, { rank: undefined }), row(B, { rank: undefined })]); assert.equal(a.xp(A), xp);
+});
+test("eski oyuncu geçmişine göre başlar: çerçeve var, geçmiş seviye altını yok", () => {
+  const { a } = make(); a.ensure(A, "A"); a.sql.exec("UPDATE acc SET games=100, wins=40, exact=30, gold=777 WHERE k=?", A);
+  const m = a.me(A); assert.equal(m.sv, level(100 * 20 + 40 * 30 + 30 * 10).l); assert.ok(m.sv >= 10); assert.equal(m.gold, 777); assert.ok(m.owned.includes("fr51"));
+  assert.ok(a.buy(A, "fr55").error); assert.ok(a.equip(A, "fr55").error); assert.equal(a.equip(A, "fr51").fr, "fr51"); assert.equal(a.me(A).gold, 777);
+});
+test("atlanan seviyelerin çerçeveleri ve altını", () => {
+  const { a } = make(); a.ensure(A, "A"); const g = a.me(A).gold; let s = 0; for (let l = 1; l < 50; l++) s += need(l);
+  a.addXp(A, s); const m = a.me(A); assert.equal(m.sv, 50); assert.equal(m.gold, g + 49 * 25); assert.deepEqual(["fr51", "fr52", "fr53", "fr54", "fr55"].filter((x) => !m.owned.includes(x)), []);
+  a.addXp(A, 500); assert.equal(a.me(A).gold, g + 49 * 25);
+});
+test("görev seçimi: üç zorluk, dünkü yok, aynı sayaç iki kez yok, arkadaşsıza arkadaş görevi yok", () => {
+  let old = []; for (let i = 0; i < 3000; i++) { const t = pickTasks(old, i % 2 === 0), o = t.map((id) => TASKS.find((x) => x.id === id)); assert.deepEqual(o.map((x) => x.z), [0, 1, 2]); assert.equal(new Set(o.map((x) => x.k)).size, 3); assert.ok(!t.some((x) => old.includes(x))); if (i % 2) assert.ok(!t.includes("dost1")); old = t; }
+});
+test("görev ödülü bir kez alınır, bitmeyen alınmaz, gece yenilenir ve alınmayan ödül kaybolmaz", () => {
+  const { a } = make(); a.ensure(A, "A"); a.me(A);
+  a.sql.exec("UPDATE gun SET g=? WHERE k=?", JSON.stringify([{ id: "mac2", v: 0, ok: 0, al: 0 }, { id: "tam3", v: 0, ok: 0, al: 0 }, { id: "kazan2", v: 0, ok: 0, al: 0 }]), A);
+  assert.ok(a.odul(A, "mac2").error); assert.ok(a.odul(A, "hep").error); assert.ok(a.odul(A, "yok").error);
+  a.settle("x1", [row(A, { win: 1, exact: 1 }), row(B)]); const got = a.settle("x2", [row(A, { win: 1, exact: 2 }), row(B)]);
+  assert.deepEqual(got[A].filter((x) => x.startsWith("gorev")), ["gorev:mac2", "gorev:tam3", "gorev:kazan2"]);
+  const g = a.me(A).gold; assert.equal(a.odul(A, "mac2").gold, g + 20); const again = a.odul(A, "mac2"); assert.equal(again.gold, g + 20); assert.ok(again.tekrar && !again.odul);
+  assert.equal(a.odul(A, "hep").gold, g + 60); assert.equal(a.odul(A, "hep").gold, g + 60);
+  T = Date.UTC(2026, 11, 26, 20, 59, 59); assert.equal(a.me(A).gold, g + 60); const old = a.me(A).gun.gorev.map((x) => x.id);
+  T += 1000; const m = a.me(A); assert.equal(m.gold, g + 60 + 35 + 50, "alınmayan iki ödül gece hesaba geçti"); assert.ok(!m.gun.gorev.some((x) => old.includes(x.id) || x.v)); assert.equal(a.me(A).gold, g + 145);
+  T = Date.UTC(2026, 11, 26, 9);
+});
+test("giriş ödülü: 10 altınla başlar, 7. gün 100, gün kaçınca başa döner", () => {
+  const { a } = make(), T0 = T; a.ensure(A, "A"); const al = () => { const r = a.odul(A, "giris"); return r.odul ?? 0; };
+  const got = []; for (let i = 0; i < 8; i++) { got.push(al()); assert.equal(al(), 0); T += 864e5; } assert.deepEqual(got, [10, 15, 25, 35, 50, 70, 100, 10]);
+  al(); T += 2 * 864e5; const o = a.me(A); assert.equal(o.gun.giris.gun, 1); assert.equal(al(), 10); T = T0;
+});
+test("karne: yalnız arkadaşlar, iki taraftan doğru, son 5 maç, takım arkadaşı yenilmez", () => {
+  const { a } = make(); a.ensure(A, "A"); a.ensure(B, "B"); a.ensure(C, "C"); const pa = a.me(A).pid, pb = a.me(B).pid;
+  a.settle("k0", [row(A, { win: 1, rank: 0 }), row(B)]); assert.ok(a.friends(A, { act: "karne", pid: pb }).error); dost(a, A, B); assert.equal(a.friends(A, { act: "karne", pid: pb }).karne.n, 0, "eski maç uydurulmaz");
+  for (let i = 0; i < 6; i++) { T += 1000; a.settle("k1" + i, [row(A, { win: i < 4 ? 1 : 0, rank: i < 4 ? 0 : 1, exact: 1, points: 20 + i }), row(B, { win: i < 4 ? 0 : 1, rank: i < 4 ? 1 : 0, exact: 2 }), row(C, { rank: 2 })]); }
+  a.settle("k2", [row(A, { win: 1, rank: 0, team: 0 }), row(B, { win: 1, rank: 0, team: 0 })]); a.settle("k3", [row(A, { rank: 1 }), row(B, { rank: 1 })]);
+  const x = a.friends(A, { act: "karne", pid: pb }).karne, y = a.friends(B, { act: "karne", pid: pa }).karne;
+  assert.deepEqual([x.n, x.ben, x.o, x.tamBen, x.tamO], [8, 4, 2, 6, 12]); assert.deepEqual([y.n, y.ben, y.o, y.tamBen, y.tamO], [8, 2, 4, 12, 6]); assert.equal(x.son.length, 5); assert.deepEqual(x.son.slice(0, 3).map((s) => s.w), ["esit", "takim", "o"]); assert.equal(y.son[2].w, "ben"); assert.equal(x.son[2].ben, 25);
+  const f = a.friends(A, {}); assert.deepEqual(f.en, { cok: { pid: pb, n: 8 }, zor: { pid: pb, n: 2 }, yen: { pid: pb, n: 4 } }); assert.ok(a.friends(C, { act: "karne", pid: pa }).error);
+  // hesap taşınınca karne ve seviye gelir
+  const D = "d".repeat(24); a.ensure(D, ""); const xp = a.xp(A); a.merge(A, D); assert.equal(a.xp(D), xp); assert.equal(a.xp(A), 0); const z = a.friends(D, { act: "karne", pid: pb }).karne; assert.deepEqual([z.n, z.ben, z.o, z.son.length], [8, 4, 2, 5]);
+  a.friends(D, { act: "sil", pid: pb }); assert.ok(a.friends(D, { act: "karne", pid: pb }).error); assert.ok(a.friends(B, { act: "karne", pid: a.me(D).pid }).error); assert.equal(a.friends(D, {}).en.cok, null);
+});
+test("birleştirmede günün ödülü ikinci kez alınamaz", () => {
+  const { a } = make(); a.ensure(A, "A"); a.ensure(B, "B"); a.odul(A, "giris"); a.merge(A, B); assert.ok(a.odul(B, "giris").tekrar);
+});
+const phone = async () => { const k = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]), auth = crypto.getRandomValues(new Uint8Array(16)); return { k, auth, pub: new Uint8Array(await crypto.subtle.exportKey("raw", k.publicKey)) }; };
+/** Telefonun yaptığı çözme işi: RFC 8291 */
+async function open(p, body) {
+  const te = new TextEncoder(), salt = body.slice(0, 16), len = body[20], pub = body.slice(21, 21 + len), data = body.slice(21 + len), H = async (s, i, info, l) => new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: s, info }, await crypto.subtle.importKey("raw", i, "HKDF", false, ["deriveBits"]), l * 8));
+  const sec = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", pub, { name: "ECDH", namedCurve: "P-256" }, false, []) }, p.k.privateKey, 256));
+  const ikm = await H(p.auth, sec, Buffer.concat([te.encode("WebPush: info\0"), p.pub, pub]), 32), key = await crypto.subtle.importKey("raw", await H(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["decrypt"]);
+  const out = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: await H(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12) }, key, data)); assert.equal(out.at(-1), 2); return new TextDecoder().decode(out.slice(0, -1));
+}
+test("bildirim: şifre çözülür, imza geçerli, yabancı adrese gitmez", async () => {
+  const p = await phone(), sub = { ep: "https://fcm.googleapis.com/fcm/send/x", p256dh: b64(p.pub), auth: b64(p.auth) }; assert.equal(await open(p, await encrypt(sub, "Merhaba şğıİ")), "Merhaba şğıİ");
+  const K = await newKeys(); let req; const F = globalThis.fetch; globalThis.fetch = async (u, o) => { req = o; return { status: 201 }; };
+  assert.equal(await sendPush(sub, { t: "x" }, K, "https://ornek.dev"), 201); globalThis.fetch = F;
+  const [, h, c, s] = req.headers.authorization.match(/t=([^.]+)\.([^.]+)\.([^,]+), k=/); assert.equal(JSON.parse(Buffer.from(c, "base64url")).aud, "https://fcm.googleapis.com");
+  assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await crypto.subtle.importKey("raw", unb64(K.pub), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]), unb64(s), new TextEncoder().encode(`${h}.${c}`)));
+  const keys = { p256dh: sub.p256dh, auth: sub.auth }; for (const e of ["https://web.push.apple.com/a", "https://updates.push.services.mozilla.com/a", "https://db5p.notify.windows.com/a"]) assert.ok(validSub({ endpoint: e, keys }), e);
+  for (const e of ["http://fcm.googleapis.com/a", "https://ornek.com/a", "https://fcm.googleapis.com.ornek.com/a", "https://localhost/a", "x"]) assert.ok(!validSub({ endpoint: e, keys }), e); assert.ok(!validSub(null));
+});
+test("bildirim kuralları: 10 dakikada bir davet, kapatma, ölü abonelik, gece hatırlatma yok", async () => {
+  const x = make(), { a } = x, p = await phone(), sent = [], F = globalThis.fetch, T0 = T; let status = 201; globalThis.fetch = async (u, o) => { sent.push(JSON.parse(await open(p, o.body))); return { status }; };
+  const flush = async () => { while (x.jobs.length) await x.jobs.shift(); return sent.splice(0); };
+  try {
+    a.ensure(A, "ALİ"); a.ensure(B, "CAN"); await a.pushKey("https://ornek.dev"); assert.equal(await a.pushKey("x"), await a.pushKey("y"), "anahtar değişmez");
+    const s = { endpoint: "https://fcm.googleapis.com/fcm/send/b", keys: { p256dh: b64(p.pub), auth: b64(p.auth) } }; assert.deepEqual(a.abone(B, s), { davet: true, istek: true, gorev: false, cihaz: 1 }); assert.ok(a.abone(B, { ...s, endpoint: "https://ornek.com" }).error);
+    dost(a, A, B); let m = await flush(); assert.equal(m.length, 1); assert.equal(m[0].tag, "istek"); assert.match(m[0].m, /^X /);
+    const pb = a.me(B).pid; T += 80_000; assert.ok(a.friends(A, {}).list[0].bil, "çevrimdışı ama bildirimle çağrılabilir");
+    assert.equal(a.friends(A, { act: "davet", pid: pb, room: "ABCD" }).bildirim, "gitti"); m = await flush(); assert.equal(m[0].u, "/o/ABCD"); assert.equal(a.friends(A, { act: "davet", pid: pb, room: "ABCD" }).bildirim, "bekle"); assert.equal((await flush()).length, 0);
+    T += 6e5 + 1; a.bildir(B, { davet: false }); a.friends(A, { act: "davet", pid: pb, room: "ABCD" }); assert.equal((await flush()).length, 0, "kapatılan tür gitmez"); a.bildir(B, { davet: true });
+    a.bildir(B, { gorev: true }); await flush(); assert.equal(new Date(x.alarm).toISOString(), "2026-12-26T16:00:00.000Z"); T = x.alarm; x.alarm = null; await a.alarm(); m = await flush(); assert.equal(m.length, 1); assert.match(m[0].m, /3 görevin kaldı/); assert.equal(x.alarm, T + 864e5);
+    x.alarm = null; T += 60_000; await a.alarm(); assert.equal((await flush()).length, 0, "günde bir kez"); T = Date.UTC(2026, 11, 27, 20, 30); assert.ok(quiet(T)); x.alarm = null; await a.alarm(); assert.equal((await flush()).length, 0, "23.30’da gitmez"); assert.ok(!quiet(Date.UTC(2026, 11, 27, 6))); assert.ok(quiet(Date.UTC(2026, 11, 27, 5, 59)));
+    status = 410; a.friends(A, { act: "davet", pid: pb, room: "ABCD" }); await flush(); assert.equal(a.bildir(B, {}).cihaz, 0, "silinen uygulamanın aboneliği temizlenir");
+  } finally { globalThis.fetch = F; T = T0; }
+});

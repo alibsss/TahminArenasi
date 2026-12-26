@@ -1,0 +1,34 @@
+// Seviye ve günlük görev kuralları. Sunucu ve arayüz aynı kuralları buradan okur.
+export const MAX_LEVEL = 50, LEVEL_GOLD = 25;
+export const XP = { mac: 20, birinci: 30, tam: 10, gorev: 15 };
+/** l seviyesinden sonrakine geçmek için gereken puan: 100, 125, 150 … */
+export const need = (l) => 100 + 25 * (l - 1);
+export function level(xp) {
+  let l = 1; while (l < MAX_LEVEL && xp >= need(l)) xp -= need(l++);
+  return l === MAX_LEVEL ? { l, cur: 0, need: 0 } : { l, cur: xp, need: need(l) };
+}
+
+/** z: 0 kolay, 1 orta, 2 zor. k: sayılan şey. Aynı gün iki görev aynı şeyi saymaz. */
+export const TASK_GOLD = [20, 35, 50], ALL_GOLD = 40, LOGIN_GOLD = [10, 15, 25, 35, 50, 70, 100];
+export const TASKS = [
+  { id: "mac2", z: 0, k: "mac", goal: 2, n: "2 maç bitir" }, { id: "tepki5", z: 0, k: "tepki", goal: 5, n: "Maçta 5 tepki gönder" },
+  { id: "tam1", z: 0, k: "tam", goal: 1, n: "Bir soruyu tam bil" }, { id: "puan15", z: 0, k: "puan", goal: 15, n: "Maçlarda toplam 15 puan topla" },
+  { id: "tam3", z: 1, k: "tam", goal: 3, n: "3 soruyu tam bil" }, { id: "dost1", z: 1, k: "dost", goal: 1, n: "Bir arkadaşınla maç yap" }, { id: "resim1", z: 1, k: "resim", goal: 1, n: "Resimli bir soruyu tam bil" },
+  { id: "kazan1", z: 1, k: "kazan", goal: 1, n: "Bir maç kazan" }, { id: "mac3", z: 1, k: "mac", goal: 3, n: "3 maç bitir" },
+  { id: "kazan2", z: 2, k: "kazan", goal: 2, n: "2 maç kazan" }, { id: "tam5", z: 2, k: "tam", goal: 5, n: "5 soruyu tam bil" }, { id: "mac5", z: 2, k: "mac", goal: 5, n: "5 maç bitir" },
+  { id: "puan60", z: 2, k: "puan", goal: 60, n: "Maçlarda toplam 60 puan topla" }, { id: "resim2", z: 2, k: "resim", goal: 2, n: "Resimli 2 soruyu tam bil" },
+];
+/** Üç görev seçer: her zorluktan bir tane, dünkülerden farklı, aynı şeyi saymayan. */
+export function pickTasks(old, hasFriend, rnd = Math.random) {
+  const out = [];
+  for (const z of [2, 1, 0]) {
+    const l = TASKS.filter((t) => t.z === z && !old.includes(t.id) && !out.some((o) => o.k === t.k) && (t.k !== "dost" || hasFriend));
+    out.unshift(l[Math.floor(rnd() * l.length)]);
+  }
+  return out.map((t) => t.id);
+}
+/** Türkiye saatiyle gün (YYYY-AA-GG) ve saat. */
+export const trDay = (t = Date.now()) => new Date(t + 3 * 36e5).toISOString().slice(0, 10);
+export const trHour = (t = Date.now()) => new Date(t + 3 * 36e5).getUTCHours();
+/** Görev hatırlatması gece 23.00 ile sabah 09.00 arasında gitmez. */
+export const quiet = (t = Date.now()) => trHour(t) >= 23 || trHour(t) < 9;

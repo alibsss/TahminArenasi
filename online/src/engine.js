@@ -297,7 +297,7 @@ function reveal(r, bankById) {
     g.duel.n = (g.duel.n ?? 0) + 1;
     const top = given.filter((x) => x.rank === 0);
     if (top.length === 1) { g.duel.pts[top[0].id] = (g.duel.pts[top[0].id] ?? 0) + 1; top[0].pts = 1; if (s.mode === "birebir") g.score[top[0].id]++; }
-    for (const x of given) { const st = (g.stats[x.id] ??= { exact: 0, first: 0 }); if (x.d === 0) st.exact++; if (x.rank === 0) st.first++; }
+    for (const x of given) { const st = (g.stats[x.id] ??= { exact: 0, first: 0 }); if (x.d === 0) { st.exact++; if (q.img) st.resim = (st.resim ?? 0) + 1; } if (x.rank === 0) st.first++; }
   } else if (!g.tie) {
     const table = s.mode === "ozel" ? s.points : RANK;
     for (const x of given) {
@@ -312,7 +312,7 @@ function reveal(r, bankById) {
       x.pts = after - g.score[x.id];
       g.score[x.id] = after;
       const st = (g.stats[x.id] ??= { exact: 0, first: 0 });
-      if (x.d === 0) st.exact++;
+      if (x.d === 0) { st.exact++; if (q.img) st.resim = (st.resim ?? 0) + 1; }
       if (x.rank === 0) st.first++;
     }
     if (ELIM.has(s.mode)) {
@@ -432,6 +432,9 @@ function finish(r, champs) {
   else if (g.tie?.length) g.winners = [...g.tie];
   else g.winners = ids.filter((id) => cmp(id, ids[0]) === 0);
   g.final = [...ids.filter((id) => g.winners.includes(id)), ...ids.filter((id) => !g.winners.includes(id))];
+  // Bitiriş sırası: eşitler aynı sayıyı alır. Arkadaş karnesi kimin önde bitirdiğini buradan okur.
+  let n = 0; g.rank = {};
+  g.final.forEach((id, i) => { const w = g.winners.includes(id), up = g.final[i - 1]; if (i && !w && (g.winners.includes(up) || g.team || cmp(id, up) !== 0)) n = g.team ? 1 : n + 1; g.rank[id] = w ? 0 : n; });
   g.deadline = null;
   r.phase = "final";
   // Altın dağıtımı (Windows sürümüyle aynı): birinci bahissizse 50, bahisliyse 2,5 katı; ikinci bahsini geri alır.
@@ -512,7 +515,7 @@ export function claimHost(r, tok, online) {
 }
 
 /** Bir cihazın görebileceği durum. Açıklanmamış cevap ve tahminler asla gönderilmez. */
-const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0, un: p.prof?.un ?? null, pid: p.local ? null : p.prof?.pid ?? null });
+const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0, un: p.prof?.un ?? null, sv: p.prof?.sv ?? 1, pid: p.local ? null : p.prof?.pid ?? null });
 export function view(r, tok, bankById, online, now) {
   const g = r.game, s = r.settings;
   const v = {

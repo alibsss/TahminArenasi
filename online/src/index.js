@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import BANK from "./questions.json";
 import * as E from "./engine.js";
 import { REACTIONS } from "../public/catalog.js";
+import { trDay } from "../public/ilerleme.js";
 export { Arena } from "./arena.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
@@ -35,6 +36,7 @@ export default {
       if (!x) return json({ error: "Yok" }, 404);
       return new Response(Uint8Array.from(atob(x[2]), (c) => c.charCodeAt(0)), { headers: { "content-type": x[1], "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
     }
+    if (url.pathname === "/api/anahtar") return json({ key: await arena.pushKey(url.origin.replace(/^http:/, "https:")) });
     if (url.pathname === "/api/odalar") return json({ rooms: await arena.rooms() });
     if (url.pathname === "/api/liderlik") return json(await arena.board());
     if (url.pathname.startsWith("/api/hesap")) {
@@ -52,6 +54,9 @@ export default {
       else if (act === "/kusan") out = await arena.equip(k, String(b.item));
       else if (act === "/unvan") out = await arena.setTitle(k, b.item ? String(b.item) : "");
       else if (act === "/arkadas") out = await arena.friends(accKey(tok, ""), { ...b, name: E.normName(b.name ?? "") });
+      else if (act === "/odul") out = await arena.odul(accKey(tok, ""), String(b.ne));
+      else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
+      else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
       else if (act === "/esitle") out = await arena.pcSync(k, E.normName(b.name ?? ""), Array.isArray(b.ops) ? b.ops.slice(0, 200) : []);
       else if (act === "/tasi") out = { code: await arena.moveCode(accKey(tok, "")) };
@@ -166,7 +171,7 @@ export class Room extends DurableObject {
     if (r?.phase !== "final" || g.settled || !g.gid) return;
     const by = this.by(), cats = g.aborted ? [] : [...new Set(g.qs.slice(0, g.round + 1).map((i) => by.get(i)?.c).filter(Boolean))];
     const real = !g.aborted && g.round >= 4 && new Set(Object.values(g.accs).filter((k) => k && !k.includes("|"))).size >= 2;
-    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats, real }));
+    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats, real, resim: g.stats[id]?.resim ?? 0, rank: g.rank?.[id], team: g.team?.[id] }));
     const got = (await this.arena.settle(g.gid, rows)) || {};
     g.got = Object.fromEntries(Object.keys(g.accs).map((id) => [id, got[g.accs[id]] ?? []]));
     g.settled = true;
@@ -208,6 +213,9 @@ export class Room extends DurableObject {
       const x = Object.hasOwn(REACTIONS, m.k) ? REACTIONS[m.k] : null, p = r.players.find((p) => p.owner === tok && !p.local), at = Date.now(); this.tepki ??= new Map();
       if (!x || !p || (x.p && !p.prof?.tp?.includes(x.p)) || at - (this.tepki.get(tok) ?? 0) < 2900) return;
       this.tepki.set(tok, at); for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.t) this.send(w, { t: "tepki", id: p.id, k: m.k });
+      // Görev sayacı: maç sürerken ve odada en az iki ayrı telefon varken sayılır. Görevi olmayan için bir daha sorulmaz.
+      const day = trDay(at); if (this.tepkiGun !== day) { this.tepkiGun = day; this.tepkiYok = new Set(); }
+      if (r.phase !== "lobby" && p.acc && !this.tepkiYok.has(tok) && new Set(r.players.filter((x) => !x.local).map((x) => x.owner)).size >= 2) this.ctx.waitUntil(this.arena.tepki(p.acc).then((on) => { if (!on) this.tepkiYok.add(tok); }).catch(() => {}));
       return;
     }
     const now = Date.now(), by = this.by(), cur = r.game?.qs[r.game.round];

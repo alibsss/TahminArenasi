@@ -1,15 +1,19 @@
 {
-  "v": "2.4.0",
-  "t": "25 Aralık 2026",
+  "v": "2.5.0",
+  "t": "26 Aralık 2026",
   "n": [
-    "Yılbaşı paketi: Noel Baba, Kardan Adam, Ren Geyiği, ışıklı çam çerçevesi, kar ve havai fişek. 15 Ocak’a kadar",
-    "Resimli sorular: bayraklar, haritalar ve “Resimde kaç tane var?”",
-    "Maçta tepkiler: 3 ücretsiz, markette 4 paket",
-    "Unvanlar: FIRTINA, YENİLMEZ, EFSANE, KÂHİN, ZİHİN OKUYUCU",
-    "Arkadaş sistemi: kodla ekle, çevrimiçi olanı gör, odana çağır",
-    "Soru havuzu 684’ten 1.750’nin üzerine çıktı"
+    "Seviye sistemi: 50 seviye, her seviyede 25 altın ve satın alınamayan 5 özel çerçeve",
+    "Günlük görevler: her gün 3 görev, tamamlayana ek ödül",
+    "Günlük giriş ödülü: 10 altınla başlar, 7. gün 100 altın",
+    "Arkadaş karnesi: kim kaç kez önde bitirdi, son 5 maç",
+    "Telefon bildirimleri: oda daveti, arkadaşlık isteği ve isteğe bağlı görev hatırlatması",
+    "Yeni soru konuları: Futbol, Yemek, Sinema ve Uzay"
   ],
   "old": [
+    {
+      "v": "2.4",
+      "n": "Yılbaşı paketi, resimli sorular, tepkiler, unvanlar ve arkadaş sistemi"
+    },
     {
       "v": "2.3",
       "n": "Bilgisayar oyunuyla ortak oda ve ortak hesap"
