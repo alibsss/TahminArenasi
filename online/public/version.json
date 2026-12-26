@@ -1,14 +1,16 @@
 {
-  "v": "3.0.1",
+  "v": "3.1.0",
   "t": "26 Aralık 2026",
   "n": [
-    "Çarktaki altınlar büyüdü: 100, 250, 500 ve 1.000",
-    "Çarktan +10 saniye kalktı",
-    "Özel günler: yılbaşı, Ramazan, bayramlar, millî günler ve yaz için süreli görev ve ürünler",
-    "Sesli sorular: oda kurarken aç, dinle ve say",
-    "3.117 soru: Müzik ve Otomobil konuları, yeni hayvan, tarih, spor ve bilim soruları"
+    "Arkadaş ekleme ana sayfanın başında",
+    "Odada ve maç sonunda oyuncunun yanından tek dokunuşla ekle",
+    "Gelen isteği ana sayfadan kabul et"
   ],
   "old": [
+    {
+      "v": "3.0",
+      "n": "Yeni şampiyon çarkı, özel günler, sesli sorular ve 3.117 soru"
+    },
     {
       "v": "2.9",
       "n": "Kulüpler, hediye ve kazanma dansları"
