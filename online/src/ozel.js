@@ -26,7 +26,7 @@ export const Ozel = (B) => class extends B {
       if (c.t === "altin") { this.pay(k, c.v); return null; }
       if (c.t === "xp") { if (!k.includes("|")) this.addXp(k, CARK_XP); return null; }
       if (c.t === "cift") { const l = CARK.filter((x) => !x.t && x.k !== "ceza"), a = rast(l), b = rast(l.filter((x) => x !== a)); super.addReward(g + ":1", k, a.k); super.addReward(g + ":2", k, b.k); return { cift: [a.k, b.k] }; }
-      const own = JSON.parse(this.row(k).owned), l = ITEMS.filter((i) => ["av", "fr", "ef", "dn"].includes(i.kind) && i.price > 0 && i.price <= 600 && !i.until && !i.ozel && !own.includes(i.id)); if (!l.length) { this.pay(k, 100); return { altin: 100 }; }
+      const own = JSON.parse(this.row(k).owned), l = ITEMS.filter((i) => ["av", "fr", "ef", "dn"].includes(i.kind) && i.price > 0 && i.price <= 600 && !i.until && !i.ozel && !own.includes(i.id)); if (!l.length) { this.pay(k, 250); return { altin: 250 }; }
       const it = rast(l); this.sql.exec("UPDATE acc SET owned=? WHERE k=?", JSON.stringify([...own, it.id]), k); this.achieve(k); return { esya: it.id };
     });
   }

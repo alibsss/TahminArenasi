@@ -12,7 +12,7 @@ import { ozelSatis, ozelAdi } from "/ozel.js";
 import { CARK } from "/ilerleme.js";
 import { kartPaylas } from "/kart.js";
 
-const VERSION = "3.0.0";
+const VERSION = "3.0.1";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -735,7 +735,7 @@ function wheel(w) {
   if (box.dataset.done) return;
   stop(true);
   function stop(anim) {
-    box.dataset.done = "1"; const i = WHEEL.indexOf(w.prize), end = 360 * 6 - (i + 0.5) * (360 / WHEEL.length), g = $("#wg"), c = CARK[i], say = () => {
+    box.dataset.done = "1"; const i = WHEEL.indexOf(w.prize); if (i < 0) return; const end = 360 * 6 - (i + 0.5) * (360 / WHEEL.length), g = $("#wg"), c = CARK[i], say = () => {
       const e = w.ek ?? {}, it = e.esya && byId(e.esya), d = REW[w.prize]?.[1] ?? "", kim = `<b>${esc(p.name)}</b> kazandı. `;
       put("#wres", `<p><b class="x2">${REW[w.prize]?.[0] ?? (e.altin ? `${e.altin} ALTIN` : c.y)}</b></p>${it ? `<div class="cikan">${view1(it)}</div><p><b>${esc(it.name)}</b></p><p class="mute sm">${kim}Ürün hesabında, marketten ya da envanterden kullanabilirsin.</p>`
         : e.altin ? `<p class="mute sm">${kim}Küçük ürünlerin hepsi zaten sende, yerine altın geldi.</p>` : e.cift ? `<div class="cikan">${e.cift.map((k) => `<span class="jk">${REW[k][0]}</span>`).join("")}</div><p class="mute sm">${kim}İkisi de sonraki maçta çantada.</p>`

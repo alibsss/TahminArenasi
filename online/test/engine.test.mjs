@@ -156,7 +156,7 @@ test("çark: yalnızca şampiyon, bir kez, son üç ödül tekrar etmez", () => 
   for (let k = 0; k < 30; k++) { x.go(); const a = x.r.game.order[0], w = () => x.r.game.winners[0]; finishGame(x, (id) => (id === a ? 0 : 1)); assert.throws(() => E.spin(x.r, x.tok(w()) === "T0" ? "T1" : "T0", x.rng), /şampiyon/); const { prize } = E.spin(x.r, x.tok(w()), x.rng); assert.ok(!seen.slice(-3).includes(prize)); seen.push(prize); assert.throws(() => E.spin(x.r, x.tok(w()), x.rng), /zaten/); E.toLobby(x.r, "T0"); }
 });
 test("ödüller: her biri tanımlandığı gibi çalışır, rakibin göremez", () => {
-  const all = E.WHEEL, x = setup(3, { rounds: 10 }); x.r.players.forEach((p) => E.setProfile(x.r, p.id, { gold: 0, rewards: [...all] })); x.go(); const g = x.r.game; g.turn.forEach((id) => (g.score[id] = 4));
+  const all = Object.keys(E.REWARDS), x = setup(3, { rounds: 10 }); x.r.players.forEach((p) => E.setProfile(x.r, p.id, { gold: 0, rewards: [...all] })); x.go(); const g = x.r.game; g.turn.forEach((id) => (g.score[id] = 4));
   const [a, b, c] = g.turn, t = x.tok(a), use = (k, tg) => { E.checkReward(x.r, t, a, k, tg); E.useReward(x.r, a, k, tg, BANK, BY, 0, x.rng); };
   assert.throws(() => E.checkReward(x.r, x.tok(b), b, "p2"), /sıran/); assert.throws(() => use("ceza"), /kendiliğinden/); assert.throws(() => use("r2", a), /rakip/);
   use("p2"); use("p5"); assert.equal(g.score[a], 11); use("r3", b); use("r2", b); assert.equal(g.score[b], 0); use("al", b); assert.equal(g.score[a], 11); use("al", c); assert.equal(g.score[a], 13); assert.equal(g.score[c], 2);
@@ -231,6 +231,6 @@ test("sesli sorular: kapalıyken gelmez, açıkken sayısı ve süresi doğru, 3
 test("çark: ağırlıklar tutar, gerçek maç değilse altın ve eşya çıkmaz", () => {
   const say = {}, rng = seeded(9), r = { phase: "final", game: { accs: { p: "k" }, wheel: null }, players: [{ id: "p", owner: "t" }], wheelHist: [] };
   for (let i = 0; i < 20000; i++) { r.wheelHist = []; r.game.wheel = { id: "p", prize: null }; const k = E.spin(r, "t", rng).prize; say[k] = (say[k] ?? 0) + 1; }
-  assert.deepEqual(Object.keys(say).sort(), [...E.WHEEL].sort()); assert.ok(say.g250 < 200 && say.g25 > say.g50 && say.g50 > say.g100 && say.ceza < 800 && say.esya < 600);
+  assert.deepEqual(Object.keys(say).sort(), [...E.WHEEL].sort()); assert.ok(!E.WHEEL.includes("sure") && say.g1000 < 200 && say.g100 > say.g250 && say.g250 > say.g500 && say.ceza < 800 && say.esya < 600);
   for (let i = 0; i < 3000; i++) { r.game.wheel = { id: "p", prize: null }; assert.ok(!/^(g\d|esya|xp)/.test(E.spin(r, "t", rng, false).prize)); }
 });

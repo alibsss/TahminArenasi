@@ -197,7 +197,7 @@ test("özel günler: tarihler, satış, görev ödülü bir kez, birleştirme", 
   T = g("2027-11-05T10:00:00"); assert.ok(a.me(A).owned.includes("fr66")); assert.ok(!a.equip(A, "fr66").error); assert.ok(a.buy(B, "ef66").error); assert.deepEqual(a.me(A).ozel, []); T = T0;
 });
 test("çark ödülleri hesaba bir kez yazılır", () => {
-  const { a } = make(); a.ensure(A, "A"); const g = a.me(A).gold, x = a.xp(A); a.addReward("m1", A, "g250"); a.addReward("m1", A, "g250"); assert.equal(a.me(A).gold, g + 250); a.addReward("m2", A, "xp"); assert.equal(a.xp(A), x + 40);
+  const { a } = make(); a.ensure(A, "A"); const g = a.me(A).gold, x = a.xp(A); a.addReward("m1", A, "g1000"); a.addReward("m1", A, "g1000"); assert.equal(a.me(A).gold, g + 1000); a.addReward("m2", A, "xp"); assert.equal(a.xp(A), x + 40);
   const n = a.me(A).rewards.length, c = a.addReward("m3", A, "cift"); assert.equal(c.cift.length, 2); assert.equal(a.me(A).rewards.length, n + 2); assert.equal(a.addReward("m3", A, "cift"), null); a.addReward("m4", A, "casus"); assert.equal(a.me(A).rewards.length, n + 3);
-  let son; const own = a.me(A).owned.length; for (let i = 0; i < 300; i++) { son = a.addReward("e" + i, A, "esya"); if (son.altin) break; assert.ok(!/^(fr6|av4[123]|fr41|ef4[12]|ef6)/.test(son.esya) || /fr60|ef60/.test(son.esya), son.esya); } assert.equal(son.altin, 100); const o = a.me(A).owned; assert.ok(o.length > own + 20); assert.equal(new Set(o).size, o.length);
+  let son; const own = a.me(A).owned.length; for (let i = 0; i < 300; i++) { son = a.addReward("e" + i, A, "esya"); if (son.altin) break; assert.ok(!/^(fr6|av4[123]|fr41|ef4[12]|ef6)/.test(son.esya) || /fr60|ef60/.test(son.esya), son.esya); } assert.equal(son.altin, 250); const o = a.me(A).owned; assert.ok(o.length > own + 20); assert.equal(new Set(o).size, o.length);
 });
