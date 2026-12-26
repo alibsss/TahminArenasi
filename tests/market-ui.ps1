@@ -137,6 +137,10 @@ try {
   Click "Çok oyunculu oyna"; Click "TELEFON, Karne"; [void](Find-El "Birlikte 1 maç. Galibiyet, maçı onun önünde bitirmendir."); Shot "24b-karne"; Click "Kapat"; Click "← Geri"
   Click "Oyuncu OKTAY"; Click "Oyuncu ALİ"; Start-Sleep 3; Same "maçtan sonra bakiye" (Get-Data "player_wallets.json").ALİ $g.gold; Shot "24c-gorevler"
   Click "Giriş ödülü, ödülü al"; Start-Sleep 3; Same "giriş ödülü bir kez" (Get-Data "player_wallets.json").ALİ ($g.gold + 10); [void](Find-El "Alındı"); Shot "24d-odul"; Same "sunucuda da aynı" (Phone bak $tok).gold ($g.gold + 10)
+  # 1.8: telefondaki sayfalar pencerenin içinde; ortak hesapla açılır, geri dönünce puan görünür
+  Click "Günün sorusu"; [void](Find-El "Günün sorusu sayfası"); Painted "günün sorusu"; Shot "24e-gunun-sorusu"; $q = Phone gunluk $tok; Same "günün sorusu bitti" $q.bitti "True"; Click "← Giriş ekranı"; Start-Sleep 4; [void](Find-El "$($q.p) / 50 puan aldın"); Shot "24f-giris"
+  Same "günün sorusu altını" (Get-Data "player_wallets.json").ALİ $q.gold
+  Click "Haftalık lig"; Painted "haftalık lig"; Shot "24g-lig"; Click "← Giriş ekranı"; Click "Etkinlikler"; Painted "etkinlikler"; Shot "24h-etkinlik"; Click "← Giriş ekranı"
   Click "Ayarlar"; Shot "25-ayarlar"; Click "← ANA MENÜ"; Start-Sleep 1; Shot "26-giris-son"
   $log = Join-Path $env:LOCALAPPDATA "TahminArenasi\startup-error.log"; if (Test-Path $log) { Get-Content $log; throw "Oyun hata kaydı yazdı" }
   $proc.Refresh(); Write-Host ("Bellek: {0:N0} MB" -f ($proc.WorkingSet64 / 1MB)); Write-Host "Bütün denemeler geçti."

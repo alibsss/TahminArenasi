@@ -72,6 +72,12 @@ export function ligBolum(X) {
   }
 
   return {
+    hub: [
+      { p: "gunluk", ikon: "gunluk", renk: "gunk", ad: "Günün sorusu", ne: (m) => (m?.gunluk?.bitti ? `${m.gunluk.p} / 50 puan aldın` : "Herkese aynı 5 soru, 20 altın") },
+      { p: "lig", ikon: "kupa", renk: "ligk", ad: "Haftalık lig", ne: (m) => (m?.lig ? `Bu hafta ${m.lig.p} puanın var` : "Arkadaşların ve herkes") },
+      { p: "arkadas", ikon: "kulup", renk: "arkk", ad: "Arkadaşlar", ne: () => "Kim çevrimiçi, karneniz nasıl" },
+      { p: "market", ikon: "hediye", renk: "mark", ad: "Tahmin Market", ne: () => "Avatarlar, çerçeveler, efektler" },
+    ],
     anaKart, ligson,
     pages: {
       lig: { html: ligHtml, open: ligYukle }, gunluk: { html: gunHtml, open: () => gunYukle() },

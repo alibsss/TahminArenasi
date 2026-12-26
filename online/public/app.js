@@ -62,7 +62,8 @@ export function parseNum(raw) {
 const PLAIN = new Set(["yil", "telefon", "plaka", "alankodu", "ilharita"]);
 const fmt = (n, style) => n.toLocaleString("tr-TR", { maximumFractionDigits: 3, useGrouping: !PLAIN.has(style) && !/yil$/.test(style) });
 
-const BOLUM = {}, PAGES = {}, FORMS = {};
+const BOLUM = {}, PAGES = {}, FORMS = {}, HUB = [];
+let ust = null;
 let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600); }
 
@@ -174,7 +175,7 @@ async function api(act = "", body) {
   const r = await fetch("/api/hesap" + act, { method: body ? "POST" : "GET", headers: { "x-arena": token, ...(local ? { "x-yerel": encodeURIComponent(local) } : {}), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d;
 }
-async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); BOLUM.lig.ligson(ME); if (page === "market" || page === "profil") drawPage(); reactBar(); }
+async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); BOLUM.lig.ligson(ME); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
 async function act(path, body) {
   try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : (d.got ?? []).filter((x) => !x.startsWith("unvan:"))) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
   catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
@@ -237,8 +238,8 @@ setInterval(loadRooms, 5000);
 
 /* ---------- sayfalar: market, profil, liderlik, ayarlar, güncelleme ---------- */
 const pageHead = (t, extra = "") => `<header class="row between"><div class="row"><button class="icon" data-do="back" aria-label="Geri dön">${I.back}</button><h2 class="ptitle">${t}</h2></div>${extra}</header>`;
-function openPage(n) { page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "arkadas") friendsCall({}); if (n === "guncelle") checkUpdate(true); if (n === "ayarlar") loadBild(); PAGES[n]?.open?.(); }
-function closePage() { page = null; screen = ""; local = ""; if (S) { if (S.host && S.phase === "lobby" && !sentCustom) { sentCustom = true; send({ t: "custom", list: store.get("own", []) }); } render(); } else if (code) connect(); else home(); }
+function openPage(n) { ust = page && PAGES[page]?.ust && page !== n ? page : null; page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "arkadas") friendsCall({}); if (n === "guncelle") checkUpdate(true); if (n === "ayarlar") loadBild(); PAGES[n]?.open?.(); }
+function closePage() { if (ust) return openPage(ust); page = null; screen = ""; local = ""; if (S) { if (S.host && S.phase === "lobby" && !sentCustom) { sentCustom = true; send({ t: "custom", list: store.get("own", []) }); } render(); } else if (code) connect(); else home(); }
 let tab = "", BOARD = null, upd = { state: "", info: null };
 function drawPage() {
   const y = scrollY, same = screen === "page:" + page; screen = "page:" + page; app.className = "wide"; stopFx();
@@ -838,7 +839,8 @@ const X = {
   $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx,
   close: () => dlg.close(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
-for (const [k, f] of Object.entries({ lig: ligBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); }
+for (const [k, f] of Object.entries({ lig: ligBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {
   e.preventDefault(); const f = e.target; FORMS[f.dataset.form]?.(f);

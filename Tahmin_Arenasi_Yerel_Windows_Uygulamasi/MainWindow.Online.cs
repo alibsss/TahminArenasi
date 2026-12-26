@@ -52,9 +52,11 @@ public partial class MainWindow
     sealed class Account
     {
         public string? Error { get; set; } public string? Token { get; set; } public string? Code { get; set; }
-        public string Pid { get; set; } = ""; public int Gold { get; set; } public string Av { get; set; } = ""; public string Fr { get; set; } = ""; public string Ef { get; set; } = ""; public string? Photo { get; set; } public string? Un { get; set; } public int Sv { get; set; } public LevelInfo? Puan { get; set; } public Daily? Gun { get; set; } public int Odul { get; set; }
+        public string Pid { get; set; } = ""; public int Gold { get; set; } public string Av { get; set; } = ""; public string Fr { get; set; } = ""; public string Ef { get; set; } = ""; public string? Photo { get; set; } public string? Un { get; set; } public int Sv { get; set; } public LevelInfo? Puan { get; set; } public WeekInfo? Lig { get; set; } public QuizInfo? Gunluk { get; set; } public Daily? Gun { get; set; } public int Odul { get; set; }
         public List<string> Rewards { get; set; } = new(); public List<string> Owned { get; set; } = new(); public List<string> Ach { get; set; } = new(); public List<Rejected> No { get; set; } = new();
     }
+    sealed class WeekInfo { public int P { get; set; } }
+    sealed class QuizInfo { public int I { get; set; } public bool Bitti { get; set; } public int P { get; set; } }
     sealed class LevelInfo { public int L { get; set; } public int Cur { get; set; } public int Need { get; set; } }
     sealed class DailyTask { public string Id { get; set; } = ""; public string N { get; set; } = ""; public int V { get; set; } public int Goal { get; set; } public int Z { get; set; } public int Gold { get; set; } public bool Ok { get; set; } public bool Al { get; set; } }
     sealed class LoginGift { public int Gun { get; set; } public int Gold { get; set; } public bool Al { get; set; } public List<int> Liste { get; set; } = new(); }
@@ -235,25 +237,34 @@ public partial class MainWindow
         catch (Exception ex) when (NetFail(ex)) { serverUp = false; if (view == "bekle") ShowMulti("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et."); }
     }
 
-    async Task OpenRoomView(string name, string code)
+    /// <summary>Günün sorusu, haftalık lig ve etkinlikler telefondaki sayfanın aynısıdır; pencerenin içinde açılır.</summary>
+    async void OpenPage(string name, string page, string title)
     {
+        Busy(title + " açılıyor…"); Link(name); await Sync(name); if (view != "bekle") return;
+        if (serverUp == false) { ShowStart(); Toast("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et."); return; }
+        await OpenRoomView(name, null, page, title);
+    }
+
+    async Task OpenRoomView(string name, string? code, string? page = null, string title = "")
+    {
+        void Back(string? message) { if (page == null) ShowMulti(message); else { ShowStart(); if (message != null) Toast(message); } }
         try { CoreWebView2Environment.GetAvailableBrowserVersionString(); }
         catch (WebView2RuntimeNotFoundException)
         {
-            ShowMulti(null);
+            Back(null);
             if (Dialog("Oda ekranı için Microsoft'un ücretsiz WebView2 bileşeni gerekiyor. Windows 11'de hazır gelir, bu bilgisayarda bulunamadı.\n\nMicrosoft'un indirme sayfası açılsın mı?", "Bir bileşen eksik", "Sayfayı aç")) OpenBrowser("https://developer.microsoft.com/microsoft-edge/webview2/");
             return;
         }
-        view = "oda"; lastRoom = code; StopTimer(); RemoveActiveProfile(); Root.Children.Clear();
+        view = page == null ? "oda" : "sayfa"; if (code != null) lastRoom = code; StopTimer(); RemoveActiveProfile(); Root.Children.Clear();
         var g = new Grid { Background = BrushFrom("#0A1026") }; g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); g.RowDefinitions.Add(new RowDefinition());
         var bar = new DockPanel { Margin = new Thickness(16, 9, 16, 9), LastChildFill = false }; g.Children.Add(bar);
-        var back = MarketButton("← Odadan çık", "plain"); back.Click += (_, _) => { if (Dialog("Odadan çıkıyorsun. Aynı kodla geri dönebilirsin.", "Odadan çık", "Çık")) LeaveRoom(); }; bar.Children.Add(back);
-        var kod = MText("Oda kodu", 14, "#C6D2F2"); kod.Margin = new Thickness(18, 0, 8, 0); kod.VerticalAlignment = VerticalAlignment.Center; bar.Children.Add(kod);
-        var big = Head(code, 24, "#FFDD85"); big.VerticalAlignment = VerticalAlignment.Center; System.Windows.Automation.AutomationProperties.SetName(big, "Oda kodu " + code); bar.Children.Add(big);
+        var back = MarketButton(page == null ? "← Odadan çık" : "← Giriş ekranı", "plain"); back.Click += (_, _) => { if (page != null || Dialog("Odadan çıkıyorsun. Aynı kodla geri dönebilirsin.", "Odadan çık", "Çık")) LeaveRoom(); }; bar.Children.Add(back);
+        var kod = MText(page == null ? "Oda kodu" : "", 14, "#C6D2F2"); kod.Margin = new Thickness(18, 0, 8, 0); kod.VerticalAlignment = VerticalAlignment.Center; bar.Children.Add(kod);
+        var big = Head(code ?? title, 24, "#FFDD85"); big.VerticalAlignment = VerticalAlignment.Center; System.Windows.Automation.AutomationProperties.SetName(big, code == null ? title + " sayfası" : "Oda kodu " + code); bar.Children.Add(big);
         var who = new StackPanel { Orientation = Orientation.Horizontal }; who.Children.Add(Portrait(EnsureProfile(name), 40)); var n = MText(name, 15, "#FFFFFF", true); n.Margin = new Thickness(6, 0, 0, 0); n.VerticalAlignment = VerticalAlignment.Center; who.Children.Add(n); DockPanel.SetDock(who, Dock.Right); bar.Children.Add(who);
         var v = roomView = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(10, 16, 38) }; // WebView2 baştan görünür olmalı: gizli başlatılırsa sonradan görünür yapılsa da çizilmiyor. Yazı bu yüzden ayrı satırda.
-        g.RowDefinitions.Insert(1, new RowDefinition { Height = GridLength.Auto }); var wait = Head("Oda açılıyor…", 24); wait.HorizontalAlignment = HorizontalAlignment.Center; wait.Margin = new Thickness(0, 14, 0, 14); Grid.SetRow(wait, 1); g.Children.Add(wait);
-        v.NavigationCompleted += (_, e) => { if (e.IsSuccess) wait.Visibility = Visibility.Collapsed; else if (roomView == v) wait.Text = "Oda açılamadı. İnternet bağlantını kontrol edip yeniden gir."; };
+        g.RowDefinitions.Insert(1, new RowDefinition { Height = GridLength.Auto }); var wait = Head(page == null ? "Oda açılıyor…" : "Yükleniyor…", 24); wait.HorizontalAlignment = HorizontalAlignment.Center; wait.Margin = new Thickness(0, 14, 0, 14); Grid.SetRow(wait, 1); g.Children.Add(wait);
+        v.NavigationCompleted += (_, e) => { if (e.IsSuccess) wait.Visibility = Visibility.Collapsed; else if (roomView == v) wait.Text = "Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden gir."; };
         Grid.SetRow(v, 2); g.Children.Add(v); Root.Children.Add(g);
         try
         {
@@ -263,17 +274,17 @@ public partial class MainWindow
             string origin = Server.GetLeftPart(UriPartial.Authority);
             // Hesap kimliği yalnızca oyunun kendi sayfasına verilir.
             await c.AddScriptToExecuteOnDocumentCreatedAsync($"if(location.origin==={JsonSerializer.Serialize(origin)}){{try{{localStorage.setItem('arena_token',{JsonSerializer.Serialize(JsonSerializer.Serialize(EnsureProfile(name).Token))});localStorage.setItem('arena_name',{JsonSerializer.Serialize(JsonSerializer.Serialize(name))})}}catch(e){{}}}}");
-            c.NavigationStarting += (_, e) => { if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) || u.GetLeftPart(UriPartial.Authority) != origin) { e.Cancel = true; OpenBrowser(e.Uri); } };
+            c.NavigationStarting += (_, e) => { if (e.Uri.StartsWith("blob:" + origin + "/", StringComparison.Ordinal)) return; if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) || u.GetLeftPart(UriPartial.Authority) != origin) { e.Cancel = true; OpenBrowser(e.Uri); } };
             c.NewWindowRequested += (_, e) => { e.Handled = true; OpenBrowser(e.Uri); };
             c.SourceChanged += (_, _) => { if (roomView == v && Uri.TryCreate(c.Source, UriKind.Absolute, out var u) && u.AbsolutePath == "/") Dispatcher.BeginInvoke(() => { if (roomView == v) LeaveRoom(); }); };
             // Resimlerin yüklenmesi beklenmez: sayfa kurulur kurulmaz oda gösterilir.
             c.DOMContentLoaded += (_, _) => { wait.Visibility = Visibility.Collapsed; };
-            c.ProcessFailed += (_, _) => Dispatcher.BeginInvoke(() => { if (roomView == v) { LeaveRoom(); Toast("Oda ekranı kapandı. Aynı kodla yeniden girebilirsin."); } });
-            c.Navigate(origin + "/o/" + code);
+            c.ProcessFailed += (_, _) => Dispatcher.BeginInvoke(() => { if (roomView == v) { LeaveRoom(); Toast(page == null ? "Oda ekranı kapandı. Aynı kodla yeniden girebilirsin." : "Sayfa kapandı. Yeniden açabilirsin."); } });
+            c.Navigate(origin + (page == null ? "/o/" + code : "/s/" + page));
         }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException or InvalidOperationException) { if (roomView == v) { CloseRoomView(); ShowMulti("Oda ekranı açılamadı: " + ex.Message); } }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException or InvalidOperationException) { if (roomView == v) { CloseRoomView(); Back("Sayfa açılamadı: " + ex.Message); } }
     }
     static void OpenBrowser(string url) { if (Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps) try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } }
     void CloseRoomView() { var v = roomView; roomView = null; v?.Dispose(); }
-    void LeaveRoom() { CloseRoomView(); ShowMulti(null); _ = Sync(marketPlayer); }
+    void LeaveRoom() { bool room = view != "sayfa"; CloseRoomView(); if (room) ShowMulti(null); else ShowStart(); _ = Sync(marketPlayer); }
 }

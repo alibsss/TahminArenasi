@@ -14,7 +14,7 @@ public partial class MainWindow
     static readonly string[] LevelColors = { "#5B66E8", "#C0703A", "#3F86C8", "#D9971F", "#6F5CE6", "#FF5C7E" };
 
     /// <summary>Görevlerin durumu; değişince giriş ekranı yenilenir.</summary>
-    string DayKey(string name) => accounts.TryGetValue(name, out var a) && a.Gun is { } g ? string.Join(",", g.Gorev.Select(x => x.Id + x.V + x.Al)) + g.Hep.Al + g.Giris.Al + a.Puan?.Cur : "";
+    string DayKey(string name) => accounts.TryGetValue(name, out var a) && a.Gun is { } g ? string.Join(",", g.Gorev.Select(x => x.Id + x.V + x.Al)) + g.Hep.Al + g.Giris.Al + a.Puan?.Cur + a.Lig?.P + a.Gunluk?.I + a.Gunluk?.Bitti : "";
     Border LevelBadge(int level, double size = 21) => new() { MinWidth = size, Height = size, CornerRadius = new CornerRadius(size * .3, size * .3, size * .5, size * .5), Background = BrushFrom(LevelColors[Math.Min(5, level / 10)]), Padding = new Thickness(size * .2, 0, size * .2, 0), VerticalAlignment = VerticalAlignment.Center,
         Child = new TextBlock { Text = level.ToString(), FontSize = size * .56, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
     StackPanel NameLevel(string name, int level)

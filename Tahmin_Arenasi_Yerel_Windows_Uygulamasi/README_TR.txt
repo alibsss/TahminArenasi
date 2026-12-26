@@ -44,3 +44,7 @@ GÜNCELLEME NOTLARI – 26.12.2026 (1.7.0)
 - Giriş ekranında günlük görevler ve giriş ödülü.
 - Arkadaş karnesi: kim kaç kez önde bitirdi, tam isabetler, son 5 maç.
 - 347 yeni soru: Futbol, Yemek, Sinema ve Uzay. Eski sorular ve kayıtlar korunur.
+
+GÜNCELLEME NOTLARI – 26.12.2026 (1.8.0)
+- Giriş ekranında Günün sorusu, Haftalık lig ve Etkinlikler. Telefondakiyle aynı sayfalar pencerenin içinde açılır.
+- Bu sayfalardaki yenilikler sunucudan gelir; her yenilik için uygulamayı yeniden kurmak gerekmez.

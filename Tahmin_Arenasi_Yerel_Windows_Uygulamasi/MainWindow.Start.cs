@@ -98,7 +98,7 @@ public partial class MainWindow
         cards.Children.Add(ModeCard("Çok oyunculu", "Oda kur ya da kodla gir. Arkadaşların telefondan veya bilgisayardan katılır.", "Çok oyunculu oyna", "ef11",
             Pair(("av11", "fr20", 160, new Thickness(-240, 22, 0, 0)), ("av21", "fr30", 160, new Thickness(240, 22, 0, 0)), ("av24", "fr02", 190, new Thickness(0))), () => ShowMulti(null)));
 
-        body.Children.Add(DailyCard(name));
+        body.Children.Add(PageCards(name)); body.Children.Add(DailyCard(name));
         var nav = new UniformGrid { Columns = 3, Margin = new Thickness(-6, 18, -6, 0) }; body.Children.Add(nav);
         foreach (var (t, go) in new (string, Action)[] { ("Tahmin Market", ShowMarket), ("Liderlik", ShowLeaderboard), ("Ayarlar", ShowSettings) })
         { var b = MarketButton(t, "plain"); b.MinHeight = 54; b.FontSize = 16; b.Margin = new Thickness(6, 0, 6, 0); b.Click += (_, _) => go(); nav.Children.Add(b); }
@@ -107,6 +107,20 @@ public partial class MainWindow
         if (previousPlayerNames.Count > 1) foreach (var n in previousPlayerNames.OrderByDescending(GoldOf).ThenBy(x => x)) who.Children.Add(PlayerChip(n, n == name, () => { SetPlayer(n); ShowStart(); }));
         var add = MarketButton("+ Oyuncu ekle", "plain"); add.Margin = new Thickness(0, 0, 8, 8); add.Click += (_, _) => { if (AskNewPlayer() is { } n) { SetPlayer(n); ShowStart(); } }; who.Children.Add(add);
         Mount(body, "giris"); if (DateTime.UtcNow < NewYearEnd) Root.Children.Add(new EffectLayer("ef41") { Corner = 0, Opacity = .55 });
+    }
+    /// <summary>Telefondaki sayfaları açan üç kart. Yeni etkinlikler sunucudan gelir, uygulamayı güncellemek gerekmez.</summary>
+    UniformGrid PageCards(string name)
+    {
+        accounts.TryGetValue(name, out var a); var g = new UniformGrid { Columns = 3, Margin = new Thickness(-6, 20, -6, 0) };
+        void Add(string title, string note, string page, string icon, string from, string to)
+        {
+            var row = new DockPanel { Margin = new Thickness(16, 10, 16, 10) }; var im = new Image { Source = Kozmetik("ikon-" + icon), Width = 64, Height = 64 }; RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality); row.Children.Add(im);
+            var t = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; t.Children.Add(Head(title, 21)); t.Children.Add(MText(note, 14, "#FFFFFF", false, 2)); row.Children.Add(t);
+            var b = MarketButton(new Border { CornerRadius = new CornerRadius(18), Background = new LinearGradientBrush(ColorFrom(from), ColorFrom(to), 35), Child = row }, "plain", title); b.Background = Brushes.Transparent; b.Padding = new Thickness(0); b.BorderThickness = new Thickness(0); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Margin = new Thickness(6, 0, 6, 0); b.Click += (_, _) => OpenPage(name, page, title); g.Children.Add(b);
+        }
+        Add("Günün sorusu", a?.Gunluk is not { } q ? "Aynı 5 soru, 20 altın" : q.Bitti ? $"{q.P} / 50 puan aldın" : q.I > 0 ? $"{q.I + 1}. sorudan devam et" : "Aynı 5 soru, 20 altın", "gunluk", "gunluk", "#FF7A59", "#D62D72");
+        Add("Haftalık lig", a?.Lig is { } l ? $"Bu hafta {l.P} puanın var" : "Arkadaşların ve herkes", "lig", "kupa", "#1B8FE6", "#5A35E0");
+        Add("Etkinlikler", "Bütün oyunlar ve yenilikler", "etkinlik", "takvim", "#12A08F", "#1C5FA8"); return g;
     }
     Button PlayerChip(string n, bool on, Action go)
     {
