@@ -3,6 +3,8 @@ import { pickQuestions } from "./engine.js";
 import { DUELLO_GOLD, DUELLO_GUN, DUELLO_SURE, trDay, yakinlik } from "../public/ilerleme.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q])), rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+/** Cevap verilmemiş soru en uzak sayılır. */
+const uzak = (v, a) => (v === null ? 1e300 : Math.abs(v - a));
 /** Düello: iki arkadaş aynı 5 soruyu istediği saatte cevaplar. Sonuç ikisi de bitirince ya da 24 saat dolunca belli olur. */
 export const Duello = (B) => class extends B {
   constructor(ctx, env) {
@@ -45,13 +47,13 @@ export const Duello = (B) => class extends B {
       if (act === "red" && !d.w && d.b === my && JSON.parse(d.cb).length === 0) { this.sql.exec("UPDATE duello SET w='red', bitti=?, gb=1 WHERE id=?", t, d.id); d = null; }
       else if (act === "cevap" && !d.w) {
         const ben = d.a === my ? "a" : "b", o = ben === "a" ? "b" : "a", c = JSON.parse(d["c" + ben]), n = JSON.parse(d.qs).length;
-        if (typeof b.v !== "number" || !Number.isFinite(b.v) || Math.abs(b.v) > 1e15) return { error: "Geçerli bir sayı yaz." };
+        if (b.v !== null) if (typeof b.v !== "number" || !Number.isFinite(b.v) || Math.abs(b.v) > 1e15) return { error: "Geçerli bir sayı yaz." };
         if (b.i === c.length && c.length < n) {
           c.push(b.v); this.sql.exec(`UPDATE duello SET c${ben}=? WHERE id=?`, JSON.stringify(c), d.id); d = oku();
           const co = JSON.parse(d["c" + o]), rk = this.byPid(d[o]);
           if (c.length === n && co.length === n) {
             // Önce toplam puan, eşitse daha çok soruda daha yakın olan. O da eşitse berabere.
-            const p = this.puanlar(d, c), r = this.puanlar(d, co), top = (l) => l.reduce((x, y) => x + y, 0), qs = JSON.parse(d.qs).map((i) => BY_ID.get(i)), yakin = qs.reduce((s, q, i) => s + Math.sign(Math.abs(co[i] - q.a) - Math.abs(c[i] - q.a)), 0), f = top(p) - top(r) || yakin, w = f > 0 ? ben : f < 0 ? o : "esit";
+            const p = this.puanlar(d, c), r = this.puanlar(d, co), top = (l) => l.reduce((x, y) => x + y, 0), qs = JSON.parse(d.qs).map((i) => BY_ID.get(i)), yakin = qs.reduce((s, q, i) => s + Math.sign(uzak(co[i], q.a) - uzak(c[i], q.a)), 0), f = top(p) - top(r) || yakin, w = f > 0 ? ben : f < 0 ? o : "esit";
             const odul = this.q("SELECT count(*) n FROM duello WHERE g=1 AND bitti>=? AND ((a=? AND b=?) OR (a=? AND b=?))", Date.parse(trDay(t)) - 3 * 36e5, d.a, d.b, d.b, d.a)[0].n < DUELLO_GUN && w !== "esit";
             this.sql.exec(`UPDATE duello SET w=?, bitti=?, g=?, g${ben}=1 WHERE id=?`, w, t, odul ? 1 : 0, d.id); if (odul) { const kz = this.byPid(d[w]); if (kz) this.pay(kz.k, DUELLO_GOLD); }
             const [x, y] = [d.a, d.b]; this.sql.exec("INSERT INTO duelkarne(a,b,aw,bw,es) VALUES(?,?,?,?,?) ON CONFLICT(a,b) DO UPDATE SET aw=aw+excluded.aw, bw=bw+excluded.bw, es=es+excluded.es", ...(x < y ? [x, y, w === "a" ? 1 : 0, w === "b" ? 1 : 0] : [y, x, w === "b" ? 1 : 0, w === "a" ? 1 : 0]), w === "esit" ? 1 : 0);

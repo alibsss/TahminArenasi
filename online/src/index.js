@@ -281,6 +281,7 @@ export class Room extends DurableObject {
         case "remove": E.removePlayer(r, tok, m.id, now, by); break;
         case "settings": E.setSettings(r, tok, m.s ?? {}, this.cats()); break;
         case "start": await this.start(tok, m.seen, now); break;
+        case "ayril": if (m.qid !== cur || !E.ayrildi(r, tok, now, by)) return; break;
         case "guess": E.guess(r, tok, m.id, m.v, now, by); break;
         case "koy": E.koy(r, tok, m.id, m.i, m.n, now, by); break;
         case "pause": E.pause(r, tok, now); break;

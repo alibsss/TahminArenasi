@@ -16,6 +16,7 @@ function Get-Data($n) { Get-Content (Join-Path $data $n) -Raw -Encoding utf8 | C
 # 1.3 biçiminde eski kayıt: satıştan kalkan ürünler, eski fiyatlar, ClaimedSets alanı yok
 Put "player_names.json" '["ALİ","OKTAY"]'
 Put "player_wallets.json" '{"ALİ":6000,"OKTAY":200}'
+Put "player_rewards.json" '{"ALİ":["+10 SANİYE"]}'
 Put "player_profiles.json" '{"ALİ":{"AvatarId":"av20","FrameId":"fr25","EffectId":"ef03","AvatarIcon":"💎","CustomAvatarPath":null,"Owned":["av00","fr00","ef00","av20","fr25","ef03"]},"OKTAY":{"AvatarId":"av00","FrameId":"fr00","EffectId":"ef00","AvatarIcon":"🙂","CustomAvatarPath":null,"Owned":["av00","fr00","ef00"]}}'
 
 $env:TAHMIN_SUNUCU = $Server
@@ -80,10 +81,10 @@ try {
   Click "Çerçeveler"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Satın al"; Start-Sleep 1; Shot "08-koleksiyon-odulu"; Click "Tamam"
   Same "koleksiyon ödülü bir kez" (Get-Data "player_wallets.json").ALİ 2100
   Click "Özel Koleksiyonlar"; Shot "09-koleksiyonlar"; Same "ödül tekrar verilmedi" (Get-Data "player_wallets.json").ALİ 2100
-  Click "Jokerler"; Click "Ek Süre, 40 altın, satın al"; Click "Satın al"; Shot "10-jokerler"
-  Same "joker bakiyesi" (Get-Data "player_wallets.json").ALİ 2060; Same "joker çantada" @((Get-Data "player_rewards.json").ALİ)[0] "+10 SANİYE"
+  Click "Jokerler"; [void](Find-El "Sende 1 adet"); Shot "10-jokerler"; foreach ($w in Wins) { foreach ($b in $w.FindAll($T::Descendants, (Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Button)))) { if ($b.Current.Name -match "satın al") { throw "Joker hâlâ satılıyor: $($b.Current.Name)" } } }; Write-Host "GEÇTİ: jokerler satılmıyor"
+  Same "joker sekmesi altını değiştirmedi" (Get-Data "player_wallets.json").ALİ 2100; Same "joker çantada" @((Get-Data "player_rewards.json").ALİ)[0] "+10 SANİYE"
   Click "Envanterim"; Shot "11-envanter"
-  Click "Tepkiler"; Shot "11b-tepkiler"; Click "Eğlence Paketi, 200 altın, satın al"; Click "Vazgeç"; Same "tepki paketinden vazgeçildi" (Get-Data "player_wallets.json").ALİ 2060
+  Click "Tepkiler"; Shot "11b-tepkiler"; Click "Eğlence Paketi, 200 altın, satın al"; Click "Vazgeç"; Same "tepki paketinden vazgeçildi" (Get-Data "player_wallets.json").ALİ 2100
   Click "Oyuncu OKTAY"; Click "Avatarlar"; Click "Ejderha Kralı, 1.500 altın, satın al"; Click "Tamam"
   Same "altını yetmeyen alamadı" (Get-Data "player_wallets.json").OKTAY 200
 
@@ -100,7 +101,7 @@ try {
     if ($k -eq 1) { Shot "13-tekli-mac" }
     Answer ([double]$bank[$q]).ToString([Globalization.CultureInfo]::GetCultureInfo("tr-TR")); $go = if ($k -eq 4) { "ŞAMPİYONU GÖR 🏆" } else { "SONRAKİ SORU →" }; [void](Find-El $go 25); if ($k -eq 1) { Shot "14-tekli-cevap" }; Click $go
   }
-  [void](Find-El "Tebrikler, 10 altın kazandın."); Shot "15-tekli-sonuc"; Same "tekli ödülü" (Get-Data "player_wallets.json").ALİ 2070
+  [void](Find-El "Tebrikler, 10 altın kazandın."); Shot "15-tekli-sonuc"; Same "tekli ödülü" (Get-Data "player_wallets.json").ALİ 2110
   if ((Get-Data "player_names.json") -match "ROBOT") { throw "Robotlar oyunculara karışmış" }; Click "ANA MENÜ"
 
   # Aynı bilgisayarda sırayla: bahis, joker, yarıda bırakınca bahis iadesi
@@ -108,7 +109,7 @@ try {
   $c = Find-El "ONAYLA"; Click "ONAYLA"; Click "ONAYLA"; [void](Find-El "Ejderha Ateşi efekti"); Start-Sleep 1; Shot "18-sirayla"
   Click "+10 SANİYE  ·  KULLAN"; [void](Find-El "10 saniye eklendi."); Write-Host "GEÇTİ: joker maçta kullanıldı"
   Answer "100"; Click "SIRADAKİ OYUNCU →"; Answer "200"; [void](Find-El "SONRAKİ SORU →"); Shot "19-sonuc"
-  Click "⏻  OYUNDAN ÇIK"; Click "Oyundan çık"; Same "yarım maçta altın değişmedi" (Get-Data "player_wallets.json").ALİ 2070
+  Click "⏻  OYUNDAN ÇIK"; Click "Oyundan çık"; Same "yarım maçta altın değişmedi" (Get-Data "player_wallets.json").ALİ 2110
 
   # Oda kur: telefon katılınca aynı avatarı ve altını görmeli
   Click "Çok oyunculu oyna"; Click "Yeni oda kur"; $code = $null

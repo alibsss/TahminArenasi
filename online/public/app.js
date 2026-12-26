@@ -8,11 +8,12 @@ import { paketBolum } from "/paket.js";
 import { duelloBolum } from "/duello.js";
 import { kulupBolum } from "/kulup.js";
 import { etkinlikBolum } from "/etkinlik.js";
+import { ayrilBolum, UYARI } from "/ayril.js";
 import { ozelSatis, ozelAdi } from "/ozel.js";
 import { CARK } from "/ilerleme.js";
 import { kartPaylas } from "/kart.js";
 
-const VERSION = "3.1.0";
+const VERSION = "3.2.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -135,6 +136,7 @@ pingT = setInterval(() => {
 }, 10000);
 const wakeUp = () => { if (document.visibilityState !== "visible" || !code) return; if (S && S.phase !== "lobby") keepAwake(true); if (!ws || ws.readyState > 1 || Date.now() - lastSeen > 12000) { tries = 0; connect(); } };
 document.addEventListener("visibilitychange", wakeUp); addEventListener("online", wakeUp); addEventListener("pageshow", wakeUp);
+const sessiz = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 function send(m) { if (ws?.readyState !== 1) { toast("Bağlantı yok. Birkaç saniye içinde yeniden dene."); return false; } ws.send(JSON.stringify(m)); return true; }
 
 function enter(c) {
@@ -149,7 +151,7 @@ function enter(c) {
 function leaveLocal() { BOLUM.paket.ayril(); const w = ws; code = null; S = null; ws = null; stopFx(); w?.close(); clearTimeout(retryT); $("#net").hidden = true; history.replaceState(null, "", "/"); keepAwake(false); home(); }
 
 /* ---------- durum ---------- */
-let autoJoin = false, watching = false, handed = null, prev = {}, pending = null, screen = "";
+let geldi = 0, autoJoin = false, watching = false, handed = null, prev = {}, pending = null, screen = "";
 function onState(s) {
   offset = s.now - Date.now();
   S = s; if (s.cats) CATS = s.cats;
@@ -164,6 +166,7 @@ function onState(s) {
     if (g.recycled && g.round === 1) toast("Bu kategorilerde yeni soru azaldı, eskiler de karıştı.");
   }
   if (pending && (s.phase !== "question" || g.qid !== pending.qid || g.locked.includes(pending.id) || g.blof?.sec)) { if (s.phase === "question" || s.phase === "reveal") play("lock"); pending = null; }
+  geldi = Date.now(); AYRIL.durum();
   if (s.phase === "reveal" && prev.phase !== "reveal") play("reveal");
   if (s.phase === "final" && prev.phase && prev.phase !== "final") { play("reveal"); setTimeout(confetti, 60); }
   if (mine && (mine !== prev.mine || g.qid !== prev.qid || !!g.blof?.sec !== prev.koy)) { chime(); try { navigator.vibrate?.(120); } catch {} }
@@ -262,7 +265,7 @@ function drawPage() {
   const cur = $(".tabs [aria-pressed=true]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.clientWidth / 2 + cur.offsetWidth / 2;
 }
 const KIND = { av: "Avatarlar", fr: "Çerçeveler", ef: "Efektler", dn: "Kazanma dansları" };
-const SHOP = { vi: "Vitrin", ...KIND, ko: "Özel Koleksiyonlar", tp: "Tepkiler", en: "Envanterim", jo: "Jokerler" };
+const SHOP = { vi: "Vitrin", ...KIND, ko: "Özel Koleksiyonlar", tp: "Tepkiler", en: "Envanterim", jo: "Jokerlerim" };
 const RARE = ["Hepsi", "Yaygın", "Alışılmadık", "Nadir", "Destansı", "Efsanevi"];
 let rare = 0;
 /** Vitrindeki ürün her gün değişir; herkes aynı gün aynı ürünü görür. */
@@ -288,7 +291,7 @@ function itemCard(i) {
 }
 const grid = (l) => `<div class="grid">${l.map(itemCard).join("")}</div>`;
 const byId = (id) => ITEMS.find((i) => i.id === id);
-const jokers = () => `<p class="mute">Jokerler tek kullanımlıktır. Maçta sıran gelince cevap kutusunun altında çıkar.</p><div class="grid">${JOKERS.map((j) => { const n = (ME?.rewards ?? []).filter((x) => x === j.k).length; return `<article class="item r2"><div class="pic"><span class="jk">${REW[j.k][0]}</span><span class="mute sm">${REW[j.k][1]}</span>${n ? `<span class="own">Sende ${n} tane</span>` : ""}</div><button class="act ${ME && ME.gold < j.price ? "poor" : ""}" data-do="joker" data-k="${j.k}">${coin(j.price)}<span>Satın al</span></button></article>`; }).join("")}</div>`;
+const jokers = () => `<p class="mute">Jokerler satılmaz, maç sonundaki çarktan kazanılır. Tek kullanımlıktır, sıran gelince cevap kutusunun altında çıkar.</p><div class="grid">${JOKERS.filter((j) => j.k !== "sure" || ME?.rewards?.includes("sure")).map((j) => { const n = (ME?.rewards ?? []).filter((x) => x === j.k).length; return `<article class="item r2"><div class="pic"><span class="jk">${REW[j.k][0]}</span><span class="mute sm">${REW[j.k][1]}</span>${n ? `<span class="own">Sende ${n} tane</span>` : ""}</div></article>`; }).join("")}</div>`;
 function setCard({ n, ids }, full) {
   const got = ids.filter(has).length, left = ids.filter((x) => !has(x)).reduce((s, x) => s + byId(x).price, 0), done = got === ids.length, one = (k) => ids.find((x) => x.startsWith(k));
   return `<section class="card stack set ${done ? "done" : ""}"><div class="row between"><div style="min-width:0"><h3>${n}</h3><p class="mute sm">${done ? "Tamamlandı, ödülün hesabında" : `${got} / ${ids.length} parça, kalan ${coin(left)}`}</p><p class="sm">Tamamlama ödülü ${coin(SET_GOLD)}</p></div>${disc({ av: one("av"), fr: one("fr") }, "big")}</div><div class="bar"><i style="transform:scaleX(${got / ids.length})"></i></div>${full ? grid(ids.map(byId)) : `<div class="strip">${ids.map((x) => { const i = byId(x); return `<button data-do="try" data-id="${x}" aria-label="${esc(i.name)}" class="${has(x) ? "" : "dim"}">${view1(i, "")}</button>`; }).join("")}</div>`}</section>`;
@@ -523,8 +526,8 @@ async function applyUpdate() {
   try { sessionStorage.setItem("arena_upd", newer ?? "x"); sessionStorage.setItem("arena_done", "1"); } catch {}
   try { const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch {}
   try { for (const k of await caches.keys()) if (k.startsWith("arena-online-")) await caches.delete(k); } catch {}
-  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/duello.js", "/kulup.js", "/etkinlik.js", "/ozel.js", "/dans.js", "/dans.css", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
-  location.reload();
+  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/duello.js", "/kulup.js", "/etkinlik.js", "/ayril.js", "/ozel.js", "/dans.js", "/dans.css", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+  (window.arenaYenile = true, location.reload());
 }
 function updateHtml() {
   const i = upd.info, s = upd.state;
@@ -663,7 +666,7 @@ function question() {
       act.dataset.key = key; last.delete(act);
       act.innerHTML = `<form class="card stack turn" data-form="guess" data-id="${id}"><div class="row">${disc(p)}<h3>${p.local || multi ? esc(p.name) + ", tahminin?" : seq ? "Sıra sende" : "Tahminin ne?"}</h3></div>
       <input class="field guess" id="g" inputmode="decimal" autocomplete="off" maxlength="22" aria-label="Tahminin" placeholder="Bir sayı yaz"><div class="read" id="read"></div>
-      <button class="btn main full" type="submit">Cevabı kilitle</button></form><div id="tools" class="stack"></div>`;
+      <button class="btn main full" type="submit">Cevabı kilitle</button>${UYARI}</form><div id="tools" class="stack"></div>`;
       if (matchMedia("(pointer:fine)").matches || handed === key) $("#g").focus();
     }
     const b = $("button[type=submit]", act); b.disabled = !!pending || g.paused; b.textContent = pending ? "Kilitleniyor…" : "Cevabı kilitle";
@@ -671,8 +674,8 @@ function question() {
   } else {
     act.dataset.key = "";
     const cur = pl(g.now[0]), mineIn = S.players.some((x) => x.mine && g.locked.includes(x.id)), out = me()?.out || (me() && !g.turn.includes(me().id));
-    const left = g.now.length;
-    put("#act", `<div class="card wait">${seq && cur ? disc(cur) + `<h3>${esc(cur.name)} düşünüyor</h3>` : `<h3>${left} kişi daha ${sec ? "puan koyacak" : "cevaplayacak"}</h3>`}<p class="mute" style="margin-top:8px">${mineIn ? sec ? "Puanını koydun. Herkes bitirince açıklanacak." : "Cevabın kilitli. Herkes bitirince açıklanacak." : g.kupa && out ? (me()?.out ? "Elendin. Turnuvayı buradan izleyebilirsin." : "Eşleşmen bitti, sıradaki turu bekliyorsun.") : g.tie && out ? "Birincilik için eşit kalanlar yarışıyor." : out ? "Elendin, izlemeye devam edebilirsin." : !me() ? "İzleyicisin. Cevaplar herkes bitirince açıklanacak." : "Sıran gelince bu ekranda cevap kutusu açılacak."}</p></div>`);
+    const left = g.now.length, kac = S.players.some((x) => x.mine && g.kacti.includes(x.id)) && !(g.blof && !sec);
+    put("#act", `<div class="card wait">${seq && cur ? disc(cur) + `<h3>${esc(cur.name)} düşünüyor</h3>` : `<h3>${left} kişi daha ${sec ? "puan koyacak" : "cevaplayacak"}</h3>`}<p class="mute" style="margin-top:8px">${kac ? "Uygulamadan çıktığın için bu soruya cevap veremezsin. Sonraki soruda devam edersin." : mineIn ? sec ? "Puanını koydun. Herkes bitirince açıklanacak." : "Cevabın kilitli. Herkes bitirince açıklanacak." : g.kupa && out ? (me()?.out ? "Elendin. Turnuvayı buradan izleyebilirsin." : "Eşleşmen bitti, sıradaki turu bekliyorsun.") : g.tie && out ? "Birincilik için eşit kalanlar yarışıyor." : out ? "Elendin, izlemeye devam edebilirsin." : !me() ? "İzleyicisin. Cevaplar herkes bitirince açıklanacak." : "Sıran gelince bu ekranda cevap kutusu açılacak."}</p></div>`);
   }
   bitir();
   function bitir() {
@@ -722,7 +725,7 @@ function reveal() {
   put("#teams", S.players.some((p) => p.team !== undefined) ? teamsBox() : r.duel ? `<section class="card">${vs(r.duel)}</section>` : g.kupa ? `<section class="card stack">${kupaTablo(g.kupa)}</section>` : "");
   put("#rows", r.rows.map((x) => {
     const p = pl(x.id); if (!p) return "";
-    const off = x.d === null ? "Cevap vermedi" : `${fmt(x.g, g.s)}${x.d === 0 ? ", tam isabet" : `, ${fmt(x.d)} ${x.g < r.a ? "eksik" : "fazla"}`}`;
+    const off = x.d === null ? (g.kacti.includes(x.id) ? "Uygulamadan çıktı, cevap veremedi" : "Cevap vermedi") : `${fmt(x.g, g.s)}${x.d === 0 ? ", tam isabet" : `, ${fmt(x.d)} ${x.g < r.a ? "eksik" : "fazla"}`}`;
     const pts = g.tie ? "" : `<div class="pts ${x.pts > 0 ? "up" : x.pts < 0 ? "dn" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}<small>${r.duel ? (x.fast ? "Hızlı" : "") : g.kupa ? "" : g.elim ? (x.out ? "Elendi" : S.settings.mode === "hayatta" ? hearts(p) : p.score + " puan") : p.score + " puan"}</small></div>`;
     return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${nm(p)}</b><span class="g">${off}</span>${x.koy ? `<span class="g ${x.koy.ok ? "dogru" : "yanlis"}">${fmt(x.koy.v, g.s)} tahminine ${x.koy.n} puan koydu, ${x.koy.ok ? "kazandı" : "kaybetti"}</span>` : ""}</div>${pts || (x.d !== null && x.d === r.rows[0].d ? '<div class="pts up">En yakın</div>' : "<div></div>")}</div>`;
   }).join(""));
@@ -815,8 +818,6 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   step(b) { const { k, d } = b.dataset, l = ITEMS.filter((i) => i.kind === k && (onSale(i) || has(i.id))), n = l.findIndex((i) => i.id === TRY[k]); TRY[k] = l[(n + Number(d) + l.length) % l.length].id; tryBox(); $(`[data-do=step][data-k=${k}][data-d="${d}"]`)?.focus(); },
   async wear(b) { b.disabled = true; for (const [k, x] of Object.entries(TRY)) if (ME[k] !== x && !(await act("/kusan", { item: x }))) break; dlg.close(); drawPage(); toast("Yeni görünümün hazır."); },
   async equip(b) { const d = await act("/kusan", { item: b.dataset.id }); if (d) { if (dlg.open) dlg.close(); drawPage(); } },
-  joker(b) { const j = JOKERS.find((x) => x.k === b.dataset.k), short = ME && ME.gold < j.price; open(`<div class="stack"><h3>${REW[j.k][0]}</h3><p class="mute">${REW[j.k][1]}</p><p>${coin(j.price)} · Alınca ${coin(Math.max(0, (ME?.gold ?? 0) - j.price))} kalır</p><button class="btn main full" data-do="buyjoker" data-k="${j.k}" ${short ? "disabled" : ""}>${short ? "Altının yetmiyor" : "Satın al"}</button><button class="btn ghost full" data-do="close">Vazgeç</button></div>`); },
-  async buyjoker(b) { b.disabled = true; if (await act("/joker", { item: b.dataset.k })) { play("lock"); toast("Jokerin çantanda."); } dlg.close(); drawPage(); },
   who(b) { local = b.dataset.n; ME = null; drawPage(); loadMe(); },
   photo: () => $("#pfile").click(),
   async nophoto() { if (await act("/foto", { data: null })) drawPage(); },
@@ -905,6 +906,7 @@ const X = {
   close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
 for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+const AYRIL = ayrilBolum({ store, toast, sessiz, lig: BOLUM.lig, duello: BOLUM.duello, get S() { return S; }, get code() { return code; }, get token() { return token; }, get geldi() { return geldi; } });
 PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {

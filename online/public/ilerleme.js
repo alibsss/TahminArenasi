@@ -40,6 +40,7 @@ export function trWeek(t = Date.now()) { const d = Math.floor((t + 3 * 36e5) / 8
 export const weekLeft = (t = Date.now()) => Date.parse(trWeek(t)) - 3 * 36e5 + 7 * 864e5 - t;
 /** Günün sorusunda yakınlık puanı: tam isabet 10. Yıllar farkla, diğerleri oranla ölçülür. */
 export function yakinlik(v, a, s) {
+  if (v === null || v === undefined) return 0;                         // uygulamadan çıkıldı, cevap yok
   const d = Math.abs(v - a), at = (l, x) => { const i = l.findIndex((m) => x <= m); return i < 0 ? 0 : 10 - i; };
   if (/yil$/.test(s ?? "")) return at([0, 1, 3, 5, 10, 15, 25, 40, 60, 90], d);
   return at([0, 0.01, 0.03, 0.05, 0.1, 0.18, 0.28, 0.4, 0.55, 0.75], d / Math.max(Math.abs(a), 1e-9));

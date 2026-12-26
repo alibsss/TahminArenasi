@@ -1,7 +1,9 @@
 {
-  "v": "3.1.0",
+  "v": "3.2.0",
   "t": "26 Aralık 2026",
   "n": [
+    "Soru açıkken uygulamadan çıkan o soruya cevap veremez",
+    "Jokerler artık altınla satılmıyor, çarktan kazanılıyor",
     "Arkadaş ekleme ana sayfanın başında",
     "Odada ve maç sonunda oyuncunun yanından tek dokunuşla ekle",
     "Gelen isteği ana sayfadan kabul et"

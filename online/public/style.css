@@ -274,3 +274,4 @@ button.nm{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text
 .arkk,.arki{display:flex;align-items:center;gap:12px;padding:12px 14px}.arkk>.grow{display:flex;align-items:center;gap:14px;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;min-width:0;cursor:pointer}.arkk b,.arki b{display:block}.arkk .mute,.arki .mute{display:block}
 :is(.arkk,.arki) .btn{width:auto;flex:none;min-height:46px;padding:9px 18px}.yan{display:flex;flex:none}.yan .disc{margin:0 0 0 -12px!important}.yan .disc:first-child{margin-left:0!important}
 .btn.ekle{width:auto;min-height:40px;padding:7px 14px;font-size:15px}.res .btn.ekle{margin-top:7px}.arkd{display:block;font-size:13px;color:var(--mute)}.arkd.go{color:var(--teal)}
+html,body{overscroll-behavior-y:contain}

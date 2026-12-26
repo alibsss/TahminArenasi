@@ -146,7 +146,7 @@ export function removePlayer(r, tok, id, now, bankById) {
   if (r.phase === "question") {
     if (r.settings.order === "sira" && wasTurn > -1 && !g.paused) {
       if (wasTurn < g.pos) g.pos--;
-      else if (wasTurn === g.pos) startClock(r, now);
+      else if (wasTurn === g.pos) { atla(g); startClock(r, now); }
     }
     maybeReveal(r, now, bankById);
   }
@@ -262,7 +262,7 @@ export function kupaDus(r, id, now, bankById) {
   const g = r.game, c = g?.kupa; if (!c || (r.phase !== "question" && r.phase !== "reveal")) return false;
   const m = kupaAcik(g).find((m) => m.ids.includes(id)); if (!m) return false;
   kupaBitir(g, m, m.ids.find((x) => x !== id)); g.notice = { n: (g.notice?.n ?? 0) + 1, t: `${P(r, id)?.name ?? "Bir oyuncu"} dönmedi, rakibi tur atladı` };
-  if (r.phase === "question") { const cur = g.turn[g.pos]; g.turn = g.turn.filter((x) => !m.ids.includes(x)); g.pos = Math.max(0, r.settings.order === "sira" ? g.turn.filter((x) => x in g.guesses).length : 0); if (g.turn[g.pos] !== cur) startClock(r, now); maybeReveal(r, now, bankById); }
+  if (r.phase === "question") { const cur = g.turn[g.pos]; g.turn = g.turn.filter((x) => !m.ids.includes(x)); g.pos = Math.max(0, r.settings.order === "sira" ? g.turn.filter((x) => x in g.guesses).length : 0); if (r.settings.order === "sira") { g.pos = 0; atla(g); } if (g.turn[g.pos] !== cur) startClock(r, now); maybeReveal(r, now, bankById); }
   return true;
 }
 /** Kimlerin ne zamandır bağlı olmadığını tutar; ilk dolacak süreyi döndürür. */
@@ -281,13 +281,14 @@ function blofAc(r, now) {
   const g = r.game, v = [...new Set(g.turn.map((id) => g.guesses[id]).filter((x) => x !== null && x !== undefined))].sort((a, b) => a - b);
   const sec = v.map((x) => ({ v: x, ids: g.turn.filter((id) => g.guesses[id] === x) }));
   if (sec.length < 2) return false;
-  g.blof = { sec, koy: {} }; startClock(r, now); return true;
+  // Tahmin sırasında uygulamadan çıkan, puan da koyamaz.
+  g.blof = { sec, koy: Object.fromEntries(g.turn.filter((id) => g.kacti?.[id]).map((id) => [id, null])) }; if (r.settings.order === "sira") atla(g); startClock(r, now); return true;
 }
 export function koy(r, tok, id, i, n, now, bankById) {
   const g = r.game, p = P(r, id); if (r.phase !== "question" || !g?.blof?.sec) fail("Şu an puan koyulamaz."); if (g.paused) fail("Oyun duraklatıldı.");
   if (!p || p.owner !== tok) fail("Bu oyuncu adına puan koyamazsın."); if (id in g.blof.koy) fail("Seçimin zaten kilitli."); if (!currentIds(r).includes(id)) fail("Sıra sende değil.");
   const o = g.blof.sec[i]; if (!o) fail("Bir tahmin seç."); if (o.ids.includes(id)) fail("Kendi tahminine puan koyamazsın."); if (!BLOF_KOY.includes(n)) fail("1, 2 ya da 3 puan koy.");
-  g.blof.koy[id] = { i, n }; if (r.settings.order === "sira") { g.pos++; startClock(r, now); } maybeReveal(r, now, bankById);
+  g.blof.koy[id] = { i, n }; if (r.settings.order === "sira") { g.pos++; atla(g); startClock(r, now); } maybeReveal(r, now, bankById);
 }
 
 const alive = (r) => r.game.order.filter((id) => P(r, id) && !r.game.out.includes(id));
@@ -297,7 +298,7 @@ function beginQuestion(r, now) {
   const ids = g.tie ?? (g.kupa ? kupaAcik(g).flatMap((m) => m.ids).filter((id) => P(r, id)) : g.duel ? g.duel.ids.filter((id) => P(r, id)) : alive(r));
   const k = g.round % ids.length;            // her turda başka biri başlar
   g.turn = [...ids.slice(k), ...ids.slice(0, k)];
-  g.pos = 0; g.guesses = {}; g.reveal = null; g.x2 = {}; g.hints = {}; g.speed = {}; g.notice = null; g.paused = null; g.spy = {}; if (g.blof) g.blof = {};
+  g.pos = 0; g.guesses = {}; g.reveal = null; g.x2 = {}; g.hints = {}; g.speed = {}; g.notice = null; g.paused = null; g.spy = {}; g.kacti = {}; g.bas = now; if (g.blof) g.blof = {};
   r.phase = "question";
   r.used = [...new Set([...(r.used ?? []), g.qs[g.round]])];
   startClock(r, now);
@@ -337,7 +338,7 @@ function lock(r, id, value, now, bankById) {
   const g = r.game;
   g.guesses[id] = value;
   if (g.deadline) g.speed[id] = (g.deadline - now) / 1000 >= turnSeconds(r) / 2;
-  if (r.settings.order === "sira") { g.pos++; startClock(r, now); }
+  if (r.settings.order === "sira") { g.pos++; atla(g); startClock(r, now); }
   maybeReveal(r, now, bankById);
 }
 /** Süre dolunca ya da kurucu "geç" deyince: sıradaki(ler) cevapsız sayılır. */
@@ -346,8 +347,18 @@ export function passTurn(r, now, bankById) {
   if (r.game.paused) r.game.paused = null;
   const g = r.game, ids = currentIds(r);
   for (const id of ids) (g.blof?.sec ? g.blof.koy : g.guesses)[id] = null;
-  if (r.settings.order === "sira") { g.pos++; startClock(r, now); }
+  if (r.settings.order === "sira") { g.pos++; atla(g); startClock(r, now); }
   maybeReveal(r, now, bankById);
+}
+/** Sırada, cevabı önceden kapanmış (uygulamadan çıkmış) oyuncuları geçer. */
+function atla(g) { const m = g.blof?.sec ? g.blof.koy : g.guesses; while (g.pos < g.turn.length && g.turn[g.pos] in m) g.pos++; }
+/** Soru açıkken uygulamadan çıkan cihazın oyuncuları bu soruda cevapsız kalır; sırası gelmemiş olsa da. */
+export function ayrildi(r, tok, now, bankById) {
+  const g = r.game; if (r.phase !== "question" || g.paused) return false;
+  const m = g.blof?.sec ? g.blof.koy : g.guesses, l = g.turn.filter((id) => P(r, id)?.owner === tok && !g.kacti?.[id] && (!(id in m) || (g.blof && !g.blof.sec && !g.tie))); if (!l.length) return false;
+  g.kacti ??= {}; for (const id of l) { g.kacti[id] = 1; if (!(id in m)) m[id] = null; }
+  if (r.settings.order === "sira") { const p = g.pos; atla(g); if (g.pos !== p) startClock(r, now); }
+  maybeReveal(r, now, bankById); return true;
 }
 export function skip(r, tok, now, bankById) { needHost(r, tok); passTurn(r, now, bankById); }
 
@@ -356,7 +367,7 @@ function maybeReveal(r, now, bankById) {
   if (r.phase !== "question") return;
   if (g.blof?.sec) { if (g.turn.every((id) => id in g.blof.koy)) reveal(r, bankById); return; }
   if (!g.turn.every((id) => id in g.guesses)) return;
-  if (g.blof && !g.tie) { g.pos = 0; if (blofAc(r, now)) return; }
+  if (g.blof && !g.tie) { g.pos = 0; if (blofAc(r, now)) return maybeReveal(r, now, bankById); }
   reveal(r, bankById);
 }
 
@@ -639,7 +650,7 @@ export function view(r, tok, bankById, online, now, tv = 0) {
       spy: Object.fromEntries(Object.entries(g.spy ?? {}).filter(([id]) => P(r, id)?.owner === tok)),
       hints: Object.fromEntries(Object.entries(g.hints).filter(([id]) => P(r, id)?.owner === tok)), recycled: g.recycled, qid: q.i,
       final2x: s.final2x && !g.tie && !g.duel && !OPEN.has(s.mode) && g.round === g.total - 1,
-      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ses: q.ses ? `/kozmetik/ses/${q.i}.mp3` : undefined, ad: q.ses ? undefined : q.ad, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
+      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ses: q.ses ? `/kozmetik/ses/${q.i}.mp3` : undefined, ad: q.ses ? undefined : q.ad, deadline: g.deadline, gecen: Math.max(0, now - (g.bas ?? now)), kacti: Object.keys(g.kacti ?? {}), turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
     };
     if (r.phase === "reveal") v.game.reveal = g.reveal;
     if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: g.wheel, pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });

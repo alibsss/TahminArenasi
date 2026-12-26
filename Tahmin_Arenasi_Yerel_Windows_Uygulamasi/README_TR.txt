@@ -53,3 +53,7 @@ GÜNCELLEME NOTLARI – 26.12.2026 (1.9.0)
 - 928 yeni soru: Müzik ve Otomobil konuları, yeni hayvan, tarih, spor ve bilim soruları.
 - Özel günler Etkinlikler sayfasında: süreli görevler ve ürünler. Alınan çerçeve ve efektler Tahmin Market'te kullanılır.
 - Odalarda yenilenen şampiyon çarkı ve isteğe bağlı sesli sorular. Aynı bilgisayarda oynanan maçların çarkı değişmedi.
+
+GÜNCELLEME NOTLARI – 26.12.2026 (1.10.0)
+- Jokerler artık altınla satılmıyor, şampiyon çarkından kazanılıyor. Çantadaki jokerler duruyor.
+- Odalarda soru açıkken uygulamadan çıkan o soruya cevap veremez.

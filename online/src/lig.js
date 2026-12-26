@@ -88,7 +88,7 @@ export const Lig = (B) => class extends B {
       let r = oku(), cev = JSON.parse(r.cev), got = null;
       if ("v" in b) {
         if (b.day !== day) return { ...this.gunluk(k), yeni: true };
-        if (typeof b.v !== "number" || !Number.isFinite(b.v) || Math.abs(b.v) > 1e15) return { error: "Geçerli bir sayı yaz." };
+        if (b.v !== null) if (typeof b.v !== "number" || !Number.isFinite(b.v) || Math.abs(b.v) > 1e15) return { error: "Geçerli bir sayı yaz." };
         if (!r.bitti && b.i === cev.length && b.i < qs.length) {
           cev.push(b.v); const son = cev.length === qs.length, p = son ? cev.reduce((n, v, i) => { const q = BY_ID.get(qs[i]); return n + (q ? yakinlik(v, q.a, q.s) : 0); }, 0) : 0;
           this.sql.exec("INSERT OR REPLACE INTO gsoy VALUES(?,?,?,?,?)", day, k, JSON.stringify(cev), p, son ? 1 : 0);

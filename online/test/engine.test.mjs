@@ -234,3 +234,23 @@ test("çark: ağırlıklar tutar, gerçek maç değilse altın ve eşya çıkmaz
   assert.deepEqual(Object.keys(say).sort(), [...E.WHEEL].sort()); assert.ok(!E.WHEEL.includes("sure") && say.g1000 < 200 && say.g100 > say.g250 && say.g250 > say.g500 && say.ceza < 800 && say.esya < 600);
   for (let i = 0; i < 3000; i++) { r.game.wheel = { id: "p", prize: null }; assert.ok(!/^(g\d|esya|xp)/.test(E.spin(r, "t", rng, false).prize)); }
 });
+test("uygulamadan çıkan o soruya cevap veremez, sonraki soruda sürer", () => {
+  // Aynı anda: çıkan cevapsız kalır, diğerleri sürer, sonraki soruda yeniden oynar.
+  let x = setup(3, { rounds: 5, order: "ayni" }); x.go(); let g = x.r.game, [a, b, c] = g.turn, A = x.tok(a), cik = (id) => E.ayrildi(x.r, x.tok(id), 5, BY);
+  assert.equal(cik(a), true); assert.equal(cik(a), false); assert.throws(() => E.guess(x.r, A, a, 5, 6, BY), /kilitli/); assert.deepEqual(E.view(x.r, A, BY, new Set(), 9).game.kacti, [a]);
+  E.guess(x.r, x.tok(b), b, 5, 6, BY); assert.equal(cik(b), false); E.guess(x.r, x.tok(c), c, 9, 6, BY); assert.equal(x.r.phase, "reveal"); assert.equal(g.reveal.rows.find((r) => r.id === a).d, null); assert.equal(cik(b), false);
+  E.next(x.r, x.r.host, BANK, 10, x.rng); E.guess(x.r, A, a, 5, 11, BY); assert.equal(g.guesses[a], 5);
+  // Sırayla: sırası gelmemiş oyuncu çıkarsa sırası atlanır; sırası gelen çıkarsa sıra ilerler ve süre yenilenir.
+  x = setup(4, { rounds: 5, order: "sira", timer: 20 }); x.go(0); g = x.r.game; const t = g.turn; cik = (id, n = 5) => E.ayrildi(x.r, x.tok(id), n, BY);
+  cik(t[1]); assert.deepEqual(E.currentIds(x.r), [t[0]]); assert.equal(g.pos, 0); E.guess(x.r, x.tok(t[0]), t[0], 5, 1000, BY); assert.deepEqual(E.currentIds(x.r), [t[2]]); cik(t[2], 3000); assert.deepEqual(E.currentIds(x.r), [t[3]]); assert.ok(g.deadline >= 23000); cik(t[3]); assert.equal(x.r.phase, "reveal");
+  // Oyuncu odadan çıkarılınca da kapanmış sıra atlanır.
+  x = setup(4, { rounds: 5, order: "sira" }); x.go(0); g = x.r.game; const u = [...g.turn]; cik = (id) => E.ayrildi(x.r, x.tok(id), 5, BY); cik(u[1]); E.removePlayer(x.r, x.r.host, u[0], 6, BY); assert.deepEqual(E.currentIds(x.r), [u[2]]);
+  // Duraklatılmış oyunda çıkmak serbest.
+  E.pause(x.r, x.r.host, 7); assert.equal(cik(u[2]), false);
+  // Herkes çıkarsa soru kapanır; bütün modlar sona kadar sürer.
+  for (const mode of ["klasik", "hayatta", "final", "eleme", "takim", "zaman", "blof", "kupa", "risk", "maraton", "turnuva", "ani"]) for (const order of ["sira", "ayni"]) {
+    x = setup(4, { mode, order, rounds: 5 }, 3); x.go(0); let n = 0;
+    while (x.r.phase !== "final" && n++ < 4000) { if (x.r.phase === "reveal") { E.next(x.r, x.r.host, BANK, n, x.rng); continue; } const l = E.currentIds(x.r); assert.ok(l.length, mode); const id = l[Math.floor(x.rng() * l.length)]; if (x.rng() < 0.35) E.ayrildi(x.r, x.tok(x.r.game.turn[Math.floor(x.rng() * x.r.game.turn.length)]), n, BY); else if (x.r.game.blof?.sec) { const o = x.r.game.blof.sec.findIndex((s) => !s.ids.includes(id)); E.koy(x.r, x.tok(id), id, o, 1, n, BY); } else E.guess(x.r, x.tok(id), id, Math.floor(x.rng() * 900), n, BY); }
+    assert.equal(x.r.phase, "final", mode + order);
+  }
+});

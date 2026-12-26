@@ -99,9 +99,9 @@ export const FREE = { av: AVATARS.filter((a) => !a.price).map((a) => a.id) };
 
 export const rarity = (p) => (p <= 0 ? ["Ücretsiz", 0] : p <= 250 ? ["Yaygın", 1] : p <= 450 ? ["Alışılmadık", 2] : p <= 700 ? ["Nadir", 3] : p <= 1000 ? ["Destansı", 4] : ["Efsanevi", 5]);
 
-/** Maçta sıran gelince kullanılan tek kullanımlık jokerler. */
+/** Maçta sıran gelince kullanılan tek kullanımlık jokerler. Satılmaz, çarktan kazanılır. */
 export const JOKERS = [
-  { k: "sure", price: 40 }, { k: "ipucu", price: 60 }, { k: "casus", price: 90 }, { k: "guclu", price: 110 }, { k: "x2", price: 130 }, { k: "soru", price: 70 },
+  { k: "x2" }, { k: "guclu" }, { k: "casus" }, { k: "soru" }, { k: "ipucu" }, { k: "sure" },
 ];
 
 export const SET_GOLD = 500;

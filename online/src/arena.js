@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { ITEMS, satista, FREE, JOKERS, ACHIEVEMENTS, TITLES } from "../public/catalog.js";
+import { ITEMS, satista, FREE, ACHIEVEMENTS, TITLES } from "../public/catalog.js";
 import { REWARDS } from "./engine.js";
 import { LEVEL_GOLD, XP, level, TASKS, TASK_GOLD, ALL_GOLD, LOGIN_GOLD, pickTasks, trDay, trHour, quiet } from "../public/ilerleme.js";
 import { Lig } from "./lig.js";
@@ -232,15 +232,8 @@ class Cekirdek extends DurableObject {
     this.sql.exec("UPDATE acc SET ach=?, gold=gold+?, earned=earned+? WHERE k=?", JSON.stringify([...done, ...add.map((x) => x.id)]), gold, gold, k);
     return add.map((x) => x.id);
   }
-  buyJoker(k, j) {
-    const it = JOKERS.find((x) => x.k === j), a = this.ensure(k), l = parse(a.rewards);
-    if (!it) return { error: "Ürün bulunamadı." };
-    if (a.gold < it.price) return { error: `Altının yetmiyor. ${it.price - a.gold} altın daha gerekli.` };
-    if (l.length >= 40) return { error: "Çantan dolu. Önce elindekileri kullan." };
-    l.push(j);
-    this.sql.exec("UPDATE acc SET gold=gold-?, rewards=? WHERE k=?", it.price, JSON.stringify(l), k);
-    return this.me(k);
-  }
+  /** Jokerler altınla satılmaz; yalnızca çarktan kazanılır. Eski sürümlerin isteği burada geri çevrilir. */
+  buyJoker() { return { error: "Jokerler artık satılmıyor. Çarktan kazanabilirsin." }; }
 
   buy(k, item) {
     const it = ITEMS.find((x) => x.id === item), a = this.ensure(k), own = parse(a.owned);

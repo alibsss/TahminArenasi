@@ -201,3 +201,9 @@ test("çark ödülleri hesaba bir kez yazılır", () => {
   const n = a.me(A).rewards.length, c = a.addReward("m3", A, "cift"); assert.equal(c.cift.length, 2); assert.equal(a.me(A).rewards.length, n + 2); assert.equal(a.addReward("m3", A, "cift"), null); a.addReward("m4", A, "casus"); assert.equal(a.me(A).rewards.length, n + 3);
   let son; const own = a.me(A).owned.length; for (let i = 0; i < 300; i++) { son = a.addReward("e" + i, A, "esya"); if (son.altin) break; assert.ok(!/^(fr6|av4[123]|fr41|ef4[12]|ef6)/.test(son.esya) || /fr60|ef60/.test(son.esya), son.esya); } assert.equal(son.altin, 250); const o = a.me(A).owned; assert.ok(o.length > own + 20); assert.equal(new Set(o).size, o.length);
 });
+test("jokerler satılmaz; günün sorusunda ve düelloda boş cevap 0 puandır", () => {
+  const { a } = make(); a.ensure(A, "A"); a.ensure(B, "B"); a.sql.exec("UPDATE acc SET gold=5000, rewards='[\"x2\",\"sure\"]'"); assert.ok(a.buyJoker(A, "x2").error); assert.equal(a.me(A).gold, 5000); assert.deepEqual(a.me(A).rewards, ["x2", "sure"]);
+  let g = a.gunluk(A); for (let i = 0; i < 5; i++) g = a.gunluk(A, { day: g.day, i, v: null }); assert.equal(g.bitti, true); assert.equal(g.p, 0); assert.ok(g.sonuc.every((s) => s.v === null && s.p === 0)); assert.ok(a.gunluk(B, { day: g.day, i: 0, v: "x" }).error);
+  const pa = a.me(A).pid ?? a.row(A).pid, pb = a.row(B).pid; a.sql.exec("INSERT INTO friend VALUES(?,?,'dost',1)", pa, pb); let d = a.duello(A, { act: "meydan", pid: pb }).d;
+  for (let i = 0; i < 5; i++) a.duello(A, { act: "cevap", id: d.id, i, v: null }); for (let i = 0; i < 5; i++) d = a.duello(B, { act: "cevap", id: d.id, i, v: i === 2 ? 1 : null }).d; assert.equal(d.sonuc, "ben"); assert.equal(d.po, 0);
+});

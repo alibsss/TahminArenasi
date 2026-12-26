@@ -48,12 +48,15 @@ export function ligBolum(X) {
     const g = GUN; if (!g) return `${pageHead("Günün sorusu")}<p class="mute center">Yükleniyor…</p>`;
     if (!g.bitti) return `${pageHead("Günün sorusu")}${noktalar(g)}<div class="cols play"><section class="card q"><div class="row between"><span class="cat">${esc(g.soru.c)}</span><span class="mute sm">Soru ${g.i + 1} / ${g.n}</span></div>${qimg(g.soru)}<h2>${esc(g.soru.q)}</h2></section>
       <div class="stack"><form class="card stack turn" data-form="gunluk"><h3>Tahminin ne?</h3><input class="field guess" id="gg" inputmode="decimal" autocomplete="off" maxlength="22" aria-label="Tahminin" placeholder="Bir sayı yaz"><div class="read" id="gread"></div><button class="btn main full" type="submit">Cevabı kilitle</button></form>
-      <p class="mute sm center">Bugün herkese aynı 5 soru geliyor. Doğru cevapları beşincisi bitince görürsün. Yarıda bırakırsan kaldığın yerden sürer.</p></div></div>`;
+      <p class="mute sm center">Bugün herkese aynı 5 soru geliyor. Doğru cevapları beşincisi bitince görürsün. Yarıda bırakırsan kaldığın yerden sürer, ama gördüğün soruyu cevaplamadan uygulamadan çıkarsan o soru 0 sayılır.</p></div></div>`;
     return `${pageHead("Günün sorusu", X.goldBtn())}<div class="cols"><div class="stack"><section class="card q ligust">${ikon("gunluk", "buyuk")}<div><p class="cat">Bugünkü puanın</p><div class="ver">${g.p}<small> / 50</small></div><p class="mute">${g.herkes > 1 ? `Bugün oynayan ${g.herkes} kişiden ${g.iyi} kişiyi geçtin` : "Bugün ilk bitiren sensin"}</p><p class="sm">Üst üste ${g.seri} gün. ${g.seri % 5 ? `${5 - (g.seri % 5)} gün sonra` : "5 gün sonra yeniden"} 50 altın</p></div></section>
       <button class="btn main full" data-do="gunpay">${I.share} Sonucu paylaş</button>
       <section class="card"><h3>Arkadaşların arasında</h3>${g.dost.map(satir).join("")}${g.dost.length < 2 ? '<p class="mute sm">Bitiren arkadaşların burada görünür.</p>' : ""}</section></div>
-      <section class="card stack"><h3>Cevaplar</h3>${g.sonuc.map((s) => `<div class="gson"><div class="row between"><b>${esc(s.q)}${s.ad ? ` (${esc(s.ad)})` : ""}</b><span class="puan p${s.p >= 8 ? 3 : s.p >= 4 ? 2 : 1}">${s.p}</span></div><p class="sm">Cevap <b>${fmt(s.a, s.s)}</b>, senin tahminin ${fmt(s.v, s.s)}</p><button class="link" data-do="hata" data-q="${s.id}">Bu soru hatalı</button></div>`).join("")}<p class="mute sm">Yeni sorular ${kalan(g.kalan)} sonra.</p></section></div>`;
+      <section class="card stack"><h3>Cevaplar</h3>${g.sonuc.map((s) => `<div class="gson"><div class="row between"><b>${esc(s.q)}${s.ad ? ` (${esc(s.ad)})` : ""}</b><span class="puan p${s.p >= 8 ? 3 : s.p >= 4 ? 2 : 1}">${s.p}</span></div><p class="sm">Cevap <b>${fmt(s.a, s.s)}</b>, ${s.v === null ? "uygulamadan çıktın" : `senin tahminin ${fmt(s.v, s.s)}`}</p><button class="link" data-do="hata" data-q="${s.id}">Bu soru hatalı</button></div>`).join("")}<p class="mute sm">Yeni sorular ${kalan(g.kalan)} sonra.</p></section></div>`;
   }
+
+  /** Şu an cevap bekleyen soru; uygulamadan çıkılırsa boş cevap olarak gönderilir. */
+  const acik = () => (GUN && !GUN.bitti ? { a: `g${GUN.day}:${GUN.i}`, yol: "/gunluk", b: { day: GUN.day, i: GUN.i, v: null } } : null), tazele = () => { if (GUN && !GUN.bitti) gunYukle(); };
 
   /* ---------- hatalı soru ---------- */
   const NEDEN = [["yanlis", "Cevap yanlış"], ["anlasilmaz", "Soru anlaşılmıyor"], ["eski", "Bilgi eski"]];
@@ -72,6 +75,7 @@ export function ligBolum(X) {
   }
 
   return {
+    acik, tazele,
     hub: [
       { p: "gunluk", ikon: "gunluk", renk: "gunk", ad: "Günün sorusu", ne: (m) => (m?.gunluk?.bitti ? `${m.gunluk.p} / 50 puan aldın` : "Herkese aynı 5 soru, 20 altın") },
       { p: "lig", ikon: "kupa", renk: "ligk", ad: "Haftalık lig", ne: (m) => (m?.lig ? `Bu hafta ${m.lig.p} puanın var` : "Arkadaşların ve herkes") },

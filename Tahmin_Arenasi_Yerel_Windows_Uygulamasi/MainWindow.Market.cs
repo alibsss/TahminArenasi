@@ -17,14 +17,14 @@ namespace TahminArenasi;
 public partial class MainWindow
 {
     static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
-    static readonly (string Reward, string Name, string About, int Price)[] MarketJokers =
+    static readonly (string Reward, string Name, string About)[] MarketJokers =
     {
-        ("+10 SANİYE", "Ek Süre", "Sıran gelince süreye 10 saniye ekler.", 40),
-        ("İPUCU", "İpucu", "Cevabın bulunduğu geniş aralığı gösterir.", 60),
-        ("SORU DEĞİŞTİRME", "Soru Değiştir", "Soruyu yeni bir soruyla değiştirir.", 70),
-        ("CASUS", "Casus", "Kilitlenen rakip tahminlerini gösterir.", 90),
-        ("GÜÇLÜ İPUCU", "Güçlü İpucu", "Cevabın bulunduğu dar aralığı gösterir.", 110),
-        ("X2 PUAN", "Çift Puan", "O soruda kazandığın puanı ikiye katlar.", 130),
+        ("+10 SANİYE", "Ek Süre", "Sıran gelince süreye 10 saniye ekler."),
+        ("İPUCU", "İpucu", "Cevabın bulunduğu geniş aralığı gösterir."),
+        ("SORU DEĞİŞTİRME", "Soru Değiştir", "Soruyu yeni bir soruyla değiştirir."),
+        ("CASUS", "Casus", "Kilitlenen rakip tahminlerini gösterir."),
+        ("GÜÇLÜ İPUCU", "Güçlü İpucu", "Cevabın bulunduğu dar aralığı gösterir."),
+        ("X2 PUAN", "Çift Puan", "O soruda kazandığın puanı ikiye katlar."),
     };
     static readonly Dictionary<string, BitmapImage?> kozmetikImages = new();
     static ControlTemplate? marketButtonTemplate;
@@ -318,7 +318,7 @@ public partial class MainWindow
             var grid = new WrapPanel { Margin = new Thickness(0, 10, -12, 6) }; foreach (var x in list) grid.Children.Add(ItemCard(name, p, x)); body.Children.Add(grid);
         }
         body.Children.Add(MText("Jokerlerin ve ödüllerin", 19, "#FFFFFF", true, 4)); var bag = Plate(); bag.Margin = new Thickness(0, 10, 0, 0);
-        bag.Child = MText(playerRewards.TryGetValue(name, out var r) && r.Count > 0 ? string.Join("     ", r.GroupBy(x => x).Select(x => $"{x.Key} × {x.Count()}")) : "Henüz jokerin yok. Jokerler sekmesinden alabilir ya da şampiyon çarkından kazanabilirsin.", 14, "#E4EAFF", true); body.Children.Add(bag);
+        bag.Child = MText(playerRewards.TryGetValue(name, out var r) && r.Count > 0 ? string.Join("     ", r.GroupBy(x => x).Select(x => $"{x.Key} × {x.Count()}")) : "Henüz jokerin yok. Şampiyon çarkından kazanabilirsin.", 14, "#E4EAFF", true); body.Children.Add(bag);
     }
 
     static readonly Dictionary<string, string[]> ReactPacks = new()
@@ -343,23 +343,14 @@ public partial class MainWindow
 
     void RenderJokers(StackPanel body, string name)
     {
-        body.Children.Add(MText("Jokerler tek kullanımlıktır. Maçta sıran gelince soru ekranından kullanırsın.", 15, "#D6DEF6"));
+        body.Children.Add(MText("Jokerler satılmaz, maç sonundaki çarktan kazanılır. Tek kullanımlıktır, sıran gelince soru ekranından kullanırsın.", 15, "#D6DEF6"));
         var grid = new WrapPanel { Margin = new Thickness(0, 12, -12, 0) }; body.Children.Add(grid);
         foreach (var j in MarketJokers)
         {
             int have = playerRewards.TryGetValue(name, out var l) ? l.Count(x => x == j.Reward) : 0;
             var card = Plate(); card.Width = 270; card.Margin = new Thickness(0, 0, 12, 12); var s = new StackPanel(); card.Child = s;
             s.Children.Add(MText(j.Name, 18, "#FFFFFF", true)); var about = MText(j.About, 13, "#D6DEF6", false, 4); about.MinHeight = 38; s.Children.Add(about); s.Children.Add(MText($"Sende {have} adet", 13, "#7DF0DC", true, 6));
-            var b = MarketButton(PriceRow(new MarketItem("", j.Name, "", j.Price, "joker")), "gold", $"{j.Name}, {Gold(j.Price)}, satın al"); b.Margin = new Thickness(0, 10, 0, 0);
-            b.Click += (_, _) =>
-            {
-                int gold = GoldOf(name);
-                if (gold < j.Price) { Dialog($"{j.Name} için {Gold(j.Price - gold)} daha kazanman gerekiyor.", "Altın yetmiyor"); return; }
-                if (!Dialog($"{j.Name}\n\nFiyat: {Gold(j.Price)}\nAldıktan sonra kalan: {Gold(gold - j.Price)}\n\nSatın alınsın mı?", "Satın al", "Satın al")) return;
-                if (GoldOf(name) < j.Price) return; playerBalances[name] = GoldOf(name) - j.Price; RecordReward(name, "jal", j.Reward); if (!playerRewards.TryGetValue(name, out var bag)) playerRewards[name] = bag = new List<string>(); bag.Add(j.Reward);
-                SavePlayerRewards(); SaveProfiles(); ShowMarket(); _ = Sync(name);
-            };
-            s.Children.Add(b); grid.Children.Add(card);
+            grid.Children.Add(card);
         }
     }
 
