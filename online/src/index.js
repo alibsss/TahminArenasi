@@ -63,6 +63,7 @@ export default {
       else if (act === "/lig") out = await arena.ligGor(accKey(tok, ""), !!b.gordu);
       else if (act === "/gunluk") out = await arena.gunluk(accKey(tok, ""), b);
       else if (act === "/hata") out = await arena.hata(accKey(tok, ""), String(b.q), String(b.tur));
+      else if (act === "/paket") out = await arena.paket(accKey(tok, ""), b);
       else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
       else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
@@ -94,10 +95,10 @@ export class Room extends DurableObject {
   }
   /** Hesap sunucusu beklenirken başka mesaj araya girmesin diye işler sırayla yürür. */
   serial(fn) { const p = this.queue.then(fn); this.queue = p.catch(() => {}); return p; }
-  bank() { return this.r?.custom?.length ? [...BANK, ...this.r.custom] : BANK; }
+  bank() { const r = this.r, x = [...(r?.custom ?? []), ...(r?.paket?.qs ?? [])]; return x.length ? [...BANK, ...x] : BANK; }
   /** Yeni soru seçilecek havuz: bildirildiği için kapatılan sorular çıkmaz. */
-  havuz() { const no = new Set(this.r?.gizli ?? []); return no.size ? this.bank().filter((q) => !no.has(q.i)) : this.bank(); }
-  by() { return this.r?.custom?.length ? new Map(this.bank().map((q) => [q.i, q])) : BY_ID; }
+  havuz() { const no = new Set(this.r?.gizli ?? []); const l = this.r?.custom?.length ? [...BANK, ...this.r.custom] : BANK; return no.size ? l.filter((q) => !no.has(q.i)) : l; }
+  by() { return this.r?.custom?.length || this.r?.paket ? new Map(this.bank().map((q) => [q.i, q])) : BY_ID; }
   cats() { return this.r?.custom?.length ? [...CATS, E.CUSTOM_CAT] : CATS; }
 
   async create(code, token) {
@@ -148,7 +149,7 @@ export class Room extends DurableObject {
     const s = new Set();
     for (const ws of this.ctx.getWebSockets()) {
       if (ws === except || ws.readyState !== WebSocket.OPEN) continue;
-      const t = ws.deserializeAttachment()?.t; if (t) s.add(t);
+      const a = ws.deserializeAttachment(); if (a?.t && !a.tv) s.add(a.t);
     }
     return s;
   }
@@ -166,10 +167,12 @@ export class Room extends DurableObject {
   broadcast(except) {
     if (!this.r) return;
     this.list(this.online(except));
+    const socks = this.ctx.getWebSockets().filter((w) => w !== except && w.readyState === WebSocket.OPEN).map((w) => w.deserializeAttachment()).filter((a) => a?.t), tv = new Set(socks.filter((a) => a.tv).map((a) => a.t)).size;
+    if (this.r.ses && !socks.some((a) => a.t === this.r.ses)) this.r.ses = null;            // sesi okuyan cihaz ayrıldı
     const on = this.online(except), now = Date.now(), by = this.by(), cats = this.cats();
     for (const ws of this.ctx.getWebSockets()) {
       const t = ws.deserializeAttachment()?.t;
-      if (t && ws !== except) this.send(ws, { t: "state", s: { ...E.view(this.r, t, by, on, now), cats } });
+      if (t && ws !== except) this.send(ws, { t: "state", s: { ...E.view(this.r, t, by, on, now, tv), cats } });
     }
   }
   /** Oyuncuların altın, görünüm ve ödüllerini kalıcı hesaptan tazeler. */
@@ -179,6 +182,7 @@ export class Room extends DurableObject {
   async settle() {
     const r = this.r, g = r?.game;
     if (r?.phase !== "final" || g.settled || !g.gid) return;
+    if (g.ozel) { g.settled = true; g.got = {}; return; }
     const by = this.by(), cats = g.aborted ? [] : [...new Set(g.qs.slice(0, g.round + 1).map((i) => by.get(i)?.c).filter(Boolean))];
     const real = !g.aborted && g.round >= 4 && new Set(Object.values(g.accs).filter((k) => k && !k.includes("|"))).size >= 2;
     // Lig puanı maç puanıdır. Kendi sorularıyla oynanan maç lige yazılmaz; özel puanlı modda soru başına en çok 10 sayılır.
@@ -189,6 +193,11 @@ export class Room extends DurableObject {
     g.settled = true;
     await this.sync(r.players);
   }
+  async paketSec(tok, id) {
+    if (this.r.host !== tok) throw new E.GameError("Bunu yalnızca oda kurucusu yapabilir.");
+    const p = id ? await this.arena.paketAl(accKey(tok, ""), String(id)) : null; if (id && !p) throw new E.GameError("Bu paket artık yok.");
+    E.setPaket(this.r, tok, p);
+  }
   async spin(tok) {
     const s = E.spin(this.r, tok, rng);
     await this.arena.addReward(this.r.game.gid, s.acc, s.prize);
@@ -197,9 +206,14 @@ export class Room extends DurableObject {
   async start(tok, seen, now) {
     const r = this.r;
     await this.sync(r.players);
+    if (r.paket) {
+      const b = new Set(await this.arena.paketBilen(r.paket.kok, r.players.filter((p) => !p.local).map((p) => p.acc))), l = r.players.filter((p) => !p.local && b.has(p.acc));
+      if (l.length) throw new E.GameError(`${l.map((p) => p.name).join(", ")} bu paketin cevaplarını biliyor, bu maçta yalnızca izleyebilir.`);
+    }
     r.gizli = await this.arena.kapali();
     E.start(r, tok, this.havuz(), seen, now, rng);
     const g = r.game; g.gid = crypto.randomUUID();
+    if (g.ozel) return;                                                          // paket maçında altın, bahis ve ceza yoktur
     const res = await this.arena.takeBets(g.gid, r.players.map((p) => [p.acc, g.bets[p.id]]));
     if (!res.ok) { r.game = null; r.phase = "lobby"; await this.sync(r.players); throw new E.GameError("Bir oyuncunun altını bahsine yetmedi. Bahisler düzeltildi, yeniden başlat."); }
     for (const p of r.players) {
@@ -216,11 +230,17 @@ export class Room extends DurableObject {
     if (!r) return ws.close(4004, "Oda bulunamadı");
     if (m.t === "hello") {
       if (!TOKEN.test(m.token ?? "")) return ws.close(4001, "Geçersiz");
-      ws.serializeAttachment({ t: m.token });
+      ws.serializeAttachment({ t: m.token, tv: m.tv ? 1 : 0 });
       return this.broadcast();
     }
     const tok = ws.deserializeAttachment()?.t;
     if (!tok) return;
+    if (m.t === "ses") {
+      // Soruyu aynı anda yalnızca bir cihaz okur; son açan alır.
+      if (m.on && (m.zorla || !r.ses)) r.ses = tok; else if (!m.on && r.ses === tok) r.ses = null;
+      await this.save(); return this.broadcast();
+    }
+    if (ws.deserializeAttachment().tv) return;                                   // televizyon yalnızca gösterir
     if (m.t === "tepki") {
       // Tepkiler kaydedilmez, yalnızca odadakilere iletilir. Paket sahibi olmayan gönderemez; 3 saniyede bir.
       const x = Object.hasOwn(REACTIONS, m.k) ? REACTIONS[m.k] : null, p = r.players.find((p) => p.owner === tok && !p.local), at = Date.now(); this.tepki ??= new Map();
@@ -239,6 +259,7 @@ export class Room extends DurableObject {
         case "local": await this.sync([E.addPlayer(r, tok, m.name, { local: true })]); break;
         case "sync": await this.sync(r.players.filter((p) => p.owner === tok)); break;
         case "bet": E.setBet(r, tok, m.id, m.v); break;
+        case "paket": await this.paketSec(tok, m.id); break;
         case "custom": E.setCustom(r, tok, m.list); break;
         case "remove": E.removePlayer(r, tok, m.id, now, by); break;
         case "settings": E.setSettings(r, tok, m.s ?? {}, this.cats()); break;

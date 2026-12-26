@@ -44,3 +44,6 @@ export function yakinlik(v, a, s) {
   if (/yil$/.test(s ?? "")) return at([0, 1, 3, 5, 10, 15, 25, 40, 60, 90], d);
   return at([0, 0.01, 0.03, 0.05, 0.1, 0.18, 0.28, 0.4, 0.55, 0.75], d / Math.max(Math.abs(a), 1e-9));
 }
+
+/* ---------- soru paketleri ---------- */
+export const PAKET_MIN = 5, PAKET_MAX = 50, PAKET_SAYI = 20, RENKLER = ["mor", "mavi", "deniz", "yesil", "sari", "turuncu", "kirmizi", "pembe"];

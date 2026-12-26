@@ -144,3 +144,11 @@ test("hatalı soru: kişi başı bir kez, üç kişide kapanır, sahip açar ya 
   const l = a.sahip().list; assert.equal(l.length, 1); assert.equal(l[0].st, "bekle"); assert.deepEqual(l[0].tur.map((x) => x.n).sort(), [1, 2]);
   T += 1000; a.sahip({ q, act: "ac" }); assert.deepEqual(a.kapali(), []); T += 1000; a.hata(D, q, "yanlis"); assert.deepEqual(a.kapali(), [], "açıldıktan sonra yeni 3 bildirim gerekir"); a.sahip({ q, act: "kapat" }); assert.deepEqual(a.kapali(), [q]);
 });
+test("soru paketi: sınırlar, yalnız sahibine, linkle kopya, paketi bilen bulunur", () => {
+  const { a } = make(), qs = (n) => Array.from({ length: n }, (_, i) => ({ q: `Ailemizde ${i} numaralı soru?`, a: i }));
+  assert.ok(a.paket(A, { act: "kaydet", ad: "Aile", renk: "mavi", qs: qs(4) }).error); assert.ok(a.paket(A, { act: "kaydet", ad: "", renk: "mavi", qs: qs(5) }).error); assert.ok(a.paket(A, { act: "kaydet", ad: "Aile", qs: [...qs(4), qs(1)[0]] }).error, "aynı soru sayılmaz");
+  const [p] = a.paket(A, { act: "kaydet", ad: "Aile <b>", renk: "zzz", qs: qs(60) }).list; assert.equal(p.qs.length, 50); assert.equal(p.renk, "mor"); assert.ok(!p.ad.includes("<"));
+  assert.deepEqual(a.paket(B).list, []); assert.equal(a.paketAl(B, p.id), null); assert.ok(a.paket(B, { act: "kaydet", id: p.id, ad: "Çalıntı", qs: qs(5) }).error); a.paket(B, { act: "sil", id: p.id }); assert.equal(a.paket(A).list.length, 1);
+  const b = a.paket(B, { act: "bak", link: p.link }); assert.equal(b.paket.n, 50); assert.ok(!JSON.stringify(b).includes("numaralı")); const [k] = a.paket(B, { act: "al", link: p.link }).list; assert.ok(k.alinan && k.link !== p.link); assert.ok(a.paket(B, { act: "al", link: k.link }).error);
+  assert.deepEqual(a.paketBilen(p.id, [A, B, C]), [A, B]); a.paket(A, { act: "sil", id: p.id }); assert.equal(a.paket(B).list.length, 1); assert.equal(a.paketAl(B, k.id).qs[0].s, "ozel");
+});

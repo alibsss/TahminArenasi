@@ -61,8 +61,8 @@ export function roomTitle(name, code) {
 export function newRoom(code, hostToken) {
   return {
     code, host: hostToken, phase: "lobby", seq: 1,
-    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true },
-    hostName: "", players: [], used: [], custom: [], wheelHist: [], game: null,
+    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true, karisik: false },
+    hostName: "", players: [], used: [], custom: [], paket: null, ses: null, wheelHist: [], game: null,
   };
 }
 
@@ -77,6 +77,7 @@ export function addPlayer(r, tok, rawName, { local = false } = {}) {
   const mine = !local && r.players.find((p) => p.owner === tok && !p.local);
   if (r.players.some((p) => p !== mine && p.name === name)) fail(`${name} adı bu odada kullanılıyor. Başka bir isim yaz.`);
   if (!local && isHost(r, tok)) r.hostName = name;
+  if (!local && !mine && r.paket && isHost(r, tok)) fail("Bu maçta sunucu sensin. Yarışmak için soru paketini kaldır.");
   if (mine) { if (r.phase === "lobby") mine.name = name; return mine; }
   if (r.phase !== "lobby") fail("Oyun başladı. Bu oyun bitince katılabilirsin.");
   if (r.players.length >= MAX_PLAYERS) fail(`Oda dolu (en fazla ${MAX_PLAYERS} oyuncu).`);
@@ -101,18 +102,28 @@ export function setBet(r, tok, id, bet) {
   if (bet > (p.prof?.gold ?? 0)) fail("Altının bu bahse yetmiyor.");
   p.bet = bet;
 }
-export function setCustom(r, tok, list) {
-  needHost(r, tok);
-  if (r.phase !== "lobby" || !Array.isArray(list)) return;
+export const normText = (s, n) => String(s ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+/** Oyuncunun yazdığı soruları temizler; kısa, tekrar eden ya da cevabı sayı olmayanlar alınmaz. */
+export function cleanQuestions(list, max, cat = CUSTOM_CAT, pre = "o") {
   const seen = new Set();
-  r.custom = list.slice(0, 200).flatMap((x) => {
-    const q = String(x?.q ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160), a = Number(x?.a);
+  return (Array.isArray(list) ? list : []).slice(0, max).flatMap((x) => {
+    const q = normText(x?.q, 160), a = typeof x?.a === "number" ? x.a : NaN;
     const k = q.toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]/gu, "");
     if (k.length < 5 || !Number.isFinite(a) || Math.abs(a) > 1e15 || seen.has(k)) return [];
     seen.add(k);
     let h = 5381; for (const c of k) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
-    return [{ i: "o" + h.toString(36) + k.length, c: CUSTOM_CAT, q, a, s: "ozel" }];
+    return [{ i: pre + h.toString(36) + k.length, c: cat, q, a, s: "ozel" }];
   });
+}
+/** Hazır paketle oynama. Paketi seçen kurucu sunucu olur: cevapları bildiği için yarışmaz. */
+export function setPaket(r, tok, paket) {
+  needHost(r, tok); if (r.phase !== "lobby") fail("Paket oyun başlamadan seçilir.");
+  r.paket = paket; if (paket) r.players = r.players.filter((p) => p.owner !== tok || p.local);
+}
+export function setCustom(r, tok, list) {
+  needHost(r, tok);
+  if (r.phase !== "lobby" || !Array.isArray(list)) return;
+  r.custom = cleanQuestions(list, 200);
 }
 
 export function removePlayer(r, tok, id, now, bankById) {
@@ -148,6 +159,7 @@ export function setSettings(r, tok, patch, categories) {
   if (Array.isArray(patch.points) && patch.points.length === 10 && patch.points.every((x) => Number.isInteger(x) && x >= 0 && x <= 1000)) s.points = [...patch.points];
   if (typeof patch.hidden === "boolean") s.hidden = patch.hidden;
   if (typeof patch.resim === "boolean") s.resim = patch.resim;
+  if (typeof patch.karisik === "boolean") s.karisik = patch.karisik;
   if ([1, 2, 3, 5].includes(patch.lives)) s.lives = patch.lives;
   if (Array.isArray(patch.cats)) s.cats = categories.filter((c) => patch.cats.includes(c));
 }
@@ -197,14 +209,16 @@ export function start(r, tok, bank, seen, now, rng) {
   if (m.max && n > m.max) fail(`${m.name} modu ${m.max} oyuncuyla oynanır.`);
   if (s.mode === "takim" && n % 2) fail("Takım modu için oyuncu sayısı çift olmalı.");
   const inCat = bank.filter((q) => !q.img && (!s.cats.length || s.cats.includes(q.c))), pics = bank.filter((q) => q.img);
-  const want = OPEN.has(s.mode) ? 40 : s.mode === "maraton" ? Math.max(50, s.rounds) : s.rounds;
+  const tum = OPEN.has(s.mode) ? 40 : s.mode === "maraton" ? Math.max(50, s.rounds) : s.rounds;
+  // Paket soruları: tek başına oynanıyorsa yalnızca onlar, karışıksa maçın yarısı.
+  const pk = r.paket ? shuffle(r.paket.qs, rng).slice(0, s.karisik ? Math.ceil(tum / 2) : tum) : [], want = r.paket ? (s.karisik ? tum - pk.length : 0) : tum;
   const known = new Set([...(r.used ?? []), ...(Array.isArray(seen) ? seen.slice(-2000) : [])]);
   let fresh = inCat.filter((q) => !known.has(q.i)), recycled = false;
   const np = Math.min(pictureCount(s, want), pics.length), nt = want - np;
   const need = Math.min(OPEN.has(s.mode) ? n * 3 : nt, inCat.length);
   if (fresh.length < need) { fresh = inCat; recycled = true; r.used = []; }
   const newPics = pics.filter((q) => !known.has(q.i)), P2 = np ? pickQuestions(newPics.length >= np ? newPics : pics, np, rng) : [], T2 = pickQuestions(fresh, nt, rng);
-  const slots = shuffle([...P2.map(() => 1), ...T2.map(() => 0)], rng), qs = slots.map((x) => (x ? P2.shift() : T2.shift()));
+  const slots = shuffle([...P2.map(() => 1), ...T2.map(() => 0), ...pk.map(() => 2)], rng), qs = slots.map((x) => (x === 2 ? pk.shift() : x ? P2.shift() : T2.shift()));
   if (!qs.length) fail("Bu kategorilerde soru yok.");
   const order = shuffle(r.players.map((p) => p.id), rng);
   r.game = {
@@ -214,7 +228,7 @@ export function start(r, tok, bank, seen, now, rng) {
     out: [], team: s.mode === "takim" ? Object.fromEntries(order.map((id, i) => [id, i % 2])) : null,
     turn: [], pos: 0, guesses: {}, deadline: null, reveal: null, tie: null, tieCount: 0, winners: null, stats: {},
     x2: {}, hints: {}, debt: {}, speed: {}, notice: null, paused: null, duel: null, br: null,
-    bets: Object.fromEntries(r.players.map((p) => [p.id, p.bet ?? 0])), accs: Object.fromEntries(r.players.map((p) => [p.id, p.acc])),
+    ozel: !!r.paket, bets: Object.fromEntries(r.players.map((p) => [p.id, r.paket ? 0 : p.bet ?? 0])), accs: Object.fromEntries(r.players.map((p) => [p.id, p.acc])),
   };
   if (s.mode === "birebir") r.game.duel = { ids: [...order], pts: {}, need: 5 };
   if (s.mode === "turnuva") { r.game.br = { left: [...order], next: [], no: 1 }; nextMatch(r); }
@@ -441,11 +455,12 @@ function finish(r, champs) {
   const solo = g.winners.length === 1;
   g.pay = Object.fromEntries(ids.map((id) => {
     const bet = g.bets?.[id] ?? 0;
+    if (g.ozel) return [id, 0];
     if (g.aborted) return [id, bet];
     if (g.winners.includes(id) && !(g.team && g.winners.length === ids.length)) return [id, solo || g.team ? (bet ? Math.round(bet * 2.5) : g.team ? 30 : 50) : bet + 25];
     return [id, g.team && g.winners.length === ids.length ? bet : solo && !g.team && g.final[1] === id ? bet : 0];
   }));
-  g.wheel = solo && !g.aborted ? { id: g.winners[0], prize: null } : null;
+  g.wheel = solo && !g.aborted && !g.ozel ? { id: g.winners[0], prize: null } : null;
 }
 
 /* ---------- şampiyon çarkı ve ödüller ---------- */
@@ -510,16 +525,16 @@ export function claimHost(r, tok, online) {
   if (online.has(r.host)) fail("Oda kurucusu hâlâ bağlı.");
   if (!r.players.some((p) => p.owner === tok)) fail("Önce odaya katıl.");
   for (const p of r.players) if (p.local && p.owner === r.host) p.owner = tok;
-  r.host = tok;
+  r.host = tok; if (r.phase === "lobby") r.paket = null;
   r.hostName = r.players.find((p) => p.owner === tok && !p.local)?.name ?? r.hostName;
 }
 
 /** Bir cihazın görebileceği durum. Açıklanmamış cevap ve tahminler asla gönderilmez. */
 const look = (p) => ({ av: p.prof?.av ?? "av07", fr: p.prof?.fr ?? "fr00", ef: p.prof?.ef ?? "ef00", photo: p.prof?.photo ?? null, wins: p.prof?.wins ?? 0, un: p.prof?.un ?? null, sv: p.prof?.sv ?? 1, tac: p.prof?.tac ?? 0, rz: p.prof?.rz ?? 0, pid: p.local ? null : p.prof?.pid ?? null });
-export function view(r, tok, bankById, online, now) {
+export function view(r, tok, bankById, online, now, tv = 0) {
   const g = r.game, s = r.settings;
   const v = {
-    code: r.code, title: roomTitle(r.hostName, r.code), phase: r.phase, host: isHost(r, tok), watchers: Math.max(0, [...online].filter((t) => !r.players.some((p) => p.owner === t && !p.local)).length), hostOnline: online.has(r.host), settings: s, now, custom: r.custom?.length ?? 0, pot: r.players.reduce((n, p) => n + (p.bet ?? 0), 0),
+    code: r.code, title: roomTitle(r.hostName, r.code), phase: r.phase, host: isHost(r, tok), watchers: Math.max(0, [...online].filter((t) => !r.players.some((p) => p.owner === t && !p.local)).length), hostOnline: online.has(r.host), settings: s, now, custom: r.custom?.length ?? 0, tv, ses: !r.ses ? null : r.ses === tok ? "ben" : "baska", paket: r.paket ? { id: isHost(r, tok) ? r.paket.id : null, ad: r.paket.ad, renk: r.paket.renk, n: r.paket.qs.length } : null, pot: r.players.reduce((n, p) => n + (p.bet ?? 0), 0),
     players: r.players.map((p) => ({
       id: p.id, name: p.name, color: p.color, ...look(p), mine: p.owner === tok, local: p.local, host: p.owner === r.host && !p.local, on: online.has(p.owner),
       ...(p.owner === tok ? { gold: p.prof?.gold ?? 0, bet: p.bet ?? 0, rewards: p.prof?.rewards ?? [], tp: p.prof?.tp ?? [], debt: g?.debt?.[p.id] || undefined } : {}),
@@ -529,7 +544,7 @@ export function view(r, tok, bankById, online, now) {
   if (g && r.phase !== "lobby") {
     const q = bankById.get(g.qs[g.round]);
     v.game = {
-      round: g.round + 1, total: g.total, elim: ELIM.has(s.mode), open: OPEN.has(s.mode) || !!g.duel, tie: !!g.tie, secs: turnSeconds(r), paused: !!g.paused, notice: g.notice,
+      round: g.round + 1, total: g.total, ozel: !!g.ozel, elim: ELIM.has(s.mode), open: OPEN.has(s.mode) || !!g.duel, tie: !!g.tie, secs: turnSeconds(r), paused: !!g.paused, notice: g.notice,
       duel: g.duel, bracket: g.br ? { no: g.br.no, left: g.br.left, next: g.br.next } : null, x2: Object.keys(g.x2).filter((id) => P(r, id)?.owner === tok),
       spy: Object.fromEntries(Object.entries(g.spy ?? {}).filter(([id]) => P(r, id)?.owner === tok)),
       hints: Object.fromEntries(Object.entries(g.hints).filter(([id]) => P(r, id)?.owner === tok)), recycled: g.recycled, qid: q.i,

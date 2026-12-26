@@ -185,3 +185,11 @@ test("yeni konular: en az 75 soru, kaynaklı, tek konuda da aynı kalıp art ard
     for (let k = 0; k < 40; k++) { const qs = E.pickQuestions(BANK.filter((q) => q.c === c), 20, seeded(k)); qs.forEach((q, i) => assert.ok(!qs.slice(Math.max(0, i - 5), i).some((x) => x.s === q.s), `${c} ${k} ${i}`)); }
   }
 });
+test("soru paketi: kurucu yarışmaz, yalnız paket ya da yarı yarıya, altın yok", () => {
+  const x = setup(3), qs = E.cleanQuestions(Array.from({ length: 12 }, (_, i) => ({ q: `Paket sorusu ${i} nedir?`, a: i })), 50, "Aile", "p"), all = [...BANK, ...qs], by = new Map(all.map((q) => [q.i, q]));
+  E.setBet(x.r, "T1", x.r.players[1].id, 0); E.setPaket(x.r, "T0", { id: "1", kok: "1", ad: "Aile", renk: "mor", qs }); assert.equal(x.r.players.length, 2); assert.throws(() => E.addPlayer(x.r, "T0", "KURUCU"), /sunucu/); assert.throws(() => E.setPaket(x.r, "T1", null));
+  E.setSettings(x.r, "T0", { rounds: 20, order: "ayni" }, CATS); E.start(x.r, "T0", BANK, [], 0, x.rng); assert.equal(x.r.game.total, 12); assert.ok(x.r.game.qs.every((i) => i[0] === "p")); assert.ok(Object.values(x.r.game.bets).every((b) => b === 0));
+  for (let k = 0; k < 12; k++) { for (const p of x.r.players) E.guess(x.r, p.owner, p.id, p.owner === "T1" ? by.get(x.r.game.qs[k]).a : 999, 0, by); E.next(x.r, "T0", BANK, 0, x.rng); }
+  assert.equal(x.r.phase, "final"); assert.ok(Object.values(x.r.game.pay).every((v) => v === 0)); assert.equal(x.r.game.wheel, null); E.toLobby(x.r, "T0"); assert.ok(x.r.paket);
+  E.setSettings(x.r, "T0", { rounds: 10, karisik: true }, CATS); E.start(x.r, "T0", BANK, [], 0, x.rng); assert.equal(x.r.game.total, 10); assert.equal(x.r.game.qs.filter((i) => by.get(i).c === "Aile").length, 5);
+});

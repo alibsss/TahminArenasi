@@ -4,9 +4,10 @@ import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, REACTIONS, TITLES
 import { runFx } from "/fx.js";
 import { MAX_LEVEL, TASKS, XP } from "/ilerleme.js";
 import { ligBolum } from "/lig.js";
+import { paketBolum } from "/paket.js";
 import { kartPaylas } from "/kart.js";
 
-const VERSION = "2.6.0";
+const VERSION = "2.7.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -140,7 +141,7 @@ function enter(c) {
   app.className = ""; screen = "load"; app.innerHTML = `<p class="center mute" style="margin:auto">Odaya bağlanıyor…</p>`;
   connect();
 }
-function leaveLocal() { const w = ws; code = null; S = null; ws = null; stopFx(); w?.close(); clearTimeout(retryT); $("#net").hidden = true; history.replaceState(null, "", "/"); keepAwake(false); home(); }
+function leaveLocal() { BOLUM.paket.ayril(); const w = ws; code = null; S = null; ws = null; stopFx(); w?.close(); clearTimeout(retryT); $("#net").hidden = true; history.replaceState(null, "", "/"); keepAwake(false); home(); }
 
 /* ---------- durum ---------- */
 let autoJoin = false, watching = false, handed = null, prev = {}, pending = null, screen = "";
@@ -148,7 +149,7 @@ function onState(s) {
   offset = s.now - Date.now();
   S = s; if (s.cats) CATS = s.cats;
   if (s.phase === "question" || s.phase === "reveal") page = null;
-  if (autoJoin) { autoJoin = false; if (!me() && s.phase === "lobby") send({ t: "join", name: store.get("name", "") }); }
+  if (autoJoin) { autoJoin = false; if (!me() && s.phase === "lobby" && !(s.host && s.paket)) send({ t: "join", name: store.get("name", "") }); }
   if (s.host && s.phase === "lobby" && !sentCustom) { sentCustom = true; const own = store.get("own", []); if (own.length || s.custom) send({ t: "custom", list: own }); }
   if (s.phase === "question" && s.game.notice && s.game.notice.n !== prev.notice && prev.qid === s.game.qid) toast(s.game.notice.t + ".");
   if (s.phase === "final" && s.game.settled && !prev.settled) loadMe();
@@ -164,7 +165,7 @@ function onState(s) {
   prev = { phase: s.phase, qid: g?.qid, mine, notice: g?.notice?.n, settled: g?.settled };
   keepAwake(s.phase !== "lobby");
   if (code) store.set("last", { code, title: s.title, at: Date.now() });
-  render();
+  render(); BOLUM.paket.durum(s);
 }
 const pl = (id) => S.players.find((p) => p.id === id);
 const me = () => S.players.find((p) => p.mine && !p.local);
@@ -211,7 +212,7 @@ function home() {
     <section class="card stack gun" id="gun">${dailyHtml()}</section>
     <section class="card stack"><h3>Açık odalar</h3><div class="stack" id="rooms"><p class="mute">Odalar aranıyor…</p></div><button class="btn ghost full" data-do="bycode">Kodla katıl</button></section>
     <button class="shopban" data-do="page" data-p="market">${disc({ av: today("av").id, fr: today("fr").id })}<span class="grow"><b>Tahmin Market</b><span>${Date.now() < NEWYEAR_END ? "Yılbaşı paketi geldi, 15 Ocak’a kadar" : `Bugün vitrinde: ${esc(today("av").name)}`}</span></span></button>
-    <nav class="tiles four">${[["arkadas", "Arkadaşlar"], ["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}${k === "arkadas" ? '<i class="dot" id="fdot" hidden></i>' : ""}</button>`).join("")}</nav>
+    <nav class="tiles four">${[["etkinlik", "Etkinlikler"], ["paket", "Soru paketim"], ["arkadas", "Arkadaşlar"], ["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}${k === "arkadas" ? '<i class="dot" id="fdot" hidden></i>' : ""}</button>`).join("")}</nav>
     <button class="btn ghost full" data-do="page" data-p="guncelle">Sürüm ${VERSION}${newer ? " · Yeni sürüm var" : " · Güncellemeleri denetle"}</button>
     ${standalone ? "" : `<button class="btn ghost full" data-do="install">Ana ekrana uygulama olarak ekle</button>`}
   </div>`);
@@ -375,7 +376,7 @@ function settingsHtml() {
   const own = store.get("own", []), fav = store.get("fav", []);
   return `${pageHead("Ayarlar")}<div class="cols"><div class="stack"><section class="card stack"><h3>Görünüm ve ses</h3>
     <div class="seg two"><button data-do="theme" data-v="dark" aria-pressed="${theme !== "light"}">Gece</button><button data-do="theme" data-v="light" aria-pressed="${theme === "light"}">Gündüz</button></div>
-    ${sw("muted", "Sesler", "Kilit, cevap ve sıra sesleri", !muted)}${sw("nocount", "Son 5 saniye uyarısı", "Süre biterken tıklama sesi", !store.get("nocount", false))}${sw("notepki", "Maç tepkileri", "Oyuncuların gönderdiği emoji ve sözler", !store.get("notepki", false))}${sw("noauto", "Otomatik güncelle", "Yeni sürüm çıkınca uygulama kendini yeniler", !store.get("noauto", false))}</section>
+    ${sw("muted", "Sesler", "Kilit, cevap ve sıra sesleri", !muted)}${BOLUM.paket.sesAyar()}${sw("nocount", "Son 5 saniye uyarısı", "Süre biterken tıklama sesi", !store.get("nocount", false))}${sw("notepki", "Maç tepkileri", "Oyuncuların gönderdiği emoji ve sözler", !store.get("notepki", false))}${sw("noauto", "Otomatik güncelle", "Yeni sürüm çıkınca uygulama kendini yeniler", !store.get("noauto", false))}</section>
     ${notifHtml()}
     <section class="card stack"><h3>Soru geçmişi</h3><p class="mute sm">Kurduğun odalarda daha önce çıkan ${store.get("seen", []).length} soru yeniden sorulmaz.</p><button class="btn" data-do="clearseen">Geçmişi sıfırla</button></section>
     <section class="card stack"><h3>Favori sorular</h3>${fav.length ? fav.map((f, i) => `<div class="row between"><div><b>${esc(f.q)}</b><p class="mute sm">Cevap: ${fmt(f.a, f.s)}</p></div><button class="icon" data-do="unfav" data-i="${i}" aria-label="Favoriden çıkar">${I.x}</button></div>`).join("") : '<p class="mute sm">Cevap ekranındaki yıldızla eklediğin sorular burada durur.</p>'}</section></div>
@@ -489,7 +490,7 @@ async function applyUpdate() {
   try { sessionStorage.setItem("arena_upd", newer ?? "x"); sessionStorage.setItem("arena_done", "1"); } catch {}
   try { const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch {}
   try { for (const k of await caches.keys()) if (k.startsWith("arena-online-")) await caches.delete(k); } catch {}
-  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
   location.reload();
 }
 function updateHtml() {
@@ -507,7 +508,7 @@ function render() {
   if (!S || page) return;
   queueMicrotask(reactBar);
   autoUpdate();
-  if (S.phase === "lobby") { return !me() && !watching ? joinScreen() : lobby(); }
+  if (S.phase === "lobby") { return !me() && !watching && !(S.host && S.paket) ? joinScreen() : lobby(); }
   if (S.phase === "question") return question();
   if (S.phase === "reveal") return reveal();
   if (S.phase === "final") return final();
@@ -546,7 +547,7 @@ function lobby() {
   mount("lobby", `${top()}
   <div class="cols"><div class="stack">
     <section class="card stack center"><h1 class="rtitle" id="rtitle"></h1><p class="mute sm" id="rnote"></p><div class="qr" id="qr" role="img" aria-label="Odaya katılma karekodu"></div>
-      <button class="btn full" data-do="share">${I.share} Linki gönder</button><p class="mute sm">Yedek yol: karekodu okut ya da <b>${esc(S.code)}</b> kodunu yaz.</p></section>
+      <button class="btn full" data-do="share">${I.share} Linki gönder</button><button class="btn full" data-do="tv" id="tvbtn">Televizyonda aç</button><p class="mute sm">Yedek yol: karekodu okut ya da <b>${esc(S.code)}</b> kodunu yaz.</p></section>
     <section class="card stack" id="role"></section>
     <section class="card stack"><h3 id="pcount"></h3><div class="plist" id="players"></div><div id="addlocal"></div></section>
   </div><section class="card" id="settings"></section></div>
@@ -555,9 +556,10 @@ function lobby() {
   const n = S.players.length, h = S.host, s = S.settings;
   const mine = me(), own = S.players.filter((p) => p.mine);
   put("#rtitle", esc(S.title)); put("#rnote", s.hidden ? "Gizli oda. Yalnızca linkle ya da kodla girilir." : "Arkadaşların uygulamayı açınca bu odayı ana sayfada görür.");
-  put("#role", `<h3>${mine ? "Bu cihaz oynuyor" : "Bu cihaz izliyor"}</h3><div class="seg two"><button data-do="play" aria-pressed="${!!mine}">Oyuncuyum</button><button data-do="watch" aria-pressed="${!mine}">İzleyiciyim</button></div>
+  put("#tvbtn", S.tv ? "Televizyon bağlı" : "Televizyonda aç");
+  put("#role", h && S.paket && !mine ? `<h3>Bu maçın sunucusu sensin</h3><p class="mute sm">Paketi sen seçtin, cevapları biliyorsun. Soruları sen ilerletirsin, arkadaşların yarışır.</p>` : `<h3>${mine ? "Bu cihaz oynuyor" : "Bu cihaz izliyor"}</h3><div class="seg two"><button data-do="play" aria-pressed="${!!mine}">Oyuncuyum</button><button data-do="watch" aria-pressed="${!mine}">İzleyiciyim</button></div>
     ${mine ? `<button class="look" data-do="page" data-p="profil">${disc(mine)}<span class="grow"><b>Görünümünü değiştir</b><span class="mute sm">Avatar, çerçeve, efekt ve çantan</span></span></button>` : `<p class="mute sm">Sorular ve cevaplar bu ekranda da görünür. Oynamak istersen Oyuncuyum’a bas.</p>`}
-    ${own.length ? `<div class="stack"><b>Büyük ödül bahsi</b><p class="mute sm">Birinci bahsinin 2,5 katını alır, bahissiz birinci 50 altın. İkinci bahsini geri alır.</p>${own.map((p) => { const max = Math.min(200, Math.floor(p.gold / 10) * 10); return `<div class="row between"><span class="grow bname"><b>${esc(p.name)}</b> ${coin(p.gold)}</span><div class="step2"><button data-do="bet" data-id="${p.id}" data-v="${Math.max(0, p.bet - 10)}" ${p.bet <= 0 ? "disabled" : ""} aria-label="Bahsi azalt">−</button><output>${p.bet}</output><button data-do="bet" data-id="${p.id}" data-v="${Math.min(max, p.bet + 10)}" ${p.bet >= max ? "disabled" : ""} aria-label="Bahsi artır">+</button></div></div>`; }).join("")}</div>` : ""}`);
+    ${own.length && !S.paket ? `<div class="stack"><b>Büyük ödül bahsi</b><p class="mute sm">Birinci bahsinin 2,5 katını alır, bahissiz birinci 50 altın. İkinci bahsini geri alır.</p>${own.map((p) => { const max = Math.min(200, Math.floor(p.gold / 10) * 10); return `<div class="row between"><span class="grow bname"><b>${esc(p.name)}</b> ${coin(p.gold)}</span><div class="step2"><button data-do="bet" data-id="${p.id}" data-v="${Math.max(0, p.bet - 10)}" ${p.bet <= 0 ? "disabled" : ""} aria-label="Bahsi azalt">−</button><output>${p.bet}</output><button data-do="bet" data-id="${p.id}" data-v="${Math.min(max, p.bet + 10)}" ${p.bet >= max ? "disabled" : ""} aria-label="Bahsi artır">+</button></div></div>`; }).join("")}</div>` : ""}`);
   put("#pcount", `Oyuncular (${n})${S.watchers ? ` <span class="tag">${S.watchers} izleyici</span>` : ""}`);
   put("#players", n ? S.players.map((p) => `<div class="prow" data-pl="${p.id}">${disc(p)}<span class="grow nm"><b>${nm(p)}</b>${unvan(p.un)}</span>${p.mine && !p.local ? '<span class="tag">Sen</span>' : ""}${p.local ? '<span class="tag">Telefonsuz</span>' : ""}${p.host ? '<span class="tag">Kurucu</span>' : ""}${!p.on ? '<span class="tag">Bağlı değil</span>' : ""}${h && !(p.mine && !p.local) ? `<button class="icon" data-do="remove" data-id="${p.id}" aria-label="${esc(p.name)} oyuncusunu çıkar">${I.x}</button>` : ""}</div>`).join("") : `<p class="mute">Linki gönder, katılanlar burada görünecek.</p>`);
   put("#addlocal", `<button class="btn full" data-do="invite" style="margin-bottom:8px">Arkadaş çağır</button>` + (!h ? "" : `<button class="btn ghost full" data-do="local">Telefonu olmayan birini ekle</button>`));
@@ -571,9 +573,10 @@ function lobby() {
     ${s.mode === "hayatta" ? `<div class="set"><label class="lbl">Can sayısı</label>${seg("lives", [1, 2, 3, 5].map((x) => [x, x]))}</div>` : ""}
     ${s.mode === "ozel" ? `<form class="set" data-form="points"><label class="lbl">Sıralama puanları</label><div class="pgrid">${s.points.map((x, i) => `<label>${i + 1}.<input class="field" inputmode="numeric" maxlength="4" value="${x}" ${h ? "" : "disabled"}></label>`).join("")}</div>${h ? '<button class="btn full" type="submit">Puanları kaydet</button>' : ""}</form>` : ""}
     ${elim || s.mode === "final" ? "" : `<div class="set"><label class="lbl">Son soru</label>${seg("final2x", [[true, "İki kat puan"], [false, "Normal"]])}</div>`}
-    <div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>
+    ${BOLUM.paket.oda()}
+    ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>`}
     <div class="set"><label class="lbl">Oda</label>${seg("hidden", [[false, "Ana sayfada görünsün"], [true, "Gizli"]])}</div>
-    <div class="set"><label class="lbl">Kategoriler</label><div class="seg"><button data-do="cat" data-c="" aria-pressed="${!s.cats.length}" ${h ? "" : "disabled"}>Hepsi</button>${CATS.map((c) => `<button data-do="cat" data-c="${esc(c)}" aria-pressed="${s.cats.includes(c)}" ${h ? "" : "disabled"}>${esc(c)}</button>`).join("")}</div></div>`);
+    ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Kategoriler</label><div class="seg"><button data-do="cat" data-c="" aria-pressed="${!s.cats.length}" ${h ? "" : "disabled"}>Hepsi</button>${CATS.map((c) => `<button data-do="cat" data-c="${esc(c)}" aria-pressed="${s.cats.includes(c)}" ${h ? "" : "disabled"}>${esc(c)}</button>`).join("")}</div></div>`}`);
   put("#foot", foot(h ? `<button class="btn main full" data-do="start" ${n < 2 ? "disabled" : ""}>${n < 2 ? "En az 2 oyuncu gerekli" : "Oyunu başlat"}</button>` : `<p class="center mute">Kurucunun oyunu başlatması bekleniyor.</p>`));
 }
 /** Kurucunun bağlantısı koptuysa odadakilerden biri devralabilir. */
@@ -683,7 +686,7 @@ function final() {
   <div class="stack"><div id="kart"></div><div id="wheel"></div>${team ? teamsBox() : pod}<section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, isWide());
   put("#rows", order.map((p, i) => { const st = g.stats[p.id] ?? { exact: 0, first: 0 }; return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${nm(p)}</b>${unvan(p.un)}<span class="g">${st.first} kez en yakın${st.exact ? `, ${st.exact} tam isabet` : ""}</span></div><div class="pts">${p.score}<small>${p.mine && g.settled && g.pay[p.id] ? "+" + g.pay[p.id] + " altın" : "puan"}</small></div></div>`; }).join("") + S.players.filter((p) => p.mine).flatMap((p) => (g.got?.[p.id] ?? []).map((id) => { if (id.startsWith("sv:")) { const [, n, gold] = id.split(":"), f = ITEMS.filter((i) => i.sv <= n).at(-1), yeni = f && f.sv > n - gold / 25; return `<div class="newtitle lvup"><p>${esc(p.name)} seviye atladı</p>${lv(Number(n), "xl")}<b>Seviye ${n}</b><p>+${gold} altın</p>${yeni ? `${disc({ ...p, fr: f.id }, "big")}<p class="sm">${esc(f.name)} çerçevesi artık senin</p>` : ""}</div>`; } if (id.startsWith("lig:")) return `<p class="info">+${id.slice(4)} haftalık lig puanı</p>`; if (id.startsWith("xp:")) return `<p class="info">+${id.slice(3)} seviye puanı</p>`; if (id.startsWith("gorev:")) return `<p class="info">Görev tamam: ${TASKS.find((t) => t.id === id.slice(6))?.n ?? ""}. Ödülün ana sayfada.</p>`; if (id.startsWith("unvan:")) return `<div class="newtitle"><p>${esc(p.name)} yeni bir unvan kazandı</p>${unvan(id.slice(6))}<p class="mute sm">Profilinden değiştirebilirsin.</p></div>`; const a = ACHIEVEMENTS.find((x) => x.id === id); return a ? `<p class="info">Başarı: ${a.n}. +${a.gold} altın</p>` : ""; })).join("") + `<div class="seg" style="margin-top:12px">${S.players.filter((p) => p.pid && !p.mine && !FR?.list.some((f) => f.pid === p.pid)).map((p) => `<button data-do="fadd" data-pid="${p.pid}">${esc(p.name)} oyuncusunu arkadaş ekle</button>`).join("")}</div>`);
   put("#kart", `<button class="btn full" data-do="kart">${I.share} Sonuç kartını paylaş</button>`);
-  if (g.wheel) wheel(g.wheel);
+  if (g.wheel) wheel(g.wheel); else if (g.ozel) { $("#wheel").className = "card center"; put("#wheel", `<h3>${esc(S.paket?.ad ?? "Kendi soru paketiniz")}</h3><p class="mute sm">Kendi sorularınızla oynadınız. Bu maç altın, lig ve seviye puanı vermez.</p>`); }
   put("#foot", foot(S.host ? `<button class="btn main full" data-do="lobby">Aynı odayla yeniden oyna</button>` : `<p class="center mute">Kurucu yeni oyunu başlatabilir. Odada kal.</p>`));
 }
 
@@ -782,6 +785,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
     ${S?.host && (S.phase === "question" || S.phase === "reveal") ? '<button class="btn full" data-do="end">Oyunu şimdi bitir</button>' : ""}
     ${S?.host && S.phase === "question" ? `<button class="btn full" data-do="pause">${S.game.paused ? "Devam et" : "Duraklat"}</button>` : ""}
     ${S?.phase === "lobby" ? `<nav class="tiles">${[["market", "Market"], ["arkadas", "Arkadaşlar"], ["liderlik", "Liderlik"], ["profil", "Profil"], ["ayarlar", "Ayarlar"], ["guncelle", "Güncelleme"]].map(([k, n]) => `<button data-do="page" data-p="${k}">${n}</button>`).join("")}</nav>` : ""}
+    ${S ? `<button class="btn full" data-do="tv">Televizyonda aç</button>${window.SunucuSesi?.durum() === "var" ? `<button class="btn full" data-do="sessec">${S.ses === "ben" ? "Sunucu sesini kapat" : S.ses ? "Sunucu sesini bu cihaza al" : "Sunucu sesini aç"}</button>` : ""}` : ""}
     <button class="btn full" data-do="leave">Odadan çık</button><button class="btn ghost full" data-do="close">Kapat</button></div>`);
   },
   close: () => dlg.close(),
@@ -837,9 +841,9 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
 /* ---------- ayrı dosyalardaki bölümler ---------- */
 const X = {
   $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx,
-  close: () => dlg.close(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
+  close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
-for (const [k, f] of Object.entries({ lig: ligBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
 PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {
@@ -878,7 +882,8 @@ setTheme(theme);
 
 /* ---------- açılış ---------- */
 const m = location.pathname.match(/^\/o\/([a-z]{4})\/?$/i), ekle = location.pathname.match(/^\/ekle\/([a-z0-9]{6})\/?$/i);
-if (m) enter(m[1].toUpperCase()); else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else if (PAGES[location.pathname.match(/^\/s\/([a-z]+)\/?$/)?.[1]]) openPage(location.pathname.split("/")[2]); else if (/^\/arkadas\/?$/.test(location.pathname)) { home(); openPage("arkadas"); } else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
+const pkt = location.pathname.match(/^\/p\/([a-z0-9]{8})\/?$/i);
+if (m) enter(m[1].toUpperCase()); else if (pkt) { home(); BOLUM.paket.al(pkt[1]); } else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else if (PAGES[location.pathname.match(/^\/s\/([a-z]+)\/?$/)?.[1]]) openPage(location.pathname.split("/")[2]); else if (/^\/arkadas\/?$/.test(location.pathname)) { home(); openPage("arkadas"); } else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Bildirime dokununca açık olan uygulama doğru yere gider; uygulama önündeyken gelen davet pencereyle gösterilir.

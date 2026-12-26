@@ -1,13 +1,16 @@
 {
-  "v": "2.6.0",
+  "v": "2.7.0",
   "t": "26 Aralık 2026",
   "n": [
-    "Haftalık lig: arkadaşların ve herkes. İlk üçe altın, birinciye bir hafta taç",
-    "Günün sorusu: herkese aynı 5 soru, tek başına oynanır, 20 altın",
-    "Sonuç kartı: maçı ve günün sorusunu resim olarak paylaş",
-    "“Bu soru hatalı” düğmesi: üç kişi bildirirse soru incelenene kadar sorulmaz"
+    "Kendi soru paketin: 5 ile 50 soru hazırla, oda kurarken seç, linkle arkadaşına ver",
+    "Televizyonda aç: soru, süre ve puanlar büyük ekranda",
+    "Sunucu sesi: soruyu ve kazananı Türkçe okur, Ayarlar’dan açılır"
   ],
   "old": [
+    {
+      "v": "2.6",
+      "n": "Haftalık lig, günün sorusu, sonuç kartı ve hatalı soru bildirimi"
+    },
     {
       "v": "2.5",
       "n": "Seviye, günlük görevler, arkadaş karnesi, telefon bildirimi ve 347 yeni soru"
