@@ -54,6 +54,18 @@ try {
     $env:PATH = $found.FullName + [IO.Path]::PathSeparator + $env:PATH
   }
 
+  # Yeni sürümün dosyaları tek pakette geldiyse bu klasöre aç (her paket bir kez)
+  $upd = Join-Path $root "guncelleme.zip"
+  if (Test-Path $upd) {
+    $updMark = Join-Path $root ".guncelleme"
+    $h = (Get-FileHash $upd -Algorithm SHA256).Hash
+    if (-not ((Test-Path $updMark) -and ((Get-Content $updMark -TotalCount 1) -eq $h))) {
+      Say "Yeni surumun dosyalari aciliyor..."
+      Expand-Archive $upd -DestinationPath $root -Force
+      Set-Content -Path $updMark -Value $h -Encoding ASCII
+    }
+  }
+
   # Yeni görsel paketi geldiyse public/kozmetik içine aç
   $pack = Join-Path $root "gorseller.zip"
   if (Test-Path $pack) {
