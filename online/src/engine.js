@@ -1,5 +1,7 @@
 // Oyun kuralları. Ağ, saat ve depolamadan bağımsızdır; bu yüzden tek başına test edilebilir.
 
+import { KUPA_GOLD, KUPA_BEKLE, BLOF_BAS, BLOF_KOY } from "../public/ilerleme.js";
+
 export const MODES = {
   klasik: { name: "Klasik", min: 2 },
   risk: { name: "Risk", min: 2 },
@@ -8,7 +10,9 @@ export const MODES = {
   hayatta: { name: "Hayatta Kalma", min: 2 },
   eleme: { name: "Eleme", min: 3 },
   takim: { name: "Takım", min: 4 },
-  turnuva: { name: "Turnuva", min: 3 },
+  turnuva: { name: "Mini Turnuva", min: 3 },
+  kupa: { name: "Turnuva", min: 4, max: 8 },
+  blof: { name: "Blöf", min: 3 },
   birebir: { name: "Bire Bir", min: 2, max: 2 },
   final: { name: "Final Düellosu", min: 3 },
   ani: { name: "Ani Ölüm", min: 2 },
@@ -24,7 +28,7 @@ export const MAX_BET = 200;
 export const CUSTOM_CAT = "Kendi Sorularımız";
 const RANK = [5, 4, 3, 2, 1, 0, 0, 0, 0, 0];
 const ELIM = new Set(["hayatta", "eleme", "ani"]);
-const OPEN = new Set(["hayatta", "eleme", "ani", "turnuva", "birebir"]);      // soru sayısı önceden belli olmayan modlar
+const OPEN = new Set(["hayatta", "eleme", "ani", "turnuva", "birebir", "kupa"]);      // soru sayısı önceden belli olmayan modlar
 
 /** Şampiyon çarkındaki ödüller (Windows sürümündeki 11 ödül). */
 export const REWARDS = {
@@ -133,6 +137,8 @@ export function removePlayer(r, tok, id, now, bankById) {
   const g = r.game;
   if (!g || r.phase === "lobby" || r.phase === "final") return p;
   delete g.guesses[id];
+  if (g.kupa) { r.players.push(p); kupaDus(r, id, now, bankById); r.players = r.players.filter((x) => x.id !== id); if (r.players.length < 2) finish(r); else if (r.phase === "question") maybeReveal(r, now, bankById); return p; }
+  if (g.blof?.koy) delete g.blof.koy[id];
   const wasTurn = g.turn.indexOf(id);
   g.turn = g.turn.filter((x) => x !== id);
   if (g.tie) g.tie = g.tie.filter((x) => x !== id);
@@ -208,8 +214,9 @@ export function start(r, tok, bank, seen, now, rng) {
   if (n < m.min) fail(`${m.name} modu için en az ${m.min} oyuncu gerekir.`);
   if (m.max && n > m.max) fail(`${m.name} modu ${m.max} oyuncuyla oynanır.`);
   if (s.mode === "takim" && n % 2) fail("Takım modu için oyuncu sayısı çift olmalı.");
+  if (s.mode === "kupa" && n !== 4 && n !== 8) fail("Turnuva 4 ya da 8 oyuncuyla oynanır.");
   const inCat = bank.filter((q) => !q.img && (!s.cats.length || s.cats.includes(q.c))), pics = bank.filter((q) => q.img);
-  const tum = OPEN.has(s.mode) ? 40 : s.mode === "maraton" ? Math.max(50, s.rounds) : s.rounds;
+  const tum = s.mode === "kupa" ? 5 * Math.log2(n) : OPEN.has(s.mode) ? 40 : s.mode === "maraton" ? Math.max(50, s.rounds) : s.rounds;
   // Paket soruları: tek başına oynanıyorsa yalnızca onlar, karışıksa maçın yarısı.
   const pk = r.paket ? shuffle(r.paket.qs, rng).slice(0, s.karisik ? Math.ceil(tum / 2) : tum) : [], want = r.paket ? (s.karisik ? tum - pk.length : 0) : tum;
   const known = new Set([...(r.used ?? []), ...(Array.isArray(seen) ? seen.slice(-2000) : [])]);
@@ -228,21 +235,66 @@ export function start(r, tok, bank, seen, now, rng) {
     out: [], team: s.mode === "takim" ? Object.fromEntries(order.map((id, i) => [id, i % 2])) : null,
     turn: [], pos: 0, guesses: {}, deadline: null, reveal: null, tie: null, tieCount: 0, winners: null, stats: {},
     x2: {}, hints: {}, debt: {}, speed: {}, notice: null, paused: null, duel: null, br: null,
-    ozel: !!r.paket, bets: Object.fromEntries(r.players.map((p) => [p.id, r.paket ? 0 : p.bet ?? 0])), accs: Object.fromEntries(r.players.map((p) => [p.id, p.acc])),
+    ozel: !!r.paket, bets: Object.fromEntries(r.players.map((p) => [p.id, r.paket || s.mode === "kupa" ? 0 : p.bet ?? 0])), accs: Object.fromEntries(r.players.map((p) => [p.id, p.acc])),
   };
   if (s.mode === "birebir") r.game.duel = { ids: [...order], pts: {}, need: 5 };
   if (s.mode === "turnuva") { r.game.br = { left: [...order], next: [], no: 1 }; nextMatch(r); }
+  if (s.mode === "kupa") { const cihaz = new Set(r.players.map((p) => p.owner)).size; r.game.kupa = { n, odul: !r.paket && cihaz >= 3 ? KUPA_GOLD[n] : null, tur: 1, no: 0, es: ikili(order), eski: [], yok: {} }; }
+  if (s.mode === "blof") { r.game.blof = {}; for (const id of order) r.game.score[id] = BLOF_BAS; }
   beginQuestion(r, now);
+}
+
+/* ---------- 4 ya da 8 kişilik turnuva ---------- */
+// Bir turdaki bütün eşleşmeler aynı 5 soruyu birlikte cevaplar. Her soruda rakibinden yakın olan 1 puan alır.
+const ikili = (l) => Array.from({ length: l.length / 2 }, (_, i) => ({ ids: [l[2 * i], l[2 * i + 1]], pts: { [l[2 * i]]: 0, [l[2 * i + 1]]: 0 }, k: null }));
+const kupaAcik = (g) => g.kupa.es.filter((m) => !m.k);
+function kupaBitir(g, m, k) { m.k = k; const y = m.ids.find((id) => id !== k); if (y && !g.out.includes(y)) g.out.push(y); }
+/** Sonuçlanan tur kapanır, kazananlar yeniden eşleşir. Şampiyon çıktıysa kimliğini döndürür. */
+function kupaTur(r) {
+  const c = r.game.kupa; if (kupaAcik(r.game).length) return null;
+  c.eski.push(c.es); if (c.es.length === 1) return c.es[0].k; c.es = ikili(c.es.map((m) => m.k)); c.tur++; c.no = 0; return null;
+}
+/** Bağlantısı kopan oyuncu 60 saniye beklenir. Zamanı dolanın rakibi tur atlar. Döner: bir şey değişti mi. */
+export function kupaDus(r, id, now, bankById) {
+  const g = r.game, c = g?.kupa; if (!c || (r.phase !== "question" && r.phase !== "reveal")) return false;
+  const m = kupaAcik(g).find((m) => m.ids.includes(id)); if (!m) return false;
+  kupaBitir(g, m, m.ids.find((x) => x !== id)); g.notice = { n: (g.notice?.n ?? 0) + 1, t: `${P(r, id)?.name ?? "Bir oyuncu"} dönmedi, rakibi tur atladı` };
+  if (r.phase === "question") { const cur = g.turn[g.pos]; g.turn = g.turn.filter((x) => !m.ids.includes(x)); g.pos = Math.max(0, r.settings.order === "sira" ? g.turn.filter((x) => x in g.guesses).length : 0); if (g.turn[g.pos] !== cur) startClock(r, now); maybeReveal(r, now, bankById); }
+  return true;
+}
+/** Kimlerin ne zamandır bağlı olmadığını tutar; ilk dolacak süreyi döndürür. */
+export function kupaBagli(r, online, now) {
+  const c = r.game?.kupa; if (!c || (r.phase !== "question" && r.phase !== "reveal")) return null;
+  const l = c.es.flatMap((m) => (m.k ? [m.k] : m.ids)), yok = {}; for (const id of l) { const p = P(r, id); if (p && !online.has(p.owner)) yok[id] = c.yok[id] ?? now; }
+  c.yok = yok; const t = kupaAcik(r.game).flatMap((m) => m.ids).map((id) => yok[id]).filter(Boolean); return t.length ? Math.min(...t) + KUPA_BEKLE : null;
+}
+export function kupaSure(r, now, bankById) { let d = false; for (const [id, t] of Object.entries(r.game?.kupa?.yok ?? {})) if (now - t >= KUPA_BEKLE - 500) d = kupaDus(r, id, now, bankById) || d; return d; }
+/** Sıradaki oyuncu bağlantısı koptuğu için beklenen süre sonu; yoksa null. */
+export const kupaBekle = (r) => { const t = currentIds(r).map((id) => r.game.kupa?.yok[id]).filter(Boolean); return t.length ? Math.max(...t) + KUPA_BEKLE : null; };
+
+/* ---------- blöf ---------- */
+/** Bütün tahminler kilitlenince isimsiz listelenir; herkes başkasının tahminlerinden birine puan koyar. */
+function blofAc(r, now) {
+  const g = r.game, v = [...new Set(g.turn.map((id) => g.guesses[id]).filter((x) => x !== null && x !== undefined))].sort((a, b) => a - b);
+  const sec = v.map((x) => ({ v: x, ids: g.turn.filter((id) => g.guesses[id] === x) }));
+  if (sec.length < 2) return false;
+  g.blof = { sec, koy: {} }; startClock(r, now); return true;
+}
+export function koy(r, tok, id, i, n, now, bankById) {
+  const g = r.game, p = P(r, id); if (r.phase !== "question" || !g?.blof?.sec) fail("Şu an puan koyulamaz."); if (g.paused) fail("Oyun duraklatıldı.");
+  if (!p || p.owner !== tok) fail("Bu oyuncu adına puan koyamazsın."); if (id in g.blof.koy) fail("Seçimin zaten kilitli."); if (!currentIds(r).includes(id)) fail("Sıra sende değil.");
+  const o = g.blof.sec[i]; if (!o) fail("Bir tahmin seç."); if (o.ids.includes(id)) fail("Kendi tahminine puan koyamazsın."); if (!BLOF_KOY.includes(n)) fail("1, 2 ya da 3 puan koy.");
+  g.blof.koy[id] = { i, n }; if (r.settings.order === "sira") { g.pos++; startClock(r, now); } maybeReveal(r, now, bankById);
 }
 
 const alive = (r) => r.game.order.filter((id) => P(r, id) && !r.game.out.includes(id));
 
 function beginQuestion(r, now) {
   const g = r.game;
-  const ids = g.tie ?? (g.duel ? g.duel.ids.filter((id) => P(r, id)) : alive(r));
+  const ids = g.tie ?? (g.kupa ? kupaAcik(g).flatMap((m) => m.ids).filter((id) => P(r, id)) : g.duel ? g.duel.ids.filter((id) => P(r, id)) : alive(r));
   const k = g.round % ids.length;            // her turda başka biri başlar
   g.turn = [...ids.slice(k), ...ids.slice(0, k)];
-  g.pos = 0; g.guesses = {}; g.reveal = null; g.x2 = {}; g.hints = {}; g.speed = {}; g.notice = null; g.paused = null; g.spy = {};
+  g.pos = 0; g.guesses = {}; g.reveal = null; g.x2 = {}; g.hints = {}; g.speed = {}; g.notice = null; g.paused = null; g.spy = {}; if (g.blof) g.blof = {};
   r.phase = "question";
   r.used = [...new Set([...(r.used ?? []), g.qs[g.round]])];
   startClock(r, now);
@@ -263,7 +315,7 @@ export function currentIds(r) {
   const g = r.game;
   if (r.phase !== "question") return [];
   if (r.settings.order === "sira") return g.turn.slice(g.pos, g.pos + 1);
-  return g.turn.filter((id) => !(id in g.guesses));
+  return g.turn.filter((id) => !(id in (g.blof?.sec ? g.blof.koy : g.guesses)));
 }
 
 export function guess(r, tok, id, value, now, bankById) {
@@ -273,6 +325,7 @@ export function guess(r, tok, id, value, now, bankById) {
   if (!p || p.owner !== tok) fail("Bu oyuncu adına cevap veremezsin.");
   if (typeof value !== "number" || !Number.isFinite(value) || Math.abs(value) > 1e15) fail("Geçerli bir sayı yaz.");
   if (id in r.game.guesses) fail("Cevabın zaten kilitli.");
+  if (r.game.blof?.sec) fail("Tahminler kapandı, şimdi puan koy.");
   if (!currentIds(r).includes(id)) fail("Sıra sende değil.");
   lock(r, id, value, now, bankById);
 }
@@ -288,7 +341,7 @@ export function passTurn(r, now, bankById) {
   if (r.phase !== "question") return;
   if (r.game.paused) r.game.paused = null;
   const g = r.game, ids = currentIds(r);
-  for (const id of ids) g.guesses[id] = null;
+  for (const id of ids) (g.blof?.sec ? g.blof.koy : g.guesses)[id] = null;
   if (r.settings.order === "sira") { g.pos++; startClock(r, now); }
   maybeReveal(r, now, bankById);
 }
@@ -296,7 +349,11 @@ export function skip(r, tok, now, bankById) { needHost(r, tok); passTurn(r, now,
 
 function maybeReveal(r, now, bankById) {
   const g = r.game;
-  if (r.phase === "question" && g.turn.every((id) => id in g.guesses)) reveal(r, bankById);
+  if (r.phase !== "question") return;
+  if (g.blof?.sec) { if (g.turn.every((id) => id in g.blof.koy)) reveal(r, bankById); return; }
+  if (!g.turn.every((id) => id in g.guesses)) return;
+  if (g.blof && !g.tie) { g.pos = 0; if (blofAc(r, now)) return; }
+  reveal(r, bankById);
 }
 
 function reveal(r, bankById) {
@@ -306,7 +363,24 @@ function reveal(r, bankById) {
   const best = given[0]?.d, worst = given.at(-1)?.d;
   const last = !g.tie && !g.duel && !OPEN.has(s.mode) && g.round === g.total - 1;
   given.forEach((x) => { x.rank = given.findIndex((y) => y.d === x.d); });   // eşit uzaklık = eşit sıra
-  if (g.duel && !g.tie) {
+  if (g.kupa) {
+    for (const m of kupaAcik(g)) {
+      const [a, b] = m.ids.map((id) => given.find((x) => x.id === id)), w = a && b ? (a.d < b.d ? a : b.d < a.d ? b : null) : a ?? b;
+      if (w) { m.pts[w.id]++; w.pts = 1; g.score[w.id]++; (g.stats[w.id] ??= { exact: 0, first: 0 }).first++; }
+    }
+    g.kupa.no++;
+    for (const x of given) { const st = (g.stats[x.id] ??= { exact: 0, first: 0 }); if (x.d === 0) { st.exact++; if (q.img) st.resim = (st.resim ?? 0) + 1; } }
+  } else if (g.blof && !g.tie) {
+    // En yakın yazan 5 puan alır. En yakın tahmine puan koyan koyduğu kadar kazanır, yanlışa koyan kaybeder.
+    const k = s.final2x && last ? 2 : 1;
+    for (const x of rows) {
+      let p = x.rank === 0 ? 5 * k : 0; const b = g.blof.koy?.[x.id];
+      if (b) { const o = g.blof.sec[b.i], ok = Math.abs(o.v - q.a) === best; x.koy = { v: o.v, n: b.n * k, ok }; p += (ok ? b.n : -b.n) * k; }
+      if (g.x2[x.id] && p > 0) p *= 2;
+      const after = Math.max(0, g.score[x.id] + p); x.pts = after - g.score[x.id]; g.score[x.id] = after;
+      const st = (g.stats[x.id] ??= { exact: 0, first: 0 }); if (x.d === 0) { st.exact++; if (q.img) st.resim = (st.resim ?? 0) + 1; } if (x.rank === 0) st.first++;
+    }
+  } else if (g.duel && !g.tie) {
     // Düelloda yalnızca tek başına en yakın olan 1 puan alır.
     g.duel.n = (g.duel.n ?? 0) + 1;
     const top = given.filter((x) => x.rank === 0);
@@ -347,13 +421,13 @@ function reveal(r, bankById) {
     }
   }
   rows.sort((a, b) => (a.d ?? Infinity) - (b.d ?? Infinity));
-  g.reveal = { a: q.a, rows, last, tie: !!g.tie, duel: g.duel ? { ...g.duel, pts: { ...g.duel.pts } } : null };
+  g.reveal = { a: q.a, rows, last, tie: !!g.tie, duel: g.duel ? { ...g.duel, pts: { ...g.duel.pts } } : null, kupa: g.kupa ? { tur: g.kupa.tur, es: structuredClone(g.kupa.es) } : null };
   g.deadline = null;
   r.phase = "reveal";
 }
 
 function ranking(r) {
-  const g = r.game, elim = ELIM.has(r.settings.mode) || !!g.br;
+  const g = r.game, elim = ELIM.has(r.settings.mode) || !!g.br || !!g.kupa;
   const key = (id) => (g.fin ? [g.fin.indexOf(id) === 0 ? 2 : g.fin.includes(id) ? 1 : 0, g.score[id]] : elim ? [g.out.includes(id) ? g.out.indexOf(id) - 1000 : g.lives[id], g.score[id]] : [g.score[id]]);
   const cmp = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; };
   const ids = g.order.filter((id) => P(r, id)).sort(cmp);
@@ -369,6 +443,13 @@ export function next(r, tok, bank, now, rng) {
     if (bestD !== undefined) g.tie = g.reveal.rows.filter((x) => x.d === bestD && P(r, x.id)).map((x) => x.id);
     if (g.tie.length <= 1 || g.tieCount >= 5) return finish(r);
     return tieQuestion(r, bank, now, rng);
+  }
+  if (g.kupa) {
+    // 5 sorudan sonra önde olan tur atlar; eşitler ek soruyla ayrılır. 5 ek soruda da ayrılmazsa toplam puanı yüksek olan geçer.
+    if (g.kupa.no >= 5) for (const m of kupaAcik(g)) { const [a, b] = m.ids, f = m.pts[a] - m.pts[b] || (g.kupa.no >= 10 ? g.score[a] - g.score[b] || 1 : 0); if (f) kupaBitir(g, m, f > 0 ? a : b); }
+    const w = kupaTur(r); if (w) return finish(r, [w]);
+    if (g.kupa.no >= 5 || g.round >= g.qs.length - 1) return drawQuestion(r, bank, now, rng, true);
+    g.round++; return beginQuestion(r, now);
   }
   if (g.duel) {
     const w = duelWinner(r);
@@ -422,14 +503,14 @@ function advance(r, bank, now, rng) {
   drawQuestion(r, bank, now, rng);
 }
 function tieQuestion(r, bank, now, rng) { r.game.tieCount++; drawQuestion(r, bank, now, rng); }
-function drawQuestion(r, bank, now, rng) {
+function drawQuestion(r, bank, now, rng, araya) {
   const g = r.game, done = new Set([...g.qs, ...r.used]);
   const pool = bank.filter((q) => !q.img && !done.has(q.i) && (!r.settings.cats.length || r.settings.cats.includes(q.c)));
   const any = pool.length ? pool : bank.filter((q) => !q.img && !g.qs.includes(q.i));
   const byId = new Map(bank.map((q) => [q.i, q]));
   const [q] = pickQuestions(any, 1, rng, g.qs.slice(0, g.round + 1).map((i) => byId.get(i)));
   if (!q) return finish(r);
-  g.qs = [...g.qs.slice(0, g.round + 1), q.i];
+  g.qs = [...g.qs.slice(0, g.round + 1), q.i, ...(araya ? g.qs.slice(g.round + 1) : [])];
   g.round++;
   beginQuestion(r, now);
 }
@@ -456,6 +537,7 @@ function finish(r, champs) {
   g.pay = Object.fromEntries(ids.map((id) => {
     const bet = g.bets?.[id] ?? 0;
     if (g.ozel) return [id, 0];
+    if (g.kupa?.odul && !g.aborted) return [id, g.kupa.odul[g.rank[id]] ?? 0];
     if (g.aborted) return [id, bet];
     if (g.winners.includes(id) && !(g.team && g.winners.length === ids.length)) return [id, solo || g.team ? (bet ? Math.round(bet * 2.5) : g.team ? 30 : 50) : bet + 25];
     return [id, g.team && g.winners.length === ids.length ? bet : solo && !g.team && g.final[1] === id ? bet : 0];
@@ -489,6 +571,8 @@ export function checkReward(r, tok, id, k, target) {
   if (!(p.prof?.rewards ?? []).includes(k)) fail("Bu ödül envanterinde yok.");
   if (r.phase !== "question" || g.paused || !currentIds(r).includes(id)) fail("Ödülü sıran sendeyken kullanabilirsin.");
   if ((g.tie || g.duel) && !["ipucu", "guclu", "sure", "casus"].includes(k)) fail("Düelloda ve eşitlik sorusunda yalnızca ipucu ve süre kullanılabilir.");
+  if (g.kupa && !["ipucu", "guclu", "sure"].includes(k)) fail("Turnuvada yalnızca ipucu ve süre kullanılabilir.");
+  if (g.blof?.sec) fail("Jokerler puan koyarken kullanılamaz."); if (g.blof && k === "casus") fail("Blöf modunda casus kullanılamaz.");
   if (k === "x2" && g.x2[id]) fail("X2 bu soruda zaten açık.");
   if (k === "sure" && (!g.deadline || r.settings.order !== "sira")) fail("Süre ödülü, süreli ve sırayla oynanan oyunda kullanılır.");
   if (k === "casus" && !Object.values(g.guesses).some((v) => v !== null)) fail("Henüz kilitlenmiş rakip tahmini yok.");
@@ -544,12 +628,14 @@ export function view(r, tok, bankById, online, now, tv = 0) {
   if (g && r.phase !== "lobby") {
     const q = bankById.get(g.qs[g.round]);
     v.game = {
+      kupa: g.kupa ? { n: g.kupa.n, tur: g.kupa.tur, no: Math.min(g.kupa.no + (r.phase === "question" ? 1 : 0), 5), ek: g.kupa.no >= (r.phase === "question" ? 5 : 6), es: g.kupa.es, eski: g.kupa.eski, odul: g.kupa.odul, yok: Object.fromEntries(Object.entries(g.kupa.yok).map(([id, t]) => [id, t + KUPA_BEKLE])) } : null,
+      blof: g.blof?.sec ? { sec: g.blof.sec.map((o) => ({ v: o.v, benim: o.ids.filter((id) => P(r, id)?.owner === tok), ...(r.phase === "question" ? {} : { ids: o.ids }) })) } : g.blof ? {} : null,
       round: g.round + 1, total: g.total, ozel: !!g.ozel, elim: ELIM.has(s.mode), open: OPEN.has(s.mode) || !!g.duel, tie: !!g.tie, secs: turnSeconds(r), paused: !!g.paused, notice: g.notice,
       duel: g.duel, bracket: g.br ? { no: g.br.no, left: g.br.left, next: g.br.next } : null, x2: Object.keys(g.x2).filter((id) => P(r, id)?.owner === tok),
       spy: Object.fromEntries(Object.entries(g.spy ?? {}).filter(([id]) => P(r, id)?.owner === tok)),
       hints: Object.fromEntries(Object.entries(g.hints).filter(([id]) => P(r, id)?.owner === tok)), recycled: g.recycled, qid: q.i,
       final2x: s.final2x && !g.tie && !g.duel && !OPEN.has(s.mode) && g.round === g.total - 1,
-      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ad: q.ad, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.guesses),
+      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ad: q.ad, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
     };
     if (r.phase === "reveal") v.game.reveal = g.reveal;
     if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: g.wheel, pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });

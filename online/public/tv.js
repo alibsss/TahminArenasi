@@ -22,8 +22,13 @@
     koy('<div class="orta giris"><img src="/icons/logo.svg" alt="" style="height:12rem"><h1>Oda kodunu yaz</h1><p>Kod, telefondaki oda ekranında yazar.</p><input id="k" maxlength="4" autocomplete="off" aria-label="Oda kodu"><button data-is="gir">Televizyonda göster</button><p class="hata">' + esc(h || "") + "</p></div>");
     var k = document.getElementById("k"); k.focus(); k.onkeydown = function (e) { if (e.keyCode === 13) ISLER.gir(); };
   }
+  function kupaAd(k, t) { var x = k.n / Math.pow(2, t); return x === 1 ? "Final" : x === 2 ? "Yarı final" : "Çeyrek final"; }
+  function kupa(k) {
+    var T = k.eski.slice(), h = '<div class="yan kupa"><div class="saat bos" id="saat"></div>'; if (T.length < Math.round(Math.log(k.n) / Math.LN2)) T.push(k.es); var es = T[T.length - 1];
+    h += '<p class="kat" style="text-align:center">' + kupaAd(k, T.length) + "</p>"; for (var i = 0; i < es.length; i++) { h += '<div class="es">'; for (var j = 0; j < 2; j++) { var id = es[i].ids[j], p = kisi(id); h += '<div class="satir ' + (es[i].k ? (es[i].k === id ? "sira" : "cikti") : "") + '">' + (p ? yuz(p, "kucuk") : "") + "<span>" + esc(p ? p.name : "Ayrıldı") + (k.yok[id] ? " <small>bekleniyor</small>" : "") + '</span><b class="puan">' + es[i].pts[id] + "</b></div>"; } h += "</div>"; } return h + "</div>";
+  }
   function yan() {
-    var g = S.game, l = S.players.filter(function (p) { return p.score !== undefined; }).sort(function (a, b) { return (a.out ? 1 : 0) - (b.out ? 1 : 0) || (g.elim ? b.lives - a.lives : 0) || b.score - a.score; }), h = '<div class="yan"><div class="saat bos" id="saat"></div>', q = S.phase === "question";
+    if (S.game.kupa) return kupa(S.game.kupa); var g = S.game, l = S.players.filter(function (p) { return p.score !== undefined; }).sort(function (a, b) { return (a.out ? 1 : 0) - (b.out ? 1 : 0) || (g.elim ? b.lives - a.lives : 0) || b.score - a.score; }), h = '<div class="yan"><div class="saat bos" id="saat"></div>', q = S.phase === "question";
     for (var i = 0; i < l.length && i < 8; i++) { var p = l[i], b = q && g.locked.indexOf(p.id) > -1, r = q && S.settings.order === "sira" && g.now.indexOf(p.id) > -1; h += '<div class="satir ' + (b ? "bitti " : "") + (r ? "sira " : "") + (p.out ? "cikti" : "") + '">' + yuz(p, "kucuk") + "<span>" + esc(p.name) + (b ? " <small>hazır</small>" : p.out ? " <small>elendi</small>" : S.settings.mode === "hayatta" ? " <small>" + p.lives + " can</small>" : "") + '</span><b class="puan">' + (g.duel && g.duel.pts[p.id] !== undefined && S.settings.mode !== "final" ? g.duel.pts[p.id] : p.score) + "</b></div>"; }
     if (l.length > 8) h += '<div class="satir"><span style="padding-left:1rem"><small>ve ' + (l.length - 8) + " kişi daha</small></span></div>"; return h + "</div>";
   }
@@ -38,10 +43,11 @@
       h += '<div class="orta son"><div class="pat">'; for (i = 0; i < w.length && i < 4 && !(t && t[0] === t[1]); i++) h += yuz(w[i], w.length > 1 ? "" : "dev"); h += '</div><p class="kim">' + (t && t[0] === t[1] ? "Kazanan yok" : "Arenanın şampiyonu") + "</p><h1" + (ad.length > 18 ? ' style="font-size:5rem"' : "") + ">" + esc(ad) + '</h1><div class="liste">';
       for (i = 0; i < g.final.length && i < 5; i++) { p = kisi(g.final[i]); if (p) h += "<div>" + (i + 1) + ". " + esc(p.name) + "<i>" + p.score + "</i></div>"; } h += "</div></div>";
     } else {
-      var a = S.phase === "reveal" && g.reveal, bas = g.tie ? "Eşitlik sorusu" : g.open ? "Soru " + g.round : "Soru " + g.round + " / " + g.total;
-      h += '<div class="orta"><div class="soru kart"><p class="kat">' + esc(g.c) + ", " + bas + (g.final2x ? ", iki kat puan" : "") + (a && g.ad ? ", " + esc(g.ad) : "") + "</p>" + (g.img ? '<img class="resim" alt="" src="' + esc(g.img) + '"' + (a ? ' style="height:9rem"' : "") + ">" : "") + '<h2 class="' + (g.img && a ? "kisa" : g.img || a ? "resimli" : g.q.length > 85 ? "uzun" : "") + '">' + esc(g.q) + "</h2>";
+      var a = S.phase === "reveal" && g.reveal, bas = g.kupa ? kupaAd(g.kupa, g.kupa.tur) + (g.kupa.ek ? ", ek soru" : ", soru " + g.kupa.no + " / 5") : g.tie ? "Eşitlik sorusu" : g.open ? "Soru " + g.round : "Soru " + g.round + " / " + g.total;
+      h += '<div class="orta"><div class="soru kart"><p class="kat">' + esc(g.c) + ", " + bas + (g.final2x ? ", iki kat puan" : "") + (a && g.ad ? ", " + esc(g.ad) : "") + "</p>" + (g.img ? '<img class="resim" alt="" src="' + esc(g.img) + '"' + (a || g.blof && g.blof.sec ? ' style="height:9rem"' : "") + ">" : "") + '<h2 class="' + (g.img && (a || g.blof && g.blof.sec) ? "kisa" : g.img || a ? "resimli" : g.q.length > 85 ? "uzun" : "") + '">' + esc(g.q) + "</h2>";
+      if (!a && g.blof && g.blof.sec) { h += '<div class="secn">'; for (i = 0; i < g.blof.sec.length; i++) h += "<b>" + sayi(g.blof.sec[i].v, g.s) + "</b>"; h += "</div>"; }
       if (a) { var c = sayi(a.a, g.s), e = []; h += '<div class="cevap pat ' + (c.length > 11 || g.img ? "uzun" : "") + '">' + c + "</div>"; for (i = 0; i < a.rows.length && i < 3; i++) { p = kisi(a.rows[i].id); if (p && a.rows[i].d !== null) e.push(esc(p.name) + " " + sayi(a.rows[i].g, g.s)); } h += '<p style="font-size:2.5rem">' + (e.length ? "En yakınlar: " + e.join(", ") : "Kimse cevap vermedi") + "</p>"; }
-      h += "</div>" + yan() + '</div><div class="alt">' + (g.paused ? "Oyun duraklatıldı" : a ? "Kurucu sıradaki soruyu açacak" : S.settings.order === "sira" && g.now[0] && kisi(g.now[0]) ? "Sıra: " + esc(kisi(g.now[0]).name) : g.now.length + " kişi daha cevaplayacak") + "</div>";
+      h += "</div>" + yan() + '</div><div class="alt">' + (g.paused ? "Oyun duraklatıldı" : a ? "Kurucu sıradaki soruyu açacak" : S.settings.order === "sira" && g.now[0] && kisi(g.now[0]) ? "Sıra: " + esc(kisi(g.now[0]).name) : g.now.length + (g.blof && g.blof.sec ? " kişi daha puan koyacak" : " kişi daha cevaplayacak")) + "</div>";
     }
     koy(h); saat(); if (S.ses === "ben") ses.oda(S);
   }

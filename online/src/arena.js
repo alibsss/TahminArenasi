@@ -4,6 +4,7 @@ import { REWARDS } from "./engine.js";
 import { LEVEL_GOLD, XP, level, TASKS, TASK_GOLD, ALL_GOLD, LOGIN_GOLD, pickTasks, trDay, trHour, quiet } from "../public/ilerleme.js";
 import { Lig } from "./lig.js";
 import { Paket } from "./paket.js";
+import { Duello } from "./duello.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
 const START_GOLD = 200;
@@ -446,4 +447,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Paket(Lig(Cekirdek)) {}
+export class Arena extends Duello(Paket(Lig(Cekirdek))) {}

@@ -1,12 +1,16 @@
 {
-  "v": "2.7.0",
+  "v": "2.8.0",
   "t": "26 Aralık 2026",
   "n": [
-    "Kendi soru paketin: 5 ile 50 soru hazırla, oda kurarken seç, linkle arkadaşına ver",
-    "Televizyonda aç: soru, süre ve puanlar büyük ekranda",
-    "Sunucu sesi: soruyu ve kazananı Türkçe okur, Ayarlar’dan açılır"
+    "Düello: arkadaşına meydan oku, 24 saat içinde istediğin saatte oyna, kazanan 30 altın",
+    "Turnuva: 4 ya da 8 kişilik eşleşme tablosu, birinciye 200 altına kadar",
+    "Blöf: isimsiz tahminlerden doğru olana puan koy"
   ],
   "old": [
+    {
+      "v": "2.7",
+      "n": "Soru paketleri, televizyon ekranı ve sunucu sesi"
+    },
     {
       "v": "2.6",
       "n": "Haftalık lig, günün sorusu, sonuç kartı ve hatalı soru bildirimi"

@@ -64,6 +64,7 @@ export default {
       else if (act === "/gunluk") out = await arena.gunluk(accKey(tok, ""), b);
       else if (act === "/hata") out = await arena.hata(accKey(tok, ""), String(b.q), String(b.tur));
       else if (act === "/paket") out = await arena.paket(accKey(tok, ""), b);
+      else if (act === "/duello") out = await arena.duello(accKey(tok, ""), b);
       else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
       else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
@@ -113,15 +114,26 @@ export class Room extends DurableObject {
     this.r.touched = Date.now();
     await this.ctx.storage.put("room", this.r);
     const d = this.r.phase === "question" ? this.r.game.deadline : null;
-    await this.ctx.storage.setAlarm(d ? d + GRACE : Date.now() + ROOM_TTL);
+    const k = E.kupaBagli(this.r, this.online(), Date.now()), at = d ? d + GRACE : Date.now() + ROOM_TTL;
+    await this.ctx.storage.setAlarm(k ? Math.min(at, k) : at);
+  }
+  /** Turnuvada kopan ya da dönen oyuncu için bekleme süresini yeniler. */
+  kupaTazele(except) {
+    if (!this.r?.game?.kupa) return; const eski = JSON.stringify(this.r.game.kupa.yok); E.kupaBagli(this.r, this.online(except), Date.now());
+    if (eski !== JSON.stringify(this.r.game.kupa.yok)) this.ctx.waitUntil(this.serial(async () => { if (this.r) await this.save(); }));
   }
   alarm() { return this.serial(() => this.onAlarm()); }
   async onAlarm() {
     const r = this.r, now = Date.now();
     if (!r) return;
     const d = r.phase === "question" ? r.game.deadline : null;
+    if (r.game?.kupa && this.online().size) {
+      E.kupaBagli(r, this.online(), now); if (E.kupaSure(r, now, this.by())) { await this.save(); return this.broadcast(); }
+      // Sırası gelen oyuncunun bağlantısı koptuysa soru onu en çok 60 saniye bekler.
+      const w = d && now >= d ? E.kupaBekle(r) : null; if (w && w > now) { r.game.deadline = w; await this.save(); return this.broadcast(); }
+    }
     if (d) {
-      if (now < d) return this.ctx.storage.setAlarm(d + GRACE);
+      if (now < d) return this.save();
       E.passTurn(r, now, this.by());
       if (!this.online().size) r.game.deadline = null;      // kimse bağlı değilse süre kendi kendine ilerlemesin
       await this.save();
@@ -135,7 +147,7 @@ export class Room extends DurableObject {
       this.r = null;
       await this.ctx.storage.deleteAlarm();
       await this.ctx.storage.deleteAll();
-    } else await this.ctx.storage.setAlarm(r.touched + ROOM_TTL);
+    } else { const k = E.kupaBagli(r, this.online(), now); await this.ctx.storage.setAlarm(k && this.online().size ? k : r.touched + ROOM_TTL); }
   }
 
   async fetch() {
@@ -186,7 +198,7 @@ export class Room extends DurableObject {
     const by = this.by(), cats = g.aborted ? [] : [...new Set(g.qs.slice(0, g.round + 1).map((i) => by.get(i)?.c).filter(Boolean))];
     const real = !g.aborted && g.round >= 4 && new Set(Object.values(g.accs).filter((k) => k && !k.includes("|"))).size >= 2;
     // Lig puanı maç puanıdır. Kendi sorularıyla oynanan maç lige yazılmaz; özel puanlı modda soru başına en çok 10 sayılır.
-    const own = g.qs.slice(0, g.round + 1).some((i) => by.get(i)?.c === E.CUSTOM_CAT), ligPuan = (id) => (own || !g.final.includes(id) ? 0 : Math.min(g.score[id], 10 * (g.round + 1)));
+    const own = g.qs.slice(0, g.round + 1).some((i) => by.get(i)?.c === E.CUSTOM_CAT), ligPuan = (id) => (own || !g.final.includes(id) ? 0 : Math.min(Math.max(0, g.score[id] - (g.blof ? 10 : 0)), 10 * (g.round + 1)));
     const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats, real, lig: g.aborted ? 0 : ligPuan(id), resim: g.stats[id]?.resim ?? 0, rank: g.rank?.[id], team: g.team?.[id] }));
     const got = (await this.arena.settle(g.gid, rows)) || {};
     g.got = Object.fromEntries(Object.keys(g.accs).map((id) => [id, got[g.accs[id]] ?? []]));
@@ -231,6 +243,7 @@ export class Room extends DurableObject {
     if (m.t === "hello") {
       if (!TOKEN.test(m.token ?? "")) return ws.close(4001, "Geçersiz");
       ws.serializeAttachment({ t: m.token, tv: m.tv ? 1 : 0 });
+      this.kupaTazele();
       return this.broadcast();
     }
     const tok = ws.deserializeAttachment()?.t;
@@ -265,6 +278,7 @@ export class Room extends DurableObject {
         case "settings": E.setSettings(r, tok, m.s ?? {}, this.cats()); break;
         case "start": await this.start(tok, m.seen, now); break;
         case "guess": E.guess(r, tok, m.id, m.v, now, by); break;
+        case "koy": E.koy(r, tok, m.id, m.i, m.n, now, by); break;
         case "pause": E.pause(r, tok, now); break;
         case "skip": if (m.qid !== cur || (m.pos !== r.game.turn[r.game.pos] && r.settings.order === "sira")) return; E.skip(r, tok, now, by); break;
         case "next": if (m.qid !== cur) return; E.next(r, tok, this.havuz(), now, rng); break;
@@ -294,8 +308,8 @@ export class Room extends DurableObject {
     await this.save();
     this.broadcast();
   }
-  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch {} this.broadcast(ws); }
-  webSocketError(ws) { this.broadcast(ws); }
+  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch {} this.kupaTazele(ws); this.broadcast(ws); }
+  webSocketError(ws) { this.kupaTazele(ws); this.broadcast(ws); }
 }
 
 /** Eski sürümde açılmış odaları yeni alanlarla tamamlar; yarım kalmış eski maç beklemeye döner. */

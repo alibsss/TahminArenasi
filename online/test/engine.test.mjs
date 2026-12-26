@@ -100,13 +100,13 @@ test("aynı anda modunda herkes istediği sırada cevaplar", () => { const { r, 
 test("süre: sıra değişince yenilenir", () => { const { r, go, tok } = setup(2, { timer: 15 }); go(1000); assert.equal(r.game.deadline, 16000); const id = r.game.turn[0]; E.guess(r, tok(id), id, 1, 5000, BY); assert.equal(r.game.deadline, 20000); });
 test("oyun ortasında ayrılan oyuncu sırayı kilitlemez", () => {
   for (let seed = 0; seed < 600; seed++) for (const order of ["sira", "ayni"]) {
-    const modes = Object.keys(E.MODES).filter((m) => m !== "birebir"), { r, go, tok, ans, next, rng } = setup(4 + 2 * (seed % 3), { rounds: 5, order, mode: modes[seed % modes.length] }, seed); go(); let n = 0;
+    const modes = Object.keys(E.MODES).filter((m) => m !== "birebir"), mode = modes[seed % modes.length], { r, go, tok, ans, next, rng } = setup(mode === "kupa" ? (seed % 2 ? 4 : 8) : 4 + 2 * (seed % 3), { rounds: 5, order, mode }, seed); go(); let n = 0;
     while (r.phase !== "final") {
       assert.ok(++n < 2000);
       if (rng() < 0.03 && r.players.length > 1) { const p = r.players.filter((p) => p.owner !== "T0"); if (p.length) { const x = p[Math.floor(rng() * p.length)]; E.removePlayer(r, x.owner, x.id, 0, BY); continue; } }
       if (r.phase === "reveal") { next(); continue; }
       const ids = E.currentIds(r); assert.ok(ids.length, "sıra boş kaldı"); const id = ids[Math.floor(rng() * ids.length)];
-      if (rng() < 0.1) E.passTurn(r, 0, BY); else E.guess(r, tok(id), id, ans() + Math.floor(rng() * 5) - 2, 0, BY);
+      const sec = r.game.blof?.sec; if (rng() < 0.1) E.passTurn(r, 0, BY); else if (sec) { const l = sec.map((_, i) => i).filter((i) => !sec[i].ids.includes(id)); E.koy(r, tok(id), id, l[Math.floor(rng() * l.length)], 1 + Math.floor(rng() * 3), 0, BY); } else E.guess(r, tok(id), id, ans() + Math.floor(rng() * 5) - 2, 0, BY);
       for (const s of Object.values(r.game.score)) assert.ok(s >= 0);
       E.view(r, "T0", BY, new Set(), 0);
     }
@@ -192,4 +192,30 @@ test("soru paketi: kurucu yarışmaz, yalnız paket ya da yarı yarıya, altın 
   for (let k = 0; k < 12; k++) { for (const p of x.r.players) E.guess(x.r, p.owner, p.id, p.owner === "T1" ? by.get(x.r.game.qs[k]).a : 999, 0, by); E.next(x.r, "T0", BANK, 0, x.rng); }
   assert.equal(x.r.phase, "final"); assert.ok(Object.values(x.r.game.pay).every((v) => v === 0)); assert.equal(x.r.game.wheel, null); E.toLobby(x.r, "T0"); assert.ok(x.r.paket);
   E.setSettings(x.r, "T0", { rounds: 10, karisik: true }, CATS); E.start(x.r, "T0", BANK, [], 0, x.rng); assert.equal(x.r.game.total, 10); assert.equal(x.r.game.qs.filter((i) => by.get(i).c === "Aile").length, 5);
+});
+
+const kupaKur = (n, seed) => { const x = setup(n, { mode: "kupa", order: "ayni" }, seed); x.go(); x.cev = (f) => { for (const id of [...x.r.game.turn]) E.guess(x.r, x.tok(id), id, f(id), 0, BY); }; x.dogru = () => BY.get(x.r.game.qs[x.r.game.round]).a; return x; };
+test("turnuva: 4 ve 8 kişi, 5 soru, kazanan tur atlar, ödül", () => {
+  for (const [n, tur, pay] of [[4, 2, [100, 0]], [8, 3, [200, 75]]]) {
+    const x = kupaKur(n, n), sira = [...x.r.game.order], guc = (id) => sira.indexOf(id); assert.equal(x.r.game.kupa.es.length, n / 2); let q = 0;
+    while (x.r.phase !== "final") { const d = x.dogru(); x.cev((id) => d + guc(id)); q++; assert.equal(E.view(x.r, "T0", BY, new Set(), 0).game.reveal.a, d); x.next(); }
+    assert.equal(q, 5 * tur); assert.deepEqual(x.r.game.winners, [sira[0]]); assert.equal(x.r.game.pay[sira[0]], pay[0]); assert.equal(x.r.game.pay[x.r.game.final[1]], pay[1]); assert.equal(Object.values(x.r.game.pay).reduce((a, b) => a + b), pay[0] + pay[1]);
+  }
+  for (const n of [3, 5, 6]) assert.throws(() => kupaKur(n, 1), /4 ya da 8|en az 4/);
+});
+test("turnuva: eşitlikte yalnız eşitlere ek soru, soru tekrar etmez", () => {
+  const x = kupaKur(4, 9), [a, b, c, d] = x.r.game.order; for (let k = 0; k < 5; k++) { const v = x.dogru(); x.cev((id) => (id === d ? v + 5 : v)); x.next(); }
+  assert.deepEqual([...x.r.game.turn].sort(), [a, b].sort()); let v = x.dogru(); x.cev((id) => (id === a ? v : v + 1)); x.next(); assert.equal(x.r.game.kupa.tur, 2); assert.deepEqual([...x.r.game.turn].sort(), [a, c].sort()); assert.equal(new Set(x.r.game.qs).size, x.r.game.qs.length);
+});
+test("turnuva: kopan oyuncu 60 saniye beklenir, dönmezse rakip geçer", () => {
+  const x = kupaKur(4, 5), g = x.r.game, [a, b] = g.kupa.es[0].ids, on = new Set(x.r.players.map((p) => p.owner)), off = new Set([...on].filter((t) => t !== x.tok(a)));
+  assert.equal(E.kupaBagli(x.r, on, 1000), null); assert.equal(E.kupaBagli(x.r, off, 1000), 61000); assert.equal(E.kupaBagli(x.r, off, 30000), 61000); assert.equal(E.kupaSure(x.r, 50000, BY), false); assert.equal(E.kupaBekle(x.r), 61000);
+  E.kupaBagli(x.r, on, 55000); assert.equal(E.kupaSure(x.r, 70000, BY), false, "dönen oyuncu devam eder"); E.kupaBagli(x.r, off, 80000); assert.equal(E.kupaSure(x.r, 140000, BY), true); assert.equal(g.kupa.es[0].k, b); assert.ok(g.out.includes(a)); assert.ok(!g.turn.includes(a) && !g.turn.includes(b));
+});
+test("blöf: tahminler isimsiz, kendine koyulmaz, doğruya koyan kazanır", () => {
+  const x = setup(3, { mode: "blof", order: "ayni", rounds: 5 }); x.go(); const g = x.r.game, [a, b, c] = g.turn, d = BY.get(g.qs[0]).a; E.guess(x.r, x.tok(a), a, d + 1, 0, BY); E.guess(x.r, x.tok(b), b, d + 50, 0, BY); assert.equal(E.view(x.r, x.tok(a), BY, new Set(), 0).game.blof.sec, undefined); E.guess(x.r, x.tok(c), c, d + 90, 0, BY);
+  assert.equal(x.r.phase, "question"); const v = E.view(x.r, x.tok(b), BY, new Set(), 0).game; assert.equal(v.blof.sec.length, 3); assert.ok(!JSON.stringify(v.blof).includes('"ids"')); assert.deepEqual(v.blof.sec.map((o) => o.benim), [[], [b], []]); assert.equal(v.reveal, undefined);
+  assert.throws(() => E.koy(x.r, x.tok(a), a, 0, 2, 0, BY), /Kendi/); assert.throws(() => E.koy(x.r, x.tok(a), a, 1, 9, 0, BY)); assert.throws(() => E.guess(x.r, x.tok(a), a, 3, 0, BY));
+  E.koy(x.r, x.tok(a), a, 1, 1, 0, BY); E.koy(x.r, x.tok(b), b, 0, 3, 0, BY); assert.equal(x.r.phase, "question"); E.koy(x.r, x.tok(c), c, 1, 2, 0, BY); assert.equal(x.r.phase, "reveal"); assert.deepEqual([g.score[a], g.score[b], g.score[c]], [14, 13, 8]); x.next(); assert.ok(!g.blof.sec);
+  for (const id of g.turn) E.guess(x.r, x.tok(id), id, 7, 0, BY); assert.equal(x.r.phase, "reveal", "herkes aynı şeyi yazdıysa puan koyma yok");
 });

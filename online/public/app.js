@@ -5,9 +5,10 @@ import { runFx } from "/fx.js";
 import { MAX_LEVEL, TASKS, XP } from "/ilerleme.js";
 import { ligBolum } from "/lig.js";
 import { paketBolum } from "/paket.js";
+import { duelloBolum } from "/duello.js";
 import { kartPaylas } from "/kart.js";
 
-const VERSION = "2.7.0";
+const VERSION = "2.8.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -158,11 +159,11 @@ function onState(s) {
     const seen = store.get("seen", []).filter((x) => x !== g.qid); seen.push(g.qid); store.set("seen", seen.slice(-1500));
     if (g.recycled && g.round === 1) toast("Bu kategorilerde yeni soru azaldı, eskiler de karıştı.");
   }
-  if (pending && (s.phase !== "question" || g.qid !== pending.qid || g.locked.includes(pending.id))) { if (s.phase === "question" || s.phase === "reveal") play("lock"); pending = null; }
+  if (pending && (s.phase !== "question" || g.qid !== pending.qid || g.locked.includes(pending.id) || g.blof?.sec)) { if (s.phase === "question" || s.phase === "reveal") play("lock"); pending = null; }
   if (s.phase === "reveal" && prev.phase !== "reveal") play("reveal");
   if (s.phase === "final" && prev.phase && prev.phase !== "final") { play("reveal"); setTimeout(confetti, 60); }
-  if (mine && (mine !== prev.mine || g.qid !== prev.qid)) { chime(); try { navigator.vibrate?.(120); } catch {} }
-  prev = { phase: s.phase, qid: g?.qid, mine, notice: g?.notice?.n, settled: g?.settled };
+  if (mine && (mine !== prev.mine || g.qid !== prev.qid || !!g.blof?.sec !== prev.koy)) { chime(); try { navigator.vibrate?.(120); } catch {} }
+  prev = { phase: s.phase, qid: g?.qid, mine, koy: !!g?.blof?.sec, notice: g?.notice?.n, settled: g?.settled };
   keepAwake(s.phase !== "lobby");
   if (code) store.set("last", { code, title: s.title, at: Date.now() });
   render(); BOLUM.paket.durum(s);
@@ -176,7 +177,7 @@ async function api(act = "", body) {
   const r = await fetch("/api/hesap" + act, { method: body ? "POST" : "GET", headers: { "x-arena": token, ...(local ? { "x-yerel": encodeURIComponent(local) } : {}), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d;
 }
-async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); BOLUM.lig.ligson(ME); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
+async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); put("#duel", BOLUM.duello.ana()); BOLUM.lig.ligson(ME); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
 async function act(path, body) {
   try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : (d.got ?? []).filter((x) => !x.startsWith("unvan:"))) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
   catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
@@ -208,6 +209,7 @@ function home() {
   <div class="stack">
     ${fresh ? `<button class="btn full" data-do="rejoin" data-code="${esc(l.code)}">${esc(l.title ?? l.code)}: geri dön</button>` : ""}
     <button class="btn main full" data-do="create">Oda kur</button>
+    <div class="stack" id="duel">${BOLUM.duello.ana()}</div>
     <div class="iki" id="iki">${BOLUM.lig.anaKart()}</div>
     <section class="card stack gun" id="gun">${dailyHtml()}</section>
     <section class="card stack"><h3>Açık odalar</h3><div class="stack" id="rooms"><p class="mute">Odalar aranıyor…</p></div><button class="btn ghost full" data-do="bycode">Kodla katıl</button></section>
@@ -365,7 +367,7 @@ function notifHtml() {
     : !canPush ? '<p class="mute sm">Bu tarayıcı uygulama kapalıyken bildirim gösteremiyor. Telefonda Chrome, iPhone’da ana ekrana eklenen uygulama kullanılabilir.</p>'
     : no ? '<p class="mute sm">Bildirimlere daha önce izin verilmemiş. Telefonun ayarlarından Tahmin Arenası ya da tarayıcı için bildirimlere izin verip yeniden dene. Oyun bildirimsiz de aynen çalışır.</p>'
     : !pushOn() ? '<p class="mute sm">Arkadaşın seni odasına çağırınca uygulama kapalı olsa da haberin olur.</p><button class="btn main full" data-do="pushon">Bildirimleri aç</button>'
-    : `${t("davet", "Oda daveti", "Arkadaşın seni odasına çağırınca")}${t("istek", "Arkadaşlık isteği", "Biri seni ekleyince")}${t("gorev", "Görev hatırlatması", "Bitmemiş görevin varsa akşam 19.00’da")}<button class="btn ghost full" data-do="pushoff">Bu cihazda bildirimleri kapat</button>`}</section>`;
+    : `${t("davet", "Oda daveti ve düello", "Arkadaşın çağırınca ya da meydan okuyunca")}${t("istek", "Arkadaşlık isteği", "Biri seni ekleyince")}${t("gorev", "Görev hatırlatması", "Bitmemiş görevin varsa akşam 19.00’da")}<button class="btn ghost full" data-do="pushoff">Bu cihazda bildirimleri kapat</button>`}</section>`;
 }
 /** Bu cihazı bildirimlere yazar. İzin penceresi yalnızca düğmeye basınca açılır. */
 async function pushJoin() {
@@ -455,11 +457,12 @@ function enler(f) {
 function karneBox(f, k) {
   const ben = { ...ME, name: store.get("name", "") || ME?.name || "Sen" }, gun = (t) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
   const duo = (n, a, b) => `<div class="duo"><b>${a}</b><div><span>${n}</span><i style="--a:${a + b ? (a / (a + b)) * 100 : 50}%"></i></div><b>${b}</b></div>`;
+  const duel = k.duello ? `${duo("Düello", k.duello.ben, k.duello.o)}${k.duello.es ? `<p class="mute sm center">${k.duello.es} düello berabere</p>` : ""}` : "";
   open(`<div class="stack karne"><div class="kvs"><div>${disc(ben, "big")}<b>${nm(ben)}</b></div><i>–</i><div>${disc(f, "big")}<b>${nm(f)}</b></div></div>
-    ${!k.n ? '<p class="mute center">Karne birlikte bitirdiğiniz ilk maçtan sonra dolmaya başlar. En az 5 soruluk oda maçları sayılır.</p>'
+    ${!k.n ? '<p class="mute center">Karne birlikte bitirdiğiniz ilk maçtan sonra dolmaya başlar. En az 5 soruluk oda maçları sayılır.</p>' + duel
       : `<h3 class="center">${esc(f.name)} oyuncusuna karşı ${k.ben} galibiyet, ${k.o} yenilgi</h3><p class="mute sm center">Birlikte ${k.n} maç. Galibiyet, maçı onun önünde bitirmendir.</p>
     ${duo("Önde bitirme", k.ben, k.o)}${duo("Tam isabet", k.tamBen, k.tamO)}
-    <h3>Son maçlar</h3>${k.son.map((s) => `<div class="kmac"><span class="mute sm">${gun(s.t)}</span><b>${s.ben} – ${s.o}</b><span class="tag ${s.w === "ben" ? "go" : s.w === "o" ? "no" : ""}">${{ ben: "Öndeydin", o: "Gerideydin", esit: "Eşit", takim: "Aynı takım" }[s.w]}</span></div>`).join("")}`}
+${duel}    <h3>Son maçlar</h3>${k.son.map((s) => `<div class="kmac"><span class="mute sm">${gun(s.t)}</span><b>${s.ben} – ${s.o}</b><span class="tag ${s.w === "ben" ? "go" : s.w === "o" ? "no" : ""}">${{ ben: "Öndeydin", o: "Gerideydin", esit: "Eşit", takim: "Aynı takım" }[s.w]}</span></div>`).join("")}`}
     <button class="btn full" data-do="close">Kapat</button></div>`);
 }
 function friendsHtml() {
@@ -494,7 +497,7 @@ async function applyUpdate() {
   try { sessionStorage.setItem("arena_upd", newer ?? "x"); sessionStorage.setItem("arena_done", "1"); } catch {}
   try { const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch {}
   try { for (const k of await caches.keys()) if (k.startsWith("arena-online-")) await caches.delete(k); } catch {}
-  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/duello.js", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
   location.reload();
 }
 function updateHtml() {
@@ -535,14 +538,16 @@ const MODES = [
   ["hayatta", "Hayatta Kalma", "Her soruda en uzak tahmin can kaybettirir. Son kalan kazanır."],
   ["eleme", "Eleme", "Her soruda en uzak tahmin elenir. En az 3 oyuncu."],
   ["takim", "Takım", "İki takımın puanları toplanır. En az 4, çift sayıda oyuncu."],
-  ["turnuva", "Turnuva", "İkili eşleşmeler. 2 soru alan üst tura çıkar, kaybeden elenir. En az 3 oyuncu."],
+  ["kupa", "Turnuva", "4 ya da 8 oyuncu. Eşleşmeler aynı 5 soruyu birlikte cevaplar, rakibinden çok soru alan tur atlar, eşitlere ek soru gelir. Birinciye 4 kişide 100, 8 kişide 200, ikinciye 75 altın. Ödül için en az 3 ayrı telefon gerekir."],
+  ["blof", "Blöf", "Herkes gizlice tahmin yazar, tahminler isimsiz açılır. En doğru bulduğuna 1, 2 ya da 3 puan koyarsın. En yakın yazan 5 puan alır; doğruya koyan koyduğunu kazanır, yanlışa koyan kaybeder. En az 3 oyuncu."],
+  ["turnuva", "Mini Turnuva", "İkili eşleşmeler. 2 soru alan üst tura çıkar, kaybeden elenir. En az 3 oyuncu."],
   ["birebir", "Bire Bir", "İki oyuncu. 5 soruyu ilk alan kazanır."],
   ["final", "Final Düellosu", "Sorular bitince ilk iki sıra finale kalır. Finalde 2 soru alan şampiyon olur. En az 3 oyuncu."],
   ["ani", "Ani Ölüm", "Her sorudan sonra yalnızca yakın yarı kalır. Son kalan kazanır."],
   ["kapisma", "Kapışma", "Yalnızca en yakın tahmin puan alır."],
   ["ozel", "Özel", "Sıralama puanlarını sen belirlersin."],
 ];
-const NOROUND = new Set(["hayatta", "eleme", "turnuva", "birebir", "ani"]);
+const NOROUND = new Set(["hayatta", "eleme", "turnuva", "birebir", "ani", "kupa"]);
 let CATS = [];
 fetch("/api/meta").then((r) => r.json()).then((m) => { if (!CATS.length) CATS = m.cats; if (screen === "lobby") render(); }).catch(() => {});
 
@@ -563,7 +568,7 @@ function lobby() {
   put("#tvbtn", S.tv ? "Televizyon bağlı" : "Televizyonda aç");
   put("#role", h && S.paket && !mine ? `<h3>Bu maçın sunucusu sensin</h3><p class="mute sm">Paketi sen seçtin, cevapları biliyorsun. Soruları sen ilerletirsin, arkadaşların yarışır.</p>` : `<h3>${mine ? "Bu cihaz oynuyor" : "Bu cihaz izliyor"}</h3><div class="seg two"><button data-do="play" aria-pressed="${!!mine}">Oyuncuyum</button><button data-do="watch" aria-pressed="${!mine}">İzleyiciyim</button></div>
     ${mine ? `<button class="look" data-do="page" data-p="profil">${disc(mine)}<span class="grow"><b>Görünümünü değiştir</b><span class="mute sm">Avatar, çerçeve, efekt ve çantan</span></span></button>` : `<p class="mute sm">Sorular ve cevaplar bu ekranda da görünür. Oynamak istersen Oyuncuyum’a bas.</p>`}
-    ${own.length && !S.paket ? `<div class="stack"><b>Büyük ödül bahsi</b><p class="mute sm">Birinci bahsinin 2,5 katını alır, bahissiz birinci 50 altın. İkinci bahsini geri alır.</p>${own.map((p) => { const max = Math.min(200, Math.floor(p.gold / 10) * 10); return `<div class="row between"><span class="grow bname"><b>${esc(p.name)}</b> ${coin(p.gold)}</span><div class="step2"><button data-do="bet" data-id="${p.id}" data-v="${Math.max(0, p.bet - 10)}" ${p.bet <= 0 ? "disabled" : ""} aria-label="Bahsi azalt">−</button><output>${p.bet}</output><button data-do="bet" data-id="${p.id}" data-v="${Math.min(max, p.bet + 10)}" ${p.bet >= max ? "disabled" : ""} aria-label="Bahsi artır">+</button></div></div>`; }).join("")}</div>` : ""}`);
+    ${own.length && !S.paket && s.mode !== "kupa" ? `<div class="stack"><b>Büyük ödül bahsi</b><p class="mute sm">Birinci bahsinin 2,5 katını alır, bahissiz birinci 50 altın. İkinci bahsini geri alır.</p>${own.map((p) => { const max = Math.min(200, Math.floor(p.gold / 10) * 10); return `<div class="row between"><span class="grow bname"><b>${esc(p.name)}</b> ${coin(p.gold)}</span><div class="step2"><button data-do="bet" data-id="${p.id}" data-v="${Math.max(0, p.bet - 10)}" ${p.bet <= 0 ? "disabled" : ""} aria-label="Bahsi azalt">−</button><output>${p.bet}</output><button data-do="bet" data-id="${p.id}" data-v="${Math.min(max, p.bet + 10)}" ${p.bet >= max ? "disabled" : ""} aria-label="Bahsi artır">+</button></div></div>`; }).join("")}</div>` : ""}`);
   put("#pcount", `Oyuncular (${n})${S.watchers ? ` <span class="tag">${S.watchers} izleyici</span>` : ""}`);
   put("#players", n ? S.players.map((p) => `<div class="prow" data-pl="${p.id}">${disc(p)}<span class="grow nm"><b>${nm(p)}</b>${unvan(p.un)}</span>${p.mine && !p.local ? '<span class="tag">Sen</span>' : ""}${p.local ? '<span class="tag">Telefonsuz</span>' : ""}${p.host ? '<span class="tag">Kurucu</span>' : ""}${!p.on ? '<span class="tag">Bağlı değil</span>' : ""}${h && !(p.mine && !p.local) ? `<button class="icon" data-do="remove" data-id="${p.id}" aria-label="${esc(p.name)} oyuncusunu çıkar">${I.x}</button>` : ""}</div>`).join("") : `<p class="mute">Linki gönder, katılanlar burada görünecek.</p>`);
   put("#addlocal", `<button class="btn full" data-do="invite" style="margin-bottom:8px">Arkadaş çağır</button>` + (!h ? "" : `<button class="btn ghost full" data-do="local">Telefonu olmayan birini ekle</button>`));
@@ -581,18 +586,26 @@ function lobby() {
     ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>`}
     <div class="set"><label class="lbl">Oda</label>${seg("hidden", [[false, "Ana sayfada görünsün"], [true, "Gizli"]])}</div>
     ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Kategoriler</label><div class="seg"><button data-do="cat" data-c="" aria-pressed="${!s.cats.length}" ${h ? "" : "disabled"}>Hepsi</button>${CATS.map((c) => `<button data-do="cat" data-c="${esc(c)}" aria-pressed="${s.cats.includes(c)}" ${h ? "" : "disabled"}>${esc(c)}</button>`).join("")}</div></div>`}`);
-  put("#foot", foot(h ? `<button class="btn main full" data-do="start" ${n < 2 ? "disabled" : ""}>${n < 2 ? "En az 2 oyuncu gerekli" : "Oyunu başlat"}</button>` : `<p class="center mute">Kurucunun oyunu başlatması bekleniyor.</p>`));
+  put("#foot", foot(h ? `<button class="btn main full" data-do="start" ${n < 2 || (s.mode === "kupa" && n !== 4 && n !== 8) ? "disabled" : ""}>${n < 2 ? "En az 2 oyuncu gerekli" : s.mode === "kupa" && n !== 4 && n !== 8 ? `Turnuva için ${n < 4 ? 4 - n : 8 - n} oyuncu daha` : "Oyunu başlat"}</button>` : `<p class="center mute">Kurucunun oyunu başlatması bekleniyor.</p>`));
 }
 /** Kurucunun bağlantısı koptuysa odadakilerden biri devralabilir. */
 const foot = (html) => (!S.host && !S.hostOnline && me() ? `<div class="stack"><p class="center mute sm">Oda kurucusu bağlı değil.</p><button class="btn full" data-do="claim">Kuruculuğu ben alayım</button></div>` : html);
 
 const hearts = (p) => `<span class="hearts" aria-label="${p.lives} can">${"♥".repeat(Math.max(0, p.lives))}<i>${"♥".repeat(Math.max(0, (S.settings.lives ?? 3) - Math.max(0, p.lives)))}</i></span>`;
 const teamName = (t) => (t ? "Turuncu takım" : "Mavi takım");
-function headLine() { const g = S.game; return g.tie ? "Eşitlik sorusu" : g.open ? `Soru ${g.round}` : `Soru ${g.round} / ${g.total}`; }
+function headLine() { const g = S.game; if (g.kupa) return `${kupaTur(g.kupa, g.kupa.tur)}, ${g.kupa.ek ? "ek soru" : `soru ${g.kupa.no} / 5`}`; return g.tie ? "Eşitlik sorusu" : g.open ? `Soru ${g.round}` : `Soru ${g.round} / ${g.total}`; }
 const isWide = () => matchMedia("(min-width:900px)").matches;
 const vs = (d) => (d ? `<div class="vs">${d.ids.map((id) => { const p = pl(id); return p ? `<div>${disc(p)}<b>${esc(p.name)}</b><span>${d.pts[id] ?? 0}</span></div>` : ""; }).join("<i>–</i>")}</div><p class="mute sm center">${d.final || S.settings.mode === "final" ? "Final. " : ""}${d.need} soru alan kazanır.</p>` : "");
+const kupaTur = (k, t) => ({ 1: "Final", 2: "Yarı final", 4: "Çeyrek final" })[k.n / 2 ** t] ?? `${t}. tur`;
+/** Turnuva tablosu: bütün turlar yan yana, süren eşleşmelerde anlık puan. */
+function kupaTablo(k) {
+  const turlar = [...k.eski, ...(k.eski.length < Math.log2(k.n) ? [k.es] : [])], son = (id) => { const t = k.yok[id]; return t ? `<small class="kop" data-t="${t}">bekleniyor</small>` : ""; };
+  const yer = (id, m) => { const p = id && pl(id); return `<div class="ky ${m?.k === id && id ? "gec" : m?.k ? "ele" : ""} ${p?.mine ? "ben" : ""}">${p ? `${disc(p)}<span>${esc(p.name)}${son(id)}</span><b>${m.pts[id]}</b>` : `<span class="mute">${id ? "Ayrıldı" : "Belli değil"}</span>`}</div>`; };
+  return `<h3>Turnuva tablosu</h3><div class="kupat">${Array.from({ length: Math.log2(k.n) }, (_, t) => `<div class="kt"><p class="cat">${kupaTur(k, t + 1)}</p>${Array.from({ length: k.n / 2 ** (t + 1) }, (_, i) => { const m = turlar[t]?.[i]; return `<div class="km ${m && !m.k ? "canli" : ""}">${m ? m.ids.map((id) => yer(id, m)).join("") : yer() + yer()}</div>`; }).join("")}</div>`).join("")}</div>`;
+}
 function board() {
   const g = S.game, l = S.players.filter((p) => p.score !== undefined).sort((a, b) => (g.elim ? a.out - b.out || b.lives - a.lives : 0) || b.score - a.score);
+  if (g.kupa) return kupaTablo(g.kupa);
   if (g.bracket) return `<h3>Turnuva, ${g.bracket.no}. tur</h3>${vs(g.duel)}<div class="plist">${l.sort((a, b) => a.out - b.out).map((p) => `<div class="prow ${p.out ? "gone" : ""}">${disc(p)}<b class="grow">${nm(p)}</b><span class="tag">${p.out ? "Elendi" : g.duel?.ids.includes(p.id) ? "Yarışıyor" : g.bracket.next.includes(p.id) ? "Üst turda" : "Bekliyor"}</span></div>`).join("")}</div>`;
   return `${g.duel ? vs(g.duel) : ""}<h3>Puan durumu</h3><div class="plist">${l.map((p) => `<div class="prow ${p.out ? "gone" : ""}">${disc(p)}<b class="grow">${nm(p)}${p.team !== undefined ? ` <span class="tag t${p.team}">${p.team ? "Turuncu" : "Mavi"}</span>` : ""}</b>${S.settings.mode === "hayatta" ? hearts(p) : p.out ? '<span class="tag">Elendi</span>' : `<span class="num">${p.score}</span>`}</div>`).join("")}</div>`;
 }
@@ -610,12 +623,16 @@ function question() {
   if (seq && (fresh || g.now[0] !== question.now)) { const n = $("#order .now"); if (n) $("#order").scrollTo({ left: n.offsetLeft - $("#order").clientWidth / 2 + 30, behavior: fresh ? "auto" : "smooth" }); }
   question.now = g.now[0];
   { const who = seq ? pl(g.now[0]) : me(), ef = who?.ef ?? "ef00"; if (ef === "ef00") { if (fxKey) stopFx(); $(".q").classList.remove("hasfx"); } else setFx($(".q"), ef, g.qid + ef); }
-  const id = g.now.find((x) => pl(x)?.mine), p = id && pl(id), act = $("#act"), key = g.qid + ":" + id;
+  const id = g.now.find((x) => pl(x)?.mine), p = id && pl(id), act = $("#act"), sec = g.blof?.sec, key = g.qid + ":" + id + (sec ? "k" : "");
   const multi = S.players.filter((x) => x.mine && g.turn.includes(x.id)).length > 1;
   if (p && multi && handed !== key) {
     act.dataset.key = "";
     put("#act", `<div class="card wait turn">${disc(p)}<h3>Sıra ${esc(p.name)} oyuncusunda</h3><p class="mute" style="margin:8px 0 18px">Cihazı ona ver. Diğerleri ekrana bakmasın.</p><button class="btn main full" data-do="hand" data-key="${key}">Hazırım</button></div>`);
   } else if (p) {
+    if (sec) {
+      if (act.dataset.key !== key) { act.dataset.key = key; last.delete(act); KOY = { i: -1, n: 1 }; act.innerHTML = `<form class="card stack turn" data-form="koy" data-id="${id}"><div class="row">${disc(p)}<h3>${p.local || multi ? esc(p.name) + ", hangisi doğru?" : "Hangisi doğru?"}</h3></div><p class="mute sm">En yakın bulduğun tahmine puan koy. Doğruysa kazanır, yanlışsa kaybedersin.</p><div class="secn">${sec.map((o, i) => `<button type="button" data-do="kosec" data-i="${i}" aria-pressed="false" ${o.benim.includes(id) ? "disabled" : ""}><b>${fmt(o.v, g.s)}</b>${o.benim.includes(id) ? "<small>Senin tahminin</small>" : ""}</button>`).join("")}</div><div class="seg two uc">${[1, 2, 3].map((n) => `<button type="button" data-do="kon" data-n="${n}" aria-pressed="${n === 1}">${n} puan</button>`).join("")}</div><button class="btn main full" type="submit" disabled>Bir tahmin seç</button></form>`; }
+      return bitir();
+    }
     if (act.dataset.key !== key) {
       act.dataset.key = key; last.delete(act);
       act.innerHTML = `<form class="card stack turn" data-form="guess" data-id="${id}"><div class="row">${disc(p)}<h3>${p.local || multi ? esc(p.name) + ", tahminin?" : seq ? "Sıra sende" : "Tahminin ne?"}</h3></div>
@@ -629,13 +646,17 @@ function question() {
     act.dataset.key = "";
     const cur = pl(g.now[0]), mineIn = S.players.some((x) => x.mine && g.locked.includes(x.id)), out = me()?.out || (me() && !g.turn.includes(me().id));
     const left = g.now.length;
-    put("#act", `<div class="card wait">${seq && cur ? disc(cur) + `<h3>${esc(cur.name)} düşünüyor</h3>` : `<h3>${left} kişi daha cevaplayacak</h3>`}<p class="mute" style="margin-top:8px">${mineIn ? "Cevabın kilitli. Herkes bitirince açıklanacak." : g.tie && out ? "Birincilik için eşit kalanlar yarışıyor." : out ? "Elendin, izlemeye devam edebilirsin." : !me() ? "İzleyicisin. Cevaplar herkes bitirince açıklanacak." : "Sıran gelince bu ekranda cevap kutusu açılacak."}</p></div>`);
+    put("#act", `<div class="card wait">${seq && cur ? disc(cur) + `<h3>${esc(cur.name)} düşünüyor</h3>` : `<h3>${left} kişi daha ${sec ? "puan koyacak" : "cevaplayacak"}</h3>`}<p class="mute" style="margin-top:8px">${mineIn ? sec ? "Puanını koydun. Herkes bitirince açıklanacak." : "Cevabın kilitli. Herkes bitirince açıklanacak." : g.kupa && out ? (me()?.out ? "Elendin. Turnuvayı buradan izleyebilirsin." : "Eşleşmen bitti, sıradaki turu bekliyorsun.") : g.tie && out ? "Birincilik için eşit kalanlar yarışıyor." : out ? "Elendin, izlemeye devam edebilirsin." : !me() ? "İzleyicisin. Cevaplar herkes bitirince açıklanacak." : "Sıran gelince bu ekranda cevap kutusu açılacak."}</p></div>`);
   }
+  bitir();
+  function bitir() {
   const others = g.now.some((x) => !pl(x)?.mine);
   $("#app").classList.toggle("ispaused", g.paused);
-  put("#foot", g.paused ? foot(S.host ? '<button class="btn main full" data-do="pause">Devam et</button>' : '<p class="center mute">Oyun duraklatıldı.</p>') : foot(S.host && others ? `<button class="btn ghost full" data-do="skip">${seq ? `${esc(pl(g.now[0])?.name ?? "")} oyuncusunu geç` : "Beklemeden cevabı aç"}</button>` : ""));
+  put("#foot", g.paused ? foot(S.host ? '<button class="btn main full" data-do="pause">Devam et</button>' : '<p class="center mute">Oyun duraklatıldı.</p>') : foot(S.host && others ? `<button class="btn ghost full" data-do="skip">${seq ? `${esc(pl(g.now[0])?.name ?? "")} oyuncusunu geç` : g.blof && !sec ? "Beklemeden tahminleri aç" : "Beklemeden cevabı aç"}</button>` : ""));
   tick();
+  }
 }
+let KOY = { i: -1, n: 1 };
 
 /** Ödül ve jokerler: yalnızca sahibinin ekranında görünür. */
 function tools(p, g) {
@@ -646,6 +667,7 @@ function tools(p, g) {
 document.addEventListener("toggle", (e) => { if (e.target.matches?.(".bag")) tools.open = e.target.open; }, true);
 
 function tick() {
+  for (const e of document.querySelectorAll(".kop")) e.textContent = `${Math.max(0, Math.ceil((Number(e.dataset.t) - Date.now() - offset) / 1000))} sn bekleniyor`;
   const g = S?.game, c = $("#clock"); if (!c || S.phase !== "question") return;
   const b = $("#bar");
   if (!g.deadline) { c.textContent = g.paused ? "Durdu" : ""; b.style.visibility = "hidden"; return; }
@@ -671,12 +693,12 @@ function reveal() {
   mount("r" + g.qid, `${top()}
   <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button>${qimg(g, true)}<p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}${/^[0-9a-f]{8}$/.test(g.qid) || g.img ? `<button class="link" data-do="hata" data-q="${esc(g.qid)}">Bu soru hatalı</button>` : ""}</section>
   <div class="stack"><div id="teams"></div><section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, wide);
-  put("#teams", S.players.some((p) => p.team !== undefined) ? teamsBox() : r.duel ? `<section class="card">${vs(r.duel)}</section>` : "");
+  put("#teams", S.players.some((p) => p.team !== undefined) ? teamsBox() : r.duel ? `<section class="card">${vs(r.duel)}</section>` : g.kupa ? `<section class="card stack">${kupaTablo(g.kupa)}</section>` : "");
   put("#rows", r.rows.map((x) => {
     const p = pl(x.id); if (!p) return "";
     const off = x.d === null ? "Cevap vermedi" : `${fmt(x.g, g.s)}${x.d === 0 ? ", tam isabet" : `, ${fmt(x.d)} ${x.g < r.a ? "eksik" : "fazla"}`}`;
-    const pts = g.tie ? "" : `<div class="pts ${x.pts > 0 ? "up" : x.pts < 0 ? "dn" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}<small>${r.duel ? (x.fast ? "Hızlı" : "") : g.elim ? (x.out ? "Elendi" : S.settings.mode === "hayatta" ? hearts(p) : p.score + " puan") : p.score + " puan"}</small></div>`;
-    return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${nm(p)}</b><span class="g">${off}</span></div>${pts || (x.d !== null && x.d === r.rows[0].d ? '<div class="pts up">En yakın</div>' : "<div></div>")}</div>`;
+    const pts = g.tie ? "" : `<div class="pts ${x.pts > 0 ? "up" : x.pts < 0 ? "dn" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}<small>${r.duel ? (x.fast ? "Hızlı" : "") : g.kupa ? "" : g.elim ? (x.out ? "Elendi" : S.settings.mode === "hayatta" ? hearts(p) : p.score + " puan") : p.score + " puan"}</small></div>`;
+    return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${nm(p)}</b><span class="g">${off}</span>${x.koy ? `<span class="g ${x.koy.ok ? "dogru" : "yanlis"}">${fmt(x.koy.v, g.s)} tahminine ${x.koy.n} puan koydu, ${x.koy.ok ? "kazandı" : "kaybetti"}</span>` : ""}</div>${pts || (x.d !== null && x.d === r.rows[0].d ? '<div class="pts up">En yakın</div>' : "<div></div>")}</div>`;
   }).join(""));
   const aliveN = S.players.filter((p) => p.score !== undefined && !p.out).length, end = (r.last && S.settings.mode !== "final") || (g.elim && aliveN <= 1);
   put("#foot", foot(S.host ? `<button class="btn main full" data-do="next">${end ? "Sonucu göster" : g.tie ? "Devam et" : "Sonraki soru"}</button>` : `<p class="center mute">Kurucu sıradaki soruyu açacak.</p>`));
@@ -727,6 +749,8 @@ function installBox() {
 
 /* ---------- olaylar ---------- */
 const DO = {
+  kosec(b) { KOY.i = Number(b.dataset.i); document.querySelectorAll(".secn button").forEach((x) => x.setAttribute("aria-pressed", x === b)); const s = $("form[data-form=koy] [type=submit]"); s.disabled = false; s.textContent = `${KOY.n} puan koy`; },
+  kon(b) { KOY.n = Number(b.dataset.n); document.querySelectorAll(".uc button").forEach((x) => x.setAttribute("aria-pressed", x === b)); const s = $("form[data-form=koy] [type=submit]"); if (!s.disabled) s.textContent = `${KOY.n} puan koy`; },
   async create(b) {
     b.disabled = true;
     try {
@@ -800,7 +824,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   async title(b) { if (await act("/unvan", { item: b.dataset.t })) drawPage(); },
   async fadd(b) { b.disabled = true; const d = await friendsCall({ act: "ekle", pid: b.dataset.pid }); if (d?.msg) { toast(d.msg); b.textContent = "Gönderildi"; } else b.disabled = false; },
   async fact(b) { const { a, pid } = b.dataset, go = async () => { const d = await friendsCall({ act: a, pid }); if (d && a === "kabul") toast("Artık arkadaşsınız."); }; if (a === "sil") return confirmBox("Arkadaşlıktan çıkar", "Listenizden karşılıklı silinirsiniz.", "Çıkar", go); if (a === "engelle") return confirmBox("Engelle", "Bu oyuncu sana istek ve davet gönderemez.", "Engelle", go); go(); },
-  fmenu(b) { const f = FR.list.find((x) => x.pid === b.dataset.pid); if (f) open(`<div class="stack center">${disc(f, "huge")}<h3>${nm(f)}</h3>${unvan(f.un)}<button class="btn main full" data-do="karne" data-pid="${f.pid}">Karnemiz</button><button class="btn full" data-do="fact" data-a="sil" data-pid="${f.pid}">Arkadaşlıktan çıkar</button><button class="btn full" data-do="fact" data-a="engelle" data-pid="${f.pid}">Engelle</button><button class="btn ghost full" data-do="close">Kapat</button></div>`); },
+  fmenu(b) { const f = FR.list.find((x) => x.pid === b.dataset.pid); if (f) open(`<div class="stack center">${disc(f, "huge")}<h3>${nm(f)}</h3>${unvan(f.un)}<button class="btn main full" data-do="karne" data-pid="${f.pid}">Karnemiz</button><button class="btn full" data-do="dmeydan" data-pid="${f.pid}">Düelloya çağır</button><button class="btn full" data-do="fact" data-a="sil" data-pid="${f.pid}">Arkadaşlıktan çıkar</button><button class="btn full" data-do="fact" data-a="engelle" data-pid="${f.pid}">Engelle</button><button class="btn ghost full" data-do="close">Kapat</button></div>`); },
   async karne(b) { const f = FR.list.find((x) => x.pid === b.dataset.pid); if (!f) return; const d = await friendsCall({ act: "karne", pid: f.pid }); if (d?.karne) karneBox(f, d.karne); },
   async claim2(b) { b.disabled = true; b.textContent = "Alınıyor…"; const d = await act("/odul", { ne: b.dataset.k }); if (d?.odul) { chime(); goldFly(d.odul); } if (screen === "home") { last.delete($("#gun")); put("#gun", dailyHtml()); const g = $("#mygold"); if (g && ME) g.innerHTML = coin(ME.gold); } if (!d) loadMe(); },
   async pushon(b) {
@@ -847,7 +871,7 @@ const X = {
   $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, yeniSayfa() { drawPage.temiz = true; drawPage(); }, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx,
   close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
-for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
 PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {
@@ -860,6 +884,7 @@ document.addEventListener("submit", (e) => {
   if (f.dataset.form === "own") { const q = $("#oq").value.trim(), a = parseNum($("#oa").value), own = store.get("own", []); if (q.length < 6) return toast("Soruyu biraz daha açık yaz."); if (a === null) return toast("Cevap bir sayı olmalı."); if (own.some((x) => x.q.toLocaleLowerCase("tr-TR") === q.toLocaleLowerCase("tr-TR"))) return toast("Bu soru zaten ekli."); if (own.length >= 200) return toast("En fazla 200 soru ekleyebilirsin."); own.unshift({ q, a }); store.set("own", own); sentCustom = false; drawPage.temiz = true; drawPage(); toast("Soru eklendi."); }
   if (f.dataset.form === "points") { const v = [...f.querySelectorAll("input")].map((x) => Number(x.value)); if (v.some((x) => !Number.isInteger(x) || x < 0 || x > 1000)) return toast("Puanlar 0 ile 1000 arasında tam sayı olmalı."); if (send({ t: "settings", s: { points: v } })) toast("Puanlar kaydedildi."); }
   if (f.dataset.form === "move") { act("/getir", { code: $("#mv").value.trim() }).then((d) => { if (!d) return; token = d.token; store.set("token", token); dlg.close(); if (code) connect(); loadMe(); if (pushOn()) pushJoin().catch(() => {}); toast("Hesabın bu cihaza geldi."); }); }
+  if (f.dataset.form === "koy" && KOY.i >= 0) { const b = $("[type=submit]", f); b.disabled = true; if (!send({ t: "koy", id: f.dataset.id, i: KOY.i, n: KOY.n })) b.disabled = false; else play("lock"); }
   if (f.dataset.form === "guess" && !pending) {
     const v = parseNum($("#g").value); if (v === null) return toast("Sadece sayı yaz. Örnek: 1453 ya da 8,3");
     if (send({ t: "guess", id: f.dataset.id, v })) { pending = { id: f.dataset.id, qid: S.game.qid }; $("#g").blur(); render(); }
@@ -896,6 +921,7 @@ if ("serviceWorker" in navigator) {
     const o = String(u ?? "").match(/^\/o\/([A-Z]{4})$/); if (!u) return;
     const go = () => { if (dlg.open) dlg.close(); friendsCall({ act: "gordu" }); if (code) ws?.close(); enter(o[1]); };
     if (o && o[1] !== code) return S && S.phase !== "lobby" && me() ? confirmBox("Davete git", "Süren maçından ayrılıp arkadaşının odasına geçersin.", "Odaya geç", go) : go();
+    if (/^\/s\/[a-z]+$/.test(u) && PAGES[u.slice(3)] && !(S && S.phase !== "lobby")) { if (dlg.open) dlg.close(); return openPage(u.slice(3)); }
     if (u === "/arkadas" && !(S && S.phase !== "lobby")) openPage("arkadas");
   });
   if (pushOn() && Date.now() - store.get("pushAt", 0) > 864e5) pushJoin().catch(() => {});

@@ -47,3 +47,6 @@ export function yakinlik(v, a, s) {
 
 /* ---------- soru paketleri ---------- */
 export const PAKET_MIN = 5, PAKET_MAX = 50, PAKET_SAYI = 20, RENKLER = ["mor", "mavi", "deniz", "yesil", "sari", "turuncu", "kirmizi", "pembe"];
+
+/* ---------- düello, turnuva, blöf ---------- */
+export const DUELLO_GOLD = 30, DUELLO_GUN = 3, DUELLO_SURE = 864e5, KUPA_GOLD = { 4: [100], 8: [200, 75] }, KUPA_BEKLE = 60_000, BLOF_BAS = 10, BLOF_KOY = [1, 2, 3];

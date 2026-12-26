@@ -1,4 +1,5 @@
 // Hesap sunucusunu gerçek SQLite üzerinde, saati ileri alarak dener. Ağ kullanmaz.
+import BANK from "../src/questions.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
@@ -151,4 +152,17 @@ test("soru paketi: sınırlar, yalnız sahibine, linkle kopya, paketi bilen bulu
   assert.deepEqual(a.paket(B).list, []); assert.equal(a.paketAl(B, p.id), null); assert.ok(a.paket(B, { act: "kaydet", id: p.id, ad: "Çalıntı", qs: qs(5) }).error); a.paket(B, { act: "sil", id: p.id }); assert.equal(a.paket(A).list.length, 1);
   const b = a.paket(B, { act: "bak", link: p.link }); assert.equal(b.paket.n, 50); assert.ok(!JSON.stringify(b).includes("numaralı")); const [k] = a.paket(B, { act: "al", link: p.link }).list; assert.ok(k.alinan && k.link !== p.link); assert.ok(a.paket(B, { act: "al", link: k.link }).error);
   assert.deepEqual(a.paketBilen(p.id, [A, B, C]), [A, B]); a.paket(A, { act: "sil", id: p.id }); assert.equal(a.paket(B).list.length, 1); assert.equal(a.paketAl(B, k.id).qs[0].s, "ozel");
+});
+
+test("düello: gizli, ödül günde 3, süre dolarsa ödül yok, karnede ayrı", () => {
+  const { a } = make(), T0 = T; for (const [k, n] of [[A, "A"], [B, "B"], [C, "C"]]) a.ensure(k, n); dost(a, A, B); const pa = a.me(A).pid, pb = a.me(B).pid, ga = a.me(A).gold, gb = a.me(B).gold;
+  assert.ok(a.duello(A, { act: "meydan", pid: a.me(C).pid }).error); const oyna = (iyi) => {
+    const d = a.duello(A, { act: "meydan", pid: pb }).d; assert.ok(d.soru && !JSON.stringify(d).includes('"a":')); const qs = JSON.parse(a.q("SELECT qs FROM duello WHERE id=?", d.id)[0].qs), cv = (i) => BANK.find((q) => q.i === qs[i]).a; let x;
+    for (let i = 0; i < 5; i++) x = a.duello(A, { act: "cevap", id: d.id, i, v: iyi ? cv(i) : -5 }); assert.ok(!x.d.bitti && x.d.p === undefined); const y = a.duello(B, { id: d.id }); assert.ok(y.d.oBitti && y.d.p === undefined && y.d.po === undefined && !y.d.cevap); assert.equal(a.me(B).duello.sira.length, 1);
+    for (let i = 0; i < 5; i++) x = a.duello(B, { act: "cevap", id: d.id, i, v: iyi ? -5 : cv(i) }); a.duello(B, { act: "cevap", id: d.id, i: 4, v: 3 }); return x;
+  };
+  let x = oyna(true); assert.equal(x.d.sonuc, "o"); assert.equal(x.d.po, 50); assert.equal(x.d.cevap.length, 5); assert.equal(a.me(A).gold, ga + 30); assert.equal(a.me(A).duello.yeni.length, 1); a.duello(A, { id: x.d.id }); assert.equal(a.me(A).duello.yeni.length, 0);
+  oyna(false); oyna(true); oyna(true); assert.equal(a.me(A).gold, ga + 60); assert.equal(a.me(B).gold, gb + 30); assert.deepEqual(a.friends(A, { act: "karne", pid: pb }).karne.duello, { ben: 3, o: 1, es: 0 }); assert.equal(a.friends(A, { act: "karne", pid: pb }).karne.n, 0);
+  const d = a.duello(A, { act: "meydan", pid: pb }).d; assert.ok(a.duello(B, { act: "meydan", pid: pa }).error); T += 864e5 + 1; assert.equal(a.duello(B, { act: "cevap", id: d.id, i: 0, v: 1 }).d.sonuc, "sure"); assert.equal(a.me(B).gold, gb + 30); assert.ok(a.duello(C, { id: d.id }).error);
+  const e = a.duello(A, { act: "meydan", pid: pb }).d; a.duello(B, { act: "red", id: e.id }); assert.equal(a.duello(A).list.find((l) => l.id === e.id).sonuc, "red"); T = T0;
 });
