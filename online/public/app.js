@@ -58,7 +58,7 @@ export function parseNum(raw) {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : null;
 }
 const PLAIN = new Set(["yil", "telefon", "plaka", "alankodu", "ilharita"]);
-const fmt = (n, style) => n.toLocaleString("tr-TR", { maximumFractionDigits: 3, useGrouping: !PLAIN.has(style) });
+const fmt = (n, style) => n.toLocaleString("tr-TR", { maximumFractionDigits: 3, useGrouping: !PLAIN.has(style) && !/yil$/.test(style) });
 
 let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600); }

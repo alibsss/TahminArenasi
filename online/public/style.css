@@ -226,5 +226,5 @@ button.nm{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text
 .duo{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}.duo>b{font:400 24px/1 "Paytone",sans-serif}.duo span{font-size:14px;opacity:.85}.duo i{display:block;height:10px;margin-top:5px;border-radius:6px;background:linear-gradient(90deg,#2ee6d0 calc(var(--a) - 1px),transparent calc(var(--a) - 1px) calc(var(--a) + 1px),#ff7d9c calc(var(--a) + 1px))}
 .kmac{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff1f}.kmac .tag{justify-self:end}.tag.no{background:#ff6b8133;color:#ff9fb0}[data-theme=light] .tag.no{color:#a01836}[data-theme=light] .kmac{border-color:#2a2f6e2b}
 .claim .coin{color:#0c1130}.gun>.row h3,.gun>.row .sm{white-space:nowrap}.kmac .tag{padding:3px 10px;font-size:13px;min-height:0}.info+.info,.newtitle+.info{margin-top:8px}.item .pic.sv .disc{transform:scale(.84)}
-@media (max-width:359px){.goldbtn b{display:none}.task{gap:8px;padding:10px}.days small{font-size:10px}}
+@media (max-width:359px){.goldbtn b{display:none}.parade{transform:scale(.86)}.task{gap:8px;padding:10px}.days small{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.gfly,.lvup .lv,.gun .claim{animation:none}}

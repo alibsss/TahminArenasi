@@ -8,7 +8,7 @@ import json, sys, re, hashlib, random, math, pathlib
 import numpy as np, cv2, cairosvg
 root = pathlib.Path(__file__).resolve().parent.parent; V = json.load(open(sys.argv[1])); PK = pathlib.Path(sys.argv[2]); DRAW = "--resimsiz" not in sys.argv
 OUT = root / "public/kozmetik/resim"; OUT.mkdir(parents=True, exist_ok=True)
-F = root / "src/questions.json"; bank = [x for x in json.loads(F.read_text("utf-8")) if not x.get("ek")]
+F = root / "src/questions.json"; bank = [x for x in json.loads(F.read_text("utf-8")) if x.get("ek") != 1]
 key = lambda q: re.sub(r"\W", "", q.lower()); seen = {key(x["q"]) for x in bank}; R = random.Random(2026); n0 = len(bank)
 def add(c, q, a, s, img=None, ad=None, tag=""):
     k = key(q) + tag

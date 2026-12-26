@@ -462,7 +462,7 @@ export function spin(r, tok, rng) {
 }
 export function hintRange(q, strong) {
   const a = q.a, abs = Math.abs(a), d = Math.max(1, Math.floor(Math.log10(abs || 1)) + 1);
-  const step = q.s === "yil" ? (strong ? 10 : 100) : d === 1 ? (strong ? 5 : 10) : (strong ? 1 : 5) * 10 ** (d - 1);
+  const step = /yil$/.test(q.s) ? (strong ? 10 : 100) : d === 1 ? (strong ? 5 : 10) : (strong ? 1 : 5) * 10 ** (d - 1);
   const low = Math.floor(a / step) * step;
   return [low, low + step];
 }

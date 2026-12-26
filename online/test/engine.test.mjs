@@ -179,3 +179,9 @@ test("resimli soruda dosya var ve cevap görünümde yok", async () => {
   for (const q of BANK.filter((q) => q.img)) assert.ok(existsSync(new URL(`../public/kozmetik/resim/${q.i}.webp`, import.meta.url)), q.i);
   const x = setup(2, { rounds: 5 }); x.go(); const v = E.view(x.r, "T0", BY, new Set(["T0"]), 0).game; assert.ok(v.img); assert.equal(v.a, undefined); assert.equal(v.reveal, undefined);
 });
+test("yeni konular: en az 75 soru, kaynaklı, tek konuda da aynı kalıp art arda gelmez", () => {
+  for (const c of ["Futbol", "Yemek", "Sinema", "Uzay"]) {
+    const l = BANK.filter((q) => q.c === c && q.ek === 2); assert.ok(l.length >= 75, c); assert.ok(l.every((q) => q.k?.length > 5));
+    for (let k = 0; k < 40; k++) { const qs = E.pickQuestions(BANK.filter((q) => q.c === c), 20, seeded(k)); qs.forEach((q, i) => assert.ok(!qs.slice(Math.max(0, i - 5), i).some((x) => x.s === q.s), `${c} ${k} ${i}`)); }
+  }
+});
