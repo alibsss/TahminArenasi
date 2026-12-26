@@ -1,6 +1,6 @@
 import { ITEMS } from "../public/catalog.js";
 import { OZEL_GOREV, OZEL_HEP, ozelAcik } from "../public/ozel.js";
-import { CARK, CARK_XP } from "../public/ilerleme.js";
+import { CARK, carkOdul } from "../public/ilerleme.js";
 
 /** Özel gün görevleri ve şampiyon çarkının hesaba yazılan ödülleri. */
 export const Ozel = (B) => class extends B {
@@ -20,16 +20,18 @@ export const Ozel = (B) => class extends B {
   meEk(k, a) { return { ...super.meEk(k, a), ...(k.includes("|") ? {} : { ozel: this.ozelDurum(k) }) }; }
   /** Çark ödülü bir kez yazılır. Dönen değer ekranda gösterilecek ayrıntıdır: kazanılan eşya ya da ikinci ödül. */
   addReward(g, k, j) {
-    const c = CARK.find((x) => x.k === j); if (!c?.t) return super.addReward(g, k, j);
+    const c = carkOdul(j); if (!c?.t) return super.addReward(g, k, j);
     return this.ctx.storage.transactionSync(() => {
       if (!this.once("cark:" + g)) return null; const rast = (l) => l[crypto.getRandomValues(new Uint32Array(1))[0] % l.length];
       if (c.t === "altin") { this.pay(k, c.v); return null; }
-      if (c.t === "xp") { if (!k.includes("|")) this.addXp(k, CARK_XP); return null; }
+      if (c.t === "xp") { if (!k.includes("|")) this.addXp(k, c.v); return null; }
       if (c.t === "cift") { const l = CARK.filter((x) => !x.t && x.k !== "ceza"), a = rast(l), b = rast(l.filter((x) => x !== a)); super.addReward(g + ":1", k, a.k); super.addReward(g + ":2", k, b.k); return { cift: [a.k, b.k] }; }
       const own = JSON.parse(this.row(k).owned), l = ITEMS.filter((i) => ["av", "fr", "ef", "dn"].includes(i.kind) && i.price > 0 && i.price <= 600 && !i.until && !i.ozel && !own.includes(i.id)); if (!l.length) { this.pay(k, 250); return { altin: 250 }; }
       const it = rast(l); this.sql.exec("UPDATE acc SET owned=? WHERE k=?", JSON.stringify([...own, it.id]), k); this.achieve(k); return { esya: it.id };
     });
   }
+  /** İkinci ya da üçüncünün çarkından çıkanın aynısı birinciye de yazılır. Çift ödülde aynı iki joker verilir. */
+  carkKopya(g, k, j, ek) { if (!k || j === "ceza") return; if (ek?.cift) ek.cift.forEach((x, i) => super.addReward(`${g}:${i}`, k, x)); else this.addReward(g, k, j); }
   mergeEk(from, to, a, b) {
     super.mergeEk(from, to, a, b);
     // Ödül iki hesapta ayrı ayrı alınamasın: alınanlar birleşir, ilerleme toplanır.

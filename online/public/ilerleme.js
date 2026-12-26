@@ -58,11 +58,20 @@ export const KULUP_SV = 5, KULUP_FIYAT = 200, KULUP_UYE = 20, KULUP_ODUL = 50;
 export const AMBLEM = { kalkan: "Kalkan", aslan: "Aslan", kartal: "Kartal", kurt: "Kurt", ejderha: "Ejderha", kaplan: "Kaplan", yildiz: "Yıldız", alev: "Alev", simsek: "Şimşek", tac: "Taç", elmas: "Elmas", roket: "Roket" };
 
 /* ---------- şampiyon çarkı ---------- */
-export const CARK_XP = 40;
 /** k: ödül, y: çarktaki yazı, d: açıklama, a: ağırlık (büyük sayı daha sık), t: hesaba yazılan ödül türü. t'siz olanlar çantaya giren jokerlerdir. */
 export const CARK = [
   { k: "g100", y: "100 ALTIN", d: "100 altın hesabına eklendi.", a: 11, t: "altin", v: 100 }, { k: "p2", y: "+2 PUAN", a: 7 }, { k: "esya", y: "SÜRPRİZ", d: "Marketten sende olmayan bir ürün kazandın.", a: 2, t: "esya" }, { k: "ipucu", y: "İPUCU", a: 7 }, { k: "ceza", y: "-5 PUAN", a: 3 },
-  { k: "g250", y: "250 ALTIN", d: "250 altın hesabına eklendi.", a: 7, t: "altin", v: 250 }, { k: "x2", y: "X2 PUAN", a: 6 }, { k: "xp", y: "SEVİYE +40", d: "40 seviye puanı kazandın.", a: 9, t: "xp" }, { k: "r3", y: "RAKİP -3", a: 6 },
+  { k: "g250", y: "250 ALTIN", d: "250 altın hesabına eklendi.", a: 7, t: "altin", v: 250 }, { k: "x2", y: "X2 PUAN", a: 6 }, { k: "xp", y: "SEVİYE +40", d: "40 seviye puanı kazandın.", a: 9, t: "xp", v: 40 }, { k: "r3", y: "RAKİP -3", a: 6 },
   { k: "g1000", y: "1.000 ALTIN", d: "Büyük ödül! 1.000 altın hesabına eklendi.", a: 0.6, t: "altin", v: 1000 }, { k: "soru", y: "SORU DEĞİŞTİR", a: 6 }, { k: "p5", y: "+5 PUAN", a: 6 }, { k: "cift", y: "ÇİFT ÖDÜL", d: "İki ödül birden kazandın.", a: 5, t: "cift" }, { k: "guclu", y: "GÜÇLÜ İPUCU", a: 5 },
   { k: "g500", y: "500 ALTIN", d: "500 altın hesabına eklendi.", a: 3, t: "altin", v: 500 }, { k: "al", y: "TRANSFER", a: 6 }, { k: "casus", y: "CASUS", a: 5 }, { k: "r2", y: "RAKİP -2", a: 6 },
 ];
+/** İkinci ve üçüncünün çarkları: aynı düzen, sırayla daha küçük ödüller. */
+export const CARK2 = [
+  { k: "g50", y: "50 ALTIN", d: "50 altın hesabına eklendi.", a: 11, t: "altin", v: 50 }, { k: "p2", y: "+2 PUAN", a: 7 }, { k: "xp25", y: "SEVİYE +25", d: "25 seviye puanı kazandın.", a: 9, t: "xp", v: 25 }, { k: "ipucu", y: "İPUCU", a: 7 }, { k: "ceza", y: "-5 PUAN", a: 3 }, { k: "g100", y: "100 ALTIN", d: "100 altın hesabına eklendi.", a: 7, t: "altin", v: 100 }, { k: "r2", y: "RAKİP -2", a: 6 }, { k: "casus", y: "CASUS", a: 5 }, { k: "g500", y: "500 ALTIN", d: "500 altın hesabına eklendi.", a: 0.6, t: "altin", v: 500 }, { k: "soru", y: "SORU DEĞİŞTİR", a: 6 }, { k: "p5", y: "+5 PUAN", a: 5 }, { k: "cift", y: "ÇİFT ÖDÜL", d: "İki ödül birden kazandın.", a: 3, t: "cift" }, { k: "g250", y: "250 ALTIN", d: "250 altın hesabına eklendi.", a: 3, t: "altin", v: 250 }, { k: "x2", y: "X2 PUAN", a: 4 }, { k: "al", y: "TRANSFER", a: 5 },
+];
+export const CARK3 = [
+  { k: "g25", y: "25 ALTIN", d: "25 altın hesabına eklendi.", a: 11, t: "altin", v: 25 }, { k: "p2", y: "+2 PUAN", a: 8 }, { k: "xp15", y: "SEVİYE +15", d: "15 seviye puanı kazandın.", a: 9, t: "xp", v: 15 }, { k: "ipucu", y: "İPUCU", a: 7 }, { k: "ceza", y: "-5 PUAN", a: 3 }, { k: "g50", y: "50 ALTIN", d: "50 altın hesabına eklendi.", a: 7, t: "altin", v: 50 }, { k: "r2", y: "RAKİP -2", a: 7 }, { k: "soru", y: "SORU DEĞİŞTİR", a: 6 }, { k: "g250", y: "250 ALTIN", d: "250 altın hesabına eklendi.", a: 0.6, t: "altin", v: 250 }, { k: "casus", y: "CASUS", a: 4 }, { k: "g100", y: "100 ALTIN", d: "100 altın hesabına eklendi.", a: 3, t: "altin", v: 100 }, { k: "al", y: "TRANSFER", a: 5 },
+];
+/** Bitiriş sırasına göre çark: CARKLAR[1] birincinin. Aynı anahtar her çarkta aynı ödüldür. */
+export const CARKLAR = { 1: CARK, 2: CARK2, 3: CARK3 };
+export const carkOdul = (k) => [...CARK, ...CARK2, ...CARK3].find((c) => c.k === k);

@@ -207,3 +207,9 @@ test("jokerler satılmaz; günün sorusunda ve düelloda boş cevap 0 puandır",
   const pa = a.me(A).pid ?? a.row(A).pid, pb = a.row(B).pid; a.sql.exec("INSERT INTO friend VALUES(?,?,'dost',1)", pa, pb); let d = a.duello(A, { act: "meydan", pid: pb }).d;
   for (let i = 0; i < 5; i++) a.duello(A, { act: "cevap", id: d.id, i, v: null }); for (let i = 0; i < 5; i++) d = a.duello(B, { act: "cevap", id: d.id, i, v: i === 2 ? 1 : null }).d; assert.equal(d.sonuc, "ben"); assert.equal(d.po, 0);
 });
+test("birinci, ikinci ve üçüncünün kazandığını da bir kez alır", () => {
+  const { a } = make(); a.ensure(A, "A"); a.ensure(B, "B"); const ga = a.me(A).gold, gb = a.me(B).gold;
+  for (let i = 0; i < 2; i++) { a.addReward("m:b", B, "g50"); a.carkKopya("m:k:b", A, "g50", null); } assert.equal(a.me(B).gold, gb + 50); assert.equal(a.me(A).gold, ga + 50);
+  const e = a.addReward("n:b", B, "cift"); a.carkKopya("n:k:b", A, "cift", e); a.carkKopya("n:k:b", A, "cift", e); assert.deepEqual(a.me(A).rewards, e.cift); assert.deepEqual(a.me(B).rewards, e.cift);
+  a.carkKopya("o:k:b", A, "ceza", null); assert.ok(!a.me(A).rewards.includes("ceza")); const x = a.xp(A); a.carkKopya("p:k:b", A, "xp15", null); assert.equal(a.xp(A), x + 15); a.carkKopya("q:k:b", A, "ipucu", null); assert.equal(a.me(A).rewards.length, 3);
+});

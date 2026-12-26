@@ -275,3 +275,7 @@ button.nm{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text
 :is(.arkk,.arki) .btn{width:auto;flex:none;min-height:46px;padding:9px 18px}.yan{display:flex;flex:none}.yan .disc{margin:0 0 0 -12px!important}.yan .disc:first-child{margin-left:0!important}
 .btn.ekle{width:auto;min-height:40px;padding:7px 14px;font-size:15px}.res .btn.ekle{margin-top:7px}.arkd{display:block;font-size:13px;color:var(--mute)}.arkd.go{color:var(--teal)}
 html,body{overscroll-behavior-y:contain}
+
+/* 3.3: ilk üçün çarkları */
+.ckl{display:grid;gap:8px;text-align:left}.ck{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:14px;border:2px solid #ffffff1f;background:#0c113066;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}.ck[aria-pressed=true]{border-color:var(--teal)}.ck .grow{min-width:0}.ck b,.ck .mute{display:block}
+.ck i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#2a1a02;background:#ffca4b}.ck.s2 i{background:#c9d3e8}.ck.s3 i{background:#d98a4e}.ckk{margin:0}[data-theme=light] .ck{background:#fff;border-color:#0002}[data-theme=light] .ck[aria-pressed=true]{border-color:#0c8f84}

@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import BANK from "./questions.json";
 import * as E from "./engine.js";
 import { REACTIONS } from "../public/catalog.js";
-import { trDay } from "../public/ilerleme.js";
+import { trDay, carkOdul } from "../public/ilerleme.js";
 export { Arena } from "./arena.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
@@ -213,11 +213,15 @@ export class Room extends DurableObject {
     const p = id ? await this.arena.paketAl(accKey(tok, ""), String(id)) : null; if (id && !p) throw new E.GameError("Bu paket artık yok.");
     E.setPaket(this.r, tok, p);
   }
-  async spin(tok) {
+  /** Oyuncu çeviremeden yeni oyuna geçildiyse ödülünü ona söyler. */
+  carkHaber(w) { const p = this.r.players.find((p) => p.id === w.id), ad = carkOdul(w.prize)?.y; if (p && ad) for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a?.t === p.owner && !a.tv) this.send(ws, { t: "err", m: `${p.name} için çark kendiliğinden çevrildi: ${ad}` }); } }
+  async spin(tok, id) {
     // Altın ve eşya dilimleri yalnızca en az iki ayrı hesabın oynadığı maçta çıkar.
-    const s = E.spin(this.r, tok, rng, new Set(Object.values(this.r.game.accs).filter((k) => k && !k.includes("|"))).size >= 2);
-    const ek = await this.arena.addReward(this.r.game.gid, s.acc, s.prize); if (ek && typeof ek === "object") this.r.game.wheel.ek = ek;
-    await this.sync(this.r.players.filter((p) => p.id === s.id));
+    const s = E.spin(this.r, tok, rng, new Set(Object.values(this.r.game.accs).filter((k) => k && !k.includes("|"))).size >= 2, id);
+    const gid = this.r.game.gid, ek = await this.arena.addReward(s.sira === 1 ? gid : `${gid}:${s.id}`, s.acc, s.prize); if (ek && typeof ek === "object") s.w.ek = ek;
+    // Birinci, ikinci ile üçüncünün kazandığını da alır; ceza geçmez. Onların ödülü eksilmez.
+    if (s.w !== s.ilk && s.prize !== "ceza") { s.w.kopya = 1; await this.arena.carkKopya(`${gid}:k:${s.id}`, this.r.game.accs[s.ilk.id], s.prize, s.w.ek ?? null); }
+    await this.sync(this.r.players.filter((p) => p.id === s.id || p.id === s.ilk.id));
   }
   async start(tok, seen, now) {
     const r = this.r;
@@ -295,10 +299,10 @@ export class Room extends DurableObject {
           E.useReward(r, m.id, m.k, m.target, this.havuz(), by, Date.now(), rng);
           break;
         }
-        case "spin": await this.spin(tok); break;
+        case "spin": await this.spin(tok, typeof m.id === "string" ? m.id : null); break;
         case "end": E.endGame(r, tok); break;
         case "lobby":
-          if (r.phase === "final" && r.host === tok && r.game.wheel && !r.game.wheel.prize) await this.spin(null);    // çevrilmeyen çark boşa gitmesin
+          if (r.phase === "final" && r.host === tok) for (const w of E.carklar(r.game).filter((w) => !w.prize)) { await this.spin(null); this.carkHaber(w); }    // çevrilmeyen çark boşa gitmesin
           E.toLobby(r, tok); break;
         case "claim": E.claimHost(r, tok, this.online()); break;
         default: return;

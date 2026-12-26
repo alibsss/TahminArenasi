@@ -1,6 +1,6 @@
 // Oyun kuralları. Ağ, saat ve depolamadan bağımsızdır; bu yüzden tek başına test edilebilir.
 
-import { CARK, KUPA_GOLD, KUPA_BEKLE, BLOF_BAS, BLOF_KOY } from "../public/ilerleme.js";
+import { CARK, CARKLAR, KUPA_GOLD, KUPA_BEKLE, BLOF_BAS, BLOF_KOY } from "../public/ilerleme.js";
 
 export const MODES = {
   klasik: { name: "Klasik", min: 2 },
@@ -557,20 +557,24 @@ function finish(r, champs) {
     if (g.winners.includes(id) && !(g.team && g.winners.length === ids.length)) return [id, solo || g.team ? (bet ? Math.round(bet * 2.5) : g.team ? 30 : 50) : bet + 25];
     return [id, g.team && g.winners.length === ids.length ? bet : solo && !g.team && g.final[1] === id ? bet : 0];
   }));
-  g.wheel = solo && !g.aborted && !g.ozel ? { id: g.winners[0], prize: null } : null;
+  // Tek birinci varsa kürsüdeki üç kişi de çark çevirir. İkinci ile üçüncü eşitse ikisi de ikincinin çarkını alır.
+  const kursu = solo && !g.aborted && !g.ozel ? (g.team ? g.final.slice(0, 1) : g.final.slice(0, 3)) : [];
+  g.wheels = kursu.map((id, i) => ({ id, sira: i === 2 && g.rank[id] === g.rank[kursu[1]] ? 2 : i + 1, prize: null }));
 }
 
 /* ---------- şampiyon çarkı ve ödüller ---------- */
-/** Son üç maçta çıkan ödüller geçici olarak çıkmaz. */
-export function spin(r, tok, rng, gercek = true) {
-  const w = r.game?.wheel;
-  if (r.phase !== "final" || !w) fail("Şu an çevrilecek çark yok.");
-  if (w.prize) fail("Çark zaten çevrildi.");
-  if (tok !== null && P(r, w.id)?.owner !== tok) fail("Çarkı yalnızca şampiyon çevirebilir.");
-  const l = CARK.filter((c) => !(r.wheelHist ?? []).includes(c.k) && (gercek || !c.t || c.t === "cift")); let x = rng() * l.reduce((n, c) => n + c.a, 0);
-  w.prize = (l.find((c) => (x -= c.a) < 0) ?? l[0]).k;
-  r.wheelHist = [...(r.wheelHist ?? []), w.prize].slice(-3);
-  return { acc: r.game.accs[w.id], id: w.id, prize: w.prize };
+/** Maç sonundaki çarklar. Eski sürümde bitmiş maçta yalnızca birincinin çarkı vardır. */
+export const carklar = (g) => (g ? (g.wheels ??= g.wheel ? [{ ...g.wheel, sira: 1 }] : []) : []);
+/** Her çarkta son üç maçta çıkan ödüller geçici olarak çıkmaz. tok null ise çevrilmeyen çark kendiliğinden çevrilir. */
+export function spin(r, tok, rng, gercek = true, id = null) {
+  const l = r.phase === "final" ? carklar(r.game) : []; if (!l.length) fail("Şu an çevrilecek çark yok.");
+  const benim = l.filter((w) => tok === null || P(r, w.id)?.owner === tok); if (!benim.length) fail("Çarkı yalnızca ilk üç çevirebilir.");
+  const w = benim.find((w) => !w.prize && (!id || w.id === id)); if (!w) fail("Çark zaten çevrildi.");
+  if (!r.wheelHist || Array.isArray(r.wheelHist)) r.wheelHist = { 1: r.wheelHist ?? [] };
+  const son = r.wheelHist[w.sira] ?? [], c = CARKLAR[w.sira].filter((c) => !son.includes(c.k) && (gercek || !c.t || c.t === "cift")); let x = rng() * c.reduce((n, c) => n + c.a, 0);
+  w.prize = (c.find((c) => (x -= c.a) < 0) ?? c[0]).k;
+  r.wheelHist[w.sira] = [...son, w.prize].slice(-3);
+  return { acc: r.game.accs[w.id], id: w.id, prize: w.prize, sira: w.sira, w, ilk: l[0] };
 }
 export function hintRange(q, strong) {
   const a = q.a, abs = Math.abs(a), d = Math.max(1, Math.floor(Math.log10(abs || 1)) + 1);
@@ -653,7 +657,7 @@ export function view(r, tok, bankById, online, now, tv = 0) {
       q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ses: q.ses ? `/kozmetik/ses/${q.i}.mp3` : undefined, ad: q.ses ? undefined : q.ad, deadline: g.deadline, gecen: Math.max(0, now - (g.bas ?? now)), kacti: Object.keys(g.kacti ?? {}), turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
     };
     if (r.phase === "reveal") v.game.reveal = g.reveal;
-    if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: g.wheel, pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });
+    if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: carklar(g)[0] ?? null, wheels: carklar(g), pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });
   }
   return v;
 }

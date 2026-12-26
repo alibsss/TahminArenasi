@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { CARKLAR } from "../public/ilerleme.js";
 import * as E from "../src/engine.js";
 
 const BANK = JSON.parse(readFileSync(new URL("../src/questions.json", import.meta.url)));
@@ -149,11 +150,11 @@ test("bahis: birinci 2,5 katı ya da 50, ikinci bahsini alır, iptalde iade", ()
   const mk = () => { const x = setup(3, { rounds: 5 }); x.r.players.forEach((p, i) => { E.setProfile(x.r, p.id, { gold: 200, rewards: [] }); E.setBet(x.r, p.owner, p.id, [100, 40, 0][i]); }); return x; };
   let x = mk(); const [a, b, c] = x.r.players.map((p) => p.id); assert.throws(() => E.setBet(x.r, "T0", a, 15), /10'un/); assert.throws(() => E.setBet(x.r, "T1", a, 10), /kendi/); x.go(); finishGame(x, (id) => [a, b, c].indexOf(id)); assert.deepEqual(x.r.game.pay, { [a]: 250, [b]: 40, [c]: 0 });
   x = mk(); x.go(); finishGame(x, (id) => [c, a, b].indexOf(id)); assert.deepEqual(x.r.game.pay, { [a]: 100, [b]: 0, [c]: 50 });
-  x = mk(); x.go(); E.endGame(x.r, "T0"); assert.deepEqual(x.r.game.pay, { [a]: 100, [b]: 40, [c]: 0 }); assert.equal(x.r.game.wheel, null);
+  x = mk(); x.go(); E.endGame(x.r, "T0"); assert.deepEqual(x.r.game.pay, { [a]: 100, [b]: 40, [c]: 0 }); assert.deepEqual(x.r.game.wheels, []);
 });
-test("çark: yalnızca şampiyon, bir kez, son üç ödül tekrar etmez", () => {
+test("çark: kendi çarkını, bir kez, son üç ödül tekrar etmez", () => {
   const x = setup(2, { rounds: 5 }); const seen = [];
-  for (let k = 0; k < 30; k++) { x.go(); const a = x.r.game.order[0], w = () => x.r.game.winners[0]; finishGame(x, (id) => (id === a ? 0 : 1)); assert.throws(() => E.spin(x.r, x.tok(w()) === "T0" ? "T1" : "T0", x.rng), /şampiyon/); const { prize } = E.spin(x.r, x.tok(w()), x.rng); assert.ok(!seen.slice(-3).includes(prize)); seen.push(prize); assert.throws(() => E.spin(x.r, x.tok(w()), x.rng), /zaten/); E.toLobby(x.r, "T0"); }
+  for (let k = 0; k < 30; k++) { x.go(); const a = x.r.game.order[0], w = () => x.r.game.winners[0]; finishGame(x, (id) => (id === a ? 0 : 1)); assert.throws(() => E.spin(x.r, x.tok(w()) === "T0" ? "T1" : "T0", x.rng, true, w()), /zaten/); const { prize } = E.spin(x.r, x.tok(w()), x.rng); assert.ok(!seen.slice(-3).includes(prize)); seen.push(prize); assert.throws(() => E.spin(x.r, x.tok(w()), x.rng), /zaten/); E.toLobby(x.r, "T0"); }
 });
 test("ödüller: her biri tanımlandığı gibi çalışır, rakibin göremez", () => {
   const all = Object.keys(E.REWARDS), x = setup(3, { rounds: 10 }); x.r.players.forEach((p) => E.setProfile(x.r, p.id, { gold: 0, rewards: [...all] })); x.go(); const g = x.r.game; g.turn.forEach((id) => (g.score[id] = 4));
@@ -190,7 +191,7 @@ test("soru paketi: kurucu yarışmaz, yalnız paket ya da yarı yarıya, altın 
   E.setBet(x.r, "T1", x.r.players[1].id, 0); E.setPaket(x.r, "T0", { id: "1", kok: "1", ad: "Aile", renk: "mor", qs }); assert.equal(x.r.players.length, 2); assert.throws(() => E.addPlayer(x.r, "T0", "KURUCU"), /sunucu/); assert.throws(() => E.setPaket(x.r, "T1", null));
   E.setSettings(x.r, "T0", { rounds: 20, order: "ayni" }, CATS); E.start(x.r, "T0", BANK, [], 0, x.rng); assert.equal(x.r.game.total, 12); assert.ok(x.r.game.qs.every((i) => i[0] === "p")); assert.ok(Object.values(x.r.game.bets).every((b) => b === 0));
   for (let k = 0; k < 12; k++) { for (const p of x.r.players) E.guess(x.r, p.owner, p.id, p.owner === "T1" ? by.get(x.r.game.qs[k]).a : 999, 0, by); E.next(x.r, "T0", BANK, 0, x.rng); }
-  assert.equal(x.r.phase, "final"); assert.ok(Object.values(x.r.game.pay).every((v) => v === 0)); assert.equal(x.r.game.wheel, null); E.toLobby(x.r, "T0"); assert.ok(x.r.paket);
+  assert.equal(x.r.phase, "final"); assert.ok(Object.values(x.r.game.pay).every((v) => v === 0)); assert.deepEqual(x.r.game.wheels, []); E.toLobby(x.r, "T0"); assert.ok(x.r.paket);
   E.setSettings(x.r, "T0", { rounds: 10, karisik: true }, CATS); E.start(x.r, "T0", BANK, [], 0, x.rng); assert.equal(x.r.game.total, 10); assert.equal(x.r.game.qs.filter((i) => by.get(i).c === "Aile").length, 5);
 });
 
@@ -229,10 +230,23 @@ test("sesli sorular: kapalıyken gelmez, açıkken sayısı ve süresi doğru, 3
   for (const mode of ["hayatta", "final", "maraton", "blof", "kupa", "takim", "zaman"]) { const x = setup(4, { mode, sesli: true }, 5); x.go(); assert.ok(x.r.game.qs.some((i) => BY.get(i).ses) || x.r.game.open, mode); assert.ok(x.r.game.qs.length); }
 });
 test("çark: ağırlıklar tutar, gerçek maç değilse altın ve eşya çıkmaz", () => {
-  const say = {}, rng = seeded(9), r = { phase: "final", game: { accs: { p: "k" }, wheel: null }, players: [{ id: "p", owner: "t" }], wheelHist: [] };
-  for (let i = 0; i < 20000; i++) { r.wheelHist = []; r.game.wheel = { id: "p", prize: null }; const k = E.spin(r, "t", rng).prize; say[k] = (say[k] ?? 0) + 1; }
-  assert.deepEqual(Object.keys(say).sort(), [...E.WHEEL].sort()); assert.ok(!E.WHEEL.includes("sure") && say.g1000 < 200 && say.g100 > say.g250 && say.g250 > say.g500 && say.ceza < 800 && say.esya < 600);
-  for (let i = 0; i < 3000; i++) { r.game.wheel = { id: "p", prize: null }; assert.ok(!/^(g\d|esya|xp)/.test(E.spin(r, "t", rng, false).prize)); }
+  for (const [no, keys] of Object.entries(CARKLAR)) {
+    const say = {}, rng = seeded(9), r = { phase: "final", game: { accs: { p: "k" } }, players: [{ id: "p", owner: "t" }] }, yeni = () => { r.wheelHist = {}; r.game.wheels = [{ id: "p", sira: +no, prize: null }]; };
+    for (let i = 0; i < 20000; i++) { yeni(); const k = E.spin(r, "t", rng).prize; say[k] = (say[k] ?? 0) + 1; }
+    assert.deepEqual(Object.keys(say).sort(), keys.map((c) => c.k).sort()); const al = keys.filter((c) => c.t === "altin").sort((a, b) => a.v - b.v); al.forEach((c, i) => i && assert.ok(say[c.k] < say[al[i - 1].k])); assert.ok(say[al.at(-1).k] < 250 && say.ceza < 900);
+    for (let i = 0; i < 3000; i++) { yeni(); assert.ok(!/^(g\d|esya|xp)/.test(E.spin(r, "t", rng, false).prize)); }
+  }
+  // Beklenen altın sırayla azalır; aynı anahtar her çarkta aynı ödüldür.
+  const ort = (l) => l.reduce((n, c) => n + (c.t === "altin" ? c.v * c.a : 0), 0) / l.reduce((n, c) => n + c.a, 0); assert.ok(ort(CARKLAR[1]) > ort(CARKLAR[2]) * 1.5 && ort(CARKLAR[2]) > ort(CARKLAR[3]) * 1.5);
+  const g = {}; for (const c of Object.values(CARKLAR).flat()) assert.equal((g[c.k] ??= c).v, c.v);
+});
+test("ilk üç çark çevirir: kendi çarkını, bir kez; takımda ve berabere birincilikte çark sırası", () => {
+  const x = setup(5, { rounds: 5, order: "ayni" }); x.go(); while (x.r.phase !== "final") { x.play((id) => x.r.game.order.indexOf(id) * 7); x.next(); } const g = x.r.game, w = g.wheels; assert.deepEqual(w.map((y) => [y.id, y.sira]), g.final.slice(0, 3).map((id, i) => [id, i + 1])); for (const p of g.order) g.accs[p] = "h" + p;
+  assert.throws(() => E.spin(x.r, x.tok(g.final[3]), x.rng ?? Math.random), /ilk üç/); assert.throws(() => E.spin(x.r, x.tok(w[1].id), Math.random, true, w[0].id), /zaten/); const s = E.spin(x.r, x.tok(w[1].id), Math.random); assert.equal(s.sira, 2); assert.equal(s.ilk.id, w[0].id); assert.throws(() => E.spin(x.r, x.tok(w[1].id), Math.random), /zaten/);
+  E.spin(x.r, null, Math.random); E.spin(x.r, null, Math.random); assert.ok(w.every((y) => y.prize)); const v = E.view(x.r, "T0", BY, new Set(), 1).game; assert.equal(v.wheels.length, 3); assert.equal(v.wheel.id, w[0].id);
+  // Eski sürümde bitmiş maç: tek çark, eski geçmiş dizisi
+  const r = { phase: "final", game: { accs: { p: "k" }, wheel: { id: "p", prize: null } }, players: [{ id: "p", owner: "t" }], wheelHist: ["x2"] }; assert.equal(E.spin(r, "t", Math.random).sira, 1); assert.equal(r.wheelHist[1].length, 2);
+  const iki = setup(2, { rounds: 5 }); iki.go(); while (iki.r.phase !== "final") { iki.play((id) => iki.r.game.order.indexOf(id) * 7); iki.next(); } assert.deepEqual(iki.r.game.wheels.map((y) => y.sira), [1, 2]);
 });
 test("uygulamadan çıkan o soruya cevap veremez, sonraki soruda sürer", () => {
   // Aynı anda: çıkan cevapsız kalır, diğerleri sürer, sonraki soruda yeniden oynar.
