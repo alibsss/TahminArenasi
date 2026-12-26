@@ -108,3 +108,39 @@ test("bildirim kuralları: 10 dakikada bir davet, kapatma, ölü abonelik, gece 
     status = 410; a.friends(A, { act: "davet", pid: pb, room: "ABCD" }); await flush(); assert.equal(a.bildir(B, {}).cihaz, 0, "silinen uygulamanın aboneliği temizlenir");
   } finally { globalThis.fetch = F; T = T0; }
 });
+test("lig: hafta pazartesi 00.00 Türkiye saatiyle döner", async () => {
+  const { trWeek, weekLeft } = await import("../public/ilerleme.js");
+  assert.equal(trWeek(Date.UTC(2026, 11, 27, 20, 59)), "2026-12-21"); assert.equal(trWeek(Date.UTC(2026, 11, 27, 21)), "2026-12-28"); assert.equal(weekLeft(Date.UTC(2026, 11, 27, 20, 59)), 60_000);
+});
+test("lig: arkadaş ödülü bir kez, en az 3 kişi, taç bir hafta, sıfırlanan yalnız lig puanı", () => {
+  const { a } = make(), T0 = T, D = "d".repeat(24); for (const [k, n] of [[A, "A"], [B, "B"], [C, "C"], [D, "D"]]) a.ensure(k, n);
+  dost(a, A, B); dost(a, A, C); a.sql.exec("UPDATE acc SET name='A' WHERE k=?", A);
+  a.settle("L1", [row(A, { win: 1, rank: 0, lig: 30 }), row(B, { lig: 20 }), row(C, { rank: 2, lig: 10 }), row(D, { rank: 3, lig: 40 })]);
+  a.settle("L2", [row(A, { real: false, lig: 99 }), row(B, { real: false, lig: 99 })]);
+  let l = a.ligGor(A); assert.deepEqual(l.dost.map((x) => [x.p, x.s, x.ben]), [[30, 1, true], [20, 2, false], [10, 3, false]]); assert.deepEqual(l.ben, { p: 30, s: 2, n: 4 }); assert.equal(l.genel[0].p, 40);
+  a.sql.exec("UPDATE gun SET g='[]', hep=1"); const g = Object.fromEntries([A, B, C, D].map((k) => [k, a.me(k).gold])), xp = a.xp(A), games = a.me(A).games; T += 7 * 864e5;
+  // B ve C yalnız A ile arkadaş: onların liginde 2 kişi var, ödül yok
+  assert.deepEqual([A, B, C, D].map((k) => a.me(k).gold - g[k] - 0), [150, 0, 0, 0]); assert.equal(a.me(A).gold, g[A] + 150);
+  const m = a.me(A); assert.equal(m.tac, 1); assert.equal(m.rz, 2); assert.equal(m.lig.p, 0); assert.deepEqual(m.ligson, { gold: 150, ds: 1, dn: 3, gs: 2 }); assert.equal(a.xp(A), xp); assert.equal(m.games, games); assert.equal(a.me(B).tac, 0);
+  l = a.ligGor(A, true); assert.equal(l.gecen.dost.length, 3); assert.equal(l.ben.p, 0); assert.equal(a.me(A).ligson, null);
+  T += 7 * 864e5; assert.equal(a.me(A).tac, 0); assert.equal(a.me(A).gold, g[A] + 150); T = T0;
+});
+test("günün sorusu: herkese aynı, kaldığı yerden, ödül bir kez, cevap bitmeden görünmez, 5 günde ek", () => {
+  const { a } = make(), T0 = T; a.ensure(A, "A"); a.ensure(B, "B"); dost(a, A, B); const g = a.me(A).gold;
+  const s0 = a.gunluk(A), ids = a.gunSorulari(s0.day); assert.equal(ids.length, 5); assert.equal(new Set(ids).size, 5); assert.equal(s0.soru.id, ids[0]); assert.ok(!JSON.stringify(s0).includes('"a":')); assert.equal(s0.sonuc, null);
+  assert.ok(a.gunluk(A, { day: s0.day, i: 0, v: "x" }).error); a.gunluk(A, { day: s0.day, i: 0, v: 5 }); const again = a.gunluk(A, { day: s0.day, i: 0, v: 9 }); assert.equal(again.i, 1); assert.equal(again.soru.id, ids[1]);
+  for (let i = 1; i < 5; i++) a.gunluk(A, { day: s0.day, i, v: 5 });
+  const e = a.gunluk(A, { day: s0.day, i: 4, v: 5 }); assert.ok(e.bitti && e.sonuc.length === 5 && e.sonuc[0].v === 5 && e.got === null); assert.equal(a.me(A).gold, g + 20); assert.equal(a.me(A).lig.p, e.p);
+  assert.equal(a.gunluk(B).soru.id, ids[0]); assert.deepEqual(a.gunluk(B).dost, []); assert.equal(e.dost.length, 1);
+  for (let d = 1; d < 5; d++) { T += 864e5; const s = a.gunluk(A); assert.ok(!s.bitti); for (let i = 0; i < 5; i++) a.gunluk(A, { day: s.day, i, v: 1 }); } assert.equal(a.me(A).gold, g + 5 * 20 + 50); assert.equal(a.me(A).gunluk.seri, 5);
+  assert.ok(a.gunluk(A, { day: s0.day, i: 0, v: 1 }).yeni, "dünün sorusu bugüne yazılmaz"); T += 2 * 864e5; assert.equal(a.me(A).gunluk.seri, 0); T = T0;
+});
+test("yakınlık puanı", async () => {
+  const { yakinlik: y } = await import("../public/ilerleme.js"); assert.equal(y(1923, 1923, "yil"), 10); assert.equal(y(1920, 1923, "kulupyil"), 8); assert.equal(y(1700, 1923, "yil"), 0); assert.equal(y(100, 100, "x"), 10); assert.equal(y(105, 100, "x"), 7); assert.equal(y(0, 100, "x"), 0); assert.equal(y(-9, -10, "x"), 6);
+});
+test("hatalı soru: kişi başı bir kez, üç kişide kapanır, sahip açar ya da kapatır", () => {
+  const { a } = make(), q = a.gunSorulari("2026-01-01")[0], D = "d".repeat(24); assert.ok(a.hata(A, "yok", "yanlis").error); assert.ok(a.hata(A, q, "toString").error);
+  assert.ok(a.hata(A, q, "yanlis").ok); assert.ok(a.hata(A, q, "eski").error); a.hata(B, q, "yanlis"); assert.deepEqual(a.kapali(), []); a.hata(C, q, "eski"); assert.deepEqual(a.kapali(), [q]);
+  const l = a.sahip().list; assert.equal(l.length, 1); assert.equal(l[0].st, "bekle"); assert.deepEqual(l[0].tur.map((x) => x.n).sort(), [1, 2]);
+  T += 1000; a.sahip({ q, act: "ac" }); assert.deepEqual(a.kapali(), []); T += 1000; a.hata(D, q, "yanlis"); assert.deepEqual(a.kapali(), [], "açıldıktan sonra yeni 3 bildirim gerekir"); a.sahip({ q, act: "kapat" }); assert.deepEqual(a.kapali(), [q]);
+});

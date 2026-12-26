@@ -37,6 +37,11 @@ export default {
       return new Response(Uint8Array.from(atob(x[2]), (c) => c.charCodeAt(0)), { headers: { "content-type": x[1], "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
     }
     if (url.pathname === "/api/anahtar") return json({ key: await arena.pushKey(url.origin.replace(/^http:/, "https:")) });
+    if (url.pathname === "/api/sahip") {
+      // Anahtar yayın sırasında sahibin bilgisayarında üretilir; kaynak kodda yoktur.
+      const key = req.headers.get("x-sahip") ?? ""; if (!env.SAHIP || key.length !== env.SAHIP.length || !crypto.subtle.timingSafeEqual(new TextEncoder().encode(key), new TextEncoder().encode(env.SAHIP))) return json({ error: "Bu sayfa yalnızca oyunun sahibine açık." }, 403);
+      return json(await arena.sahip(req.method === "POST" ? await req.json().catch(() => ({})) : {}));
+    }
     if (url.pathname === "/api/odalar") return json({ rooms: await arena.rooms() });
     if (url.pathname === "/api/liderlik") return json(await arena.board());
     if (url.pathname.startsWith("/api/hesap")) {
@@ -55,6 +60,9 @@ export default {
       else if (act === "/unvan") out = await arena.setTitle(k, b.item ? String(b.item) : "");
       else if (act === "/arkadas") out = await arena.friends(accKey(tok, ""), { ...b, name: E.normName(b.name ?? "") });
       else if (act === "/odul") out = await arena.odul(accKey(tok, ""), String(b.ne));
+      else if (act === "/lig") out = await arena.ligGor(accKey(tok, ""), !!b.gordu);
+      else if (act === "/gunluk") out = await arena.gunluk(accKey(tok, ""), b);
+      else if (act === "/hata") out = await arena.hata(accKey(tok, ""), String(b.q), String(b.tur));
       else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
       else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
@@ -87,6 +95,8 @@ export class Room extends DurableObject {
   /** Hesap sunucusu beklenirken başka mesaj araya girmesin diye işler sırayla yürür. */
   serial(fn) { const p = this.queue.then(fn); this.queue = p.catch(() => {}); return p; }
   bank() { return this.r?.custom?.length ? [...BANK, ...this.r.custom] : BANK; }
+  /** Yeni soru seçilecek havuz: bildirildiği için kapatılan sorular çıkmaz. */
+  havuz() { const no = new Set(this.r?.gizli ?? []); return no.size ? this.bank().filter((q) => !no.has(q.i)) : this.bank(); }
   by() { return this.r?.custom?.length ? new Map(this.bank().map((q) => [q.i, q])) : BY_ID; }
   cats() { return this.r?.custom?.length ? [...CATS, E.CUSTOM_CAT] : CATS; }
 
@@ -171,7 +181,9 @@ export class Room extends DurableObject {
     if (r?.phase !== "final" || g.settled || !g.gid) return;
     const by = this.by(), cats = g.aborted ? [] : [...new Set(g.qs.slice(0, g.round + 1).map((i) => by.get(i)?.c).filter(Boolean))];
     const real = !g.aborted && g.round >= 4 && new Set(Object.values(g.accs).filter((k) => k && !k.includes("|"))).size >= 2;
-    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats, real, resim: g.stats[id]?.resim ?? 0, rank: g.rank?.[id], team: g.team?.[id] }));
+    // Lig puanı maç puanıdır. Kendi sorularıyla oynanan maç lige yazılmaz; özel puanlı modda soru başına en çok 10 sayılır.
+    const own = g.qs.slice(0, g.round + 1).some((i) => by.get(i)?.c === E.CUSTOM_CAT), ligPuan = (id) => (own || !g.final.includes(id) ? 0 : Math.min(g.score[id], 10 * (g.round + 1)));
+    const rows = Object.keys(g.score).filter((id) => g.accs[id]).map((id) => ({ k: g.accs[id], pay: g.pay[id] ?? 0, count: g.aborted ? 0 : 1, win: !g.aborted && g.winners.includes(id) ? 1 : 0, points: g.aborted ? 0 : g.score[id], exact: g.aborted ? 0 : g.stats[id]?.exact ?? 0, bet: g.bets[id] ?? 0, cats, real, lig: g.aborted ? 0 : ligPuan(id), resim: g.stats[id]?.resim ?? 0, rank: g.rank?.[id], team: g.team?.[id] }));
     const got = (await this.arena.settle(g.gid, rows)) || {};
     g.got = Object.fromEntries(Object.keys(g.accs).map((id) => [id, got[g.accs[id]] ?? []]));
     g.settled = true;
@@ -185,7 +197,8 @@ export class Room extends DurableObject {
   async start(tok, seen, now) {
     const r = this.r;
     await this.sync(r.players);
-    E.start(r, tok, this.bank(), seen, now, rng);
+    r.gizli = await this.arena.kapali();
+    E.start(r, tok, this.havuz(), seen, now, rng);
     const g = r.game; g.gid = crypto.randomUUID();
     const res = await this.arena.takeBets(g.gid, r.players.map((p) => [p.acc, g.bets[p.id]]));
     if (!res.ok) { r.game = null; r.phase = "lobby"; await this.sync(r.players); throw new E.GameError("Bir oyuncunun altını bahsine yetmedi. Bahisler düzeltildi, yeniden başlat."); }
@@ -233,13 +246,13 @@ export class Room extends DurableObject {
         case "guess": E.guess(r, tok, m.id, m.v, now, by); break;
         case "pause": E.pause(r, tok, now); break;
         case "skip": if (m.qid !== cur || (m.pos !== r.game.turn[r.game.pos] && r.settings.order === "sira")) return; E.skip(r, tok, now, by); break;
-        case "next": if (m.qid !== cur) return; E.next(r, tok, this.bank(), now, rng); break;
+        case "next": if (m.qid !== cur) return; E.next(r, tok, this.havuz(), now, rng); break;
         case "use": {
           E.checkReward(r, tok, m.id, m.k, m.target);
           const p = r.players.find((p) => p.id === m.id);
           if (!(await this.arena.takeReward(p.acc, m.k))) throw new E.GameError("Bu ödül daha önce kullanılmış.");
           p.prof.rewards.splice(p.prof.rewards.indexOf(m.k), 1);
-          E.useReward(r, m.id, m.k, m.target, this.bank(), by, Date.now(), rng);
+          E.useReward(r, m.id, m.k, m.target, this.havuz(), by, Date.now(), rng);
           break;
         }
         case "spin": await this.spin(tok); break;

@@ -3,8 +3,10 @@ import { AVATARS } from "/avatars.js";
 import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, REACTIONS, TITLES, NEWYEAR_END, rarity } from "/catalog.js";
 import { runFx } from "/fx.js";
 import { MAX_LEVEL, TASKS, XP } from "/ilerleme.js";
+import { ligBolum } from "/lig.js";
+import { kartPaylas } from "/kart.js";
 
-const VERSION = "2.5.0";
+const VERSION = "2.6.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -28,7 +30,7 @@ const FP = Object.fromEntries(ITEMS.filter((i) => i.kind === "fr").map((i) => [i
 const HOT = new Set(["fr54", "fr55", "fr01", "fr03", "fr10", "fr11", "fr14", "fr30", "fr18", "fr09"]);      // ışığı titreşen çerçeveler
 /** Adın yanındaki seviye rozeti. Her on seviyede rengi değişir. */
 const lv = (n, big = "") => (n ? `<span class="lv l${Math.min(5, Math.floor(n / 10))} ${big}" aria-label="Seviye ${n}">${n}</span>` : "");
-const nm = (p) => `${esc(p.name)}${lv(p.sv)}`;
+const nm = (p) => `${esc(p.name)}${lv(p.sv)}${p.tac ? '<img class="tac" src="/kozmetik/ikon/tac.webp" alt="Haftanın birincisi">' : ""}${p.rz ? `<span class="rz" aria-label="Haftalık ligde ${p.rz}.">${p.rz}.</span>` : ""}`;
 const REW = {
   p2: ["+2 PUAN", "Puanına 2 ekler."], p5: ["+5 PUAN", "Puanına 5 ekler."], ceza: ["-5 PUAN", "Sonraki maçta kazandığın ilk 5 puan silinir."],
   r2: ["RAKİP -2", "Seçtiğin rakipten 2 puan düşer."], r3: ["RAKİP -3", "Seçtiğin rakipten 3 puan düşer."], x2: ["X2 PUAN", "Bu soruda kazandığın puan ikiye katlanır."],
@@ -60,6 +62,7 @@ export function parseNum(raw) {
 const PLAIN = new Set(["yil", "telefon", "plaka", "alankodu", "ilharita"]);
 const fmt = (n, style) => n.toLocaleString("tr-TR", { maximumFractionDigits: 3, useGrouping: !PLAIN.has(style) && !/yil$/.test(style) });
 
+const BOLUM = {}, PAGES = {}, FORMS = {};
 let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600); }
 
@@ -171,7 +174,7 @@ async function api(act = "", body) {
   const r = await fetch("/api/hesap" + act, { method: body ? "POST" : "GET", headers: { "x-arena": token, ...(local ? { "x-yerel": encodeURIComponent(local) } : {}), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d;
 }
-async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); if (page === "market" || page === "profil") drawPage(); reactBar(); }
+async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); BOLUM.lig.ligson(ME); if (page === "market" || page === "profil") drawPage(); reactBar(); }
 async function act(path, body) {
   try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : (d.got ?? []).filter((x) => !x.startsWith("unvan:"))) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
   catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
@@ -203,6 +206,7 @@ function home() {
   <div class="stack">
     ${fresh ? `<button class="btn full" data-do="rejoin" data-code="${esc(l.code)}">${esc(l.title ?? l.code)}: geri dön</button>` : ""}
     <button class="btn main full" data-do="create">Oda kur</button>
+    <div class="iki" id="iki">${BOLUM.lig.anaKart()}</div>
     <section class="card stack gun" id="gun">${dailyHtml()}</section>
     <section class="card stack"><h3>Açık odalar</h3><div class="stack" id="rooms"><p class="mute">Odalar aranıyor…</p></div><button class="btn ghost full" data-do="bycode">Kodla katıl</button></section>
     <button class="shopban" data-do="page" data-p="market">${disc({ av: today("av").id, fr: today("fr").id })}<span class="grow"><b>Tahmin Market</b><span>${Date.now() < NEWYEAR_END ? "Yılbaşı paketi geldi, 15 Ocak’a kadar" : `Bugün vitrinde: ${esc(today("av").name)}`}</span></span></button>
@@ -233,12 +237,12 @@ setInterval(loadRooms, 5000);
 
 /* ---------- sayfalar: market, profil, liderlik, ayarlar, güncelleme ---------- */
 const pageHead = (t, extra = "") => `<header class="row between"><div class="row"><button class="icon" data-do="back" aria-label="Geri dön">${I.back}</button><h2 class="ptitle">${t}</h2></div>${extra}</header>`;
-function openPage(n) { page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "arkadas") friendsCall({}); if (n === "guncelle") checkUpdate(true); if (n === "ayarlar") loadBild(); }
+function openPage(n) { page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "arkadas") friendsCall({}); if (n === "guncelle") checkUpdate(true); if (n === "ayarlar") loadBild(); PAGES[n]?.open?.(); }
 function closePage() { page = null; screen = ""; local = ""; if (S) { if (S.host && S.phase === "lobby" && !sentCustom) { sentCustom = true; send({ t: "custom", list: store.get("own", []) }); } render(); } else if (code) connect(); else home(); }
 let tab = "", BOARD = null, upd = { state: "", info: null };
 function drawPage() {
   const y = scrollY, same = screen === "page:" + page; screen = "page:" + page; app.className = "wide"; stopFx();
-  app.innerHTML = { market: marketHtml, profil: profileHtml, liderlik: boardHtml, ayarlar: settingsHtml, guncelle: updateHtml, arkadas: friendsHtml }[page]();
+  app.innerHTML = ({ market: marketHtml, profil: profileHtml, liderlik: boardHtml, ayarlar: settingsHtml, guncelle: updateHtml, arkadas: friendsHtml }[page] ?? PAGES[page].html)();
   reactBar();
   scrollTo(0, same ? y : 0);
   paintEf();
@@ -280,7 +284,7 @@ function showcase() {
   return `${ny && onSale(ny) ? `<section class="card ny stack"><div class="row between wrap"><div><h2>Yılbaşı paketi</h2><p class="mute">15 Ocak’a kadar. Hepsini toplayan ${coin(SET_GOLD)} ve YILBAŞI YILDIZI unvanını alır.</p></div><button class="btn" data-do="tryset" data-ids="av41 fr41 ef41">Üzerimde dene</button></div>${grid(ny.ids.map(byId))}</section>` : ""}<section class="card q feat" id="feat"><div class="ftxt"><p class="cat">Günün vitrini</p><h2>${esc(a.name)}</h2><p class="mute">${esc(f.name)} çerçevesi ve ${esc(e.name)} efektiyle</p><div class="row wrap">${[a, f, e].map((i) => `<button class="btn" data-do="item" data-id="${i.id}">${{ av: "Avatar", fr: "Çerçeve", ef: "Efekt" }[i.kind]} ${has(i.id) ? "Senin" : coin(i.price)}</button>`).join("")}</div><button class="btn main" data-do="tryset" data-ids="${a.id} ${f.id} ${e.id}">Üzerimde dene</button></div>${disc({ av: a.id, fr: f.id }, "huge")}</section>
   ${can.length ? `<h3>Altınınla alabileceklerin</h3>${grid(can)}` : near.length ? `<h3>Hedefindekiler</h3>${grid(near)}` : ""}
   <div class="cols">${SETS.filter((s) => !s.until).slice(0, 6).map((s) => setCard(s)).join("")}</div>
-  <section class="card stack"><h3>Altın nasıl kazanılır?</h3><ul class="news"><li>Maçı birinci bitir: 50 altın.</li><li>Günlük görevler ve giriş ödülü: günde 155 ile 245 altın.</li><li>Her yeni seviye: 25 altın.</li><li>Bahis koyup kazan: bahsinin 2,5 katı.</li><li>Başarıları tamamla: 25 ile 1.000 altın arası.</li></ul><button class="btn" data-do="page" data-p="profil">Başarılarıma bak</button></section>`;
+  <section class="card stack"><h3>Altın nasıl kazanılır?</h3><ul class="news"><li>Maçı birinci bitir: 50 altın.</li><li>Günlük görevler ve giriş ödülü: günde 155 ile 245 altın.</li><li>Her yeni seviye: 25 altın.</li><li>Günün sorusu: 20 altın, 5 gün üst üste oynayana 50 altın daha.</li><li>Haftalık arkadaş ligi: ilk üçe 150, 100 ve 50 altın.</li><li>Bahis koyup kazan: bahsinin 2,5 katı.</li><li>Başarıları tamamla: 25 ile 1.000 altın arası.</li></ul><button class="btn" data-do="page" data-p="profil">Başarılarıma bak</button></section>`;
 }
 function inventory() {
   if (!ME) return '<p class="mute">Yükleniyor…</p>';
@@ -484,7 +488,7 @@ async function applyUpdate() {
   try { sessionStorage.setItem("arena_upd", newer ?? "x"); sessionStorage.setItem("arena_done", "1"); } catch {}
   try { const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch {}
   try { for (const k of await caches.keys()) if (k.startsWith("arena-online-")) await caches.delete(k); } catch {}
-  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
   location.reload();
 }
 function updateHtml() {
@@ -657,7 +661,7 @@ function reveal() {
   const g = S.game, r = g.reveal, wide = isWide();
   const isFav = store.get("fav", []).some((f) => f.q === g.q);
   mount("r" + g.qid, `${top()}
-  <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button>${qimg(g, true)}<p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}</section>
+  <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button>${qimg(g, true)}<p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}${/^[0-9a-f]{8}$/.test(g.qid) || g.img ? `<button class="link" data-do="hata" data-q="${esc(g.qid)}">Bu soru hatalı</button>` : ""}</section>
   <div class="stack"><div id="teams"></div><section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, wide);
   put("#teams", S.players.some((p) => p.team !== undefined) ? teamsBox() : r.duel ? `<section class="card">${vs(r.duel)}</section>` : "");
   put("#rows", r.rows.map((x) => {
@@ -675,8 +679,9 @@ function final() {
   const title = team ? (team[0] === team[1] ? "Berabere" : teamName(team[0] > team[1] ? 0 : 1)) : w.map((p) => esc(p.name)).join(" ve ");
   const pod = !team && order.length > 2 ? `<div class="podium">${[1, 0, 2].map((i) => `<div class="step s${i + 1}">${disc(order[i])}<b>${esc(order[i].name)}</b><div class="blk"><span>${i + 1}</span>${order[i].score} puan</div></div>`).join("")}</div>` : "";
   mount("final" + g.qid, `${top()}<div class="cols"><section class="champ ${w.length > 1 ? "many" : ""}"><div class="row wrap" style="justify-content:center">${w.map((p) => disc(p, "full")).join("")}</div><p>${team && team[0] === team[1] ? "Kazanan yok" : w.length > 1 && !team ? "Arenanın şampiyonları" : "Arenanın şampiyonu"}</p><h1>${title}</h1>${w.length === 1 && !team ? unvan(w[0].un) : ""}</section>
-  <div class="stack"><div id="wheel"></div>${team ? teamsBox() : pod}<section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, isWide());
-  put("#rows", order.map((p, i) => { const st = g.stats[p.id] ?? { exact: 0, first: 0 }; return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${nm(p)}</b>${unvan(p.un)}<span class="g">${st.first} kez en yakın${st.exact ? `, ${st.exact} tam isabet` : ""}</span></div><div class="pts">${p.score}<small>${p.mine && g.settled && g.pay[p.id] ? "+" + g.pay[p.id] + " altın" : "puan"}</small></div></div>`; }).join("") + S.players.filter((p) => p.mine).flatMap((p) => (g.got?.[p.id] ?? []).map((id) => { if (id.startsWith("sv:")) { const [, n, gold] = id.split(":"), f = ITEMS.filter((i) => i.sv <= n).at(-1), yeni = f && f.sv > n - gold / 25; return `<div class="newtitle lvup"><p>${esc(p.name)} seviye atladı</p>${lv(Number(n), "xl")}<b>Seviye ${n}</b><p>+${gold} altın</p>${yeni ? `${disc({ ...p, fr: f.id }, "big")}<p class="sm">${esc(f.name)} çerçevesi artık senin</p>` : ""}</div>`; } if (id.startsWith("xp:")) return `<p class="info">+${id.slice(3)} seviye puanı</p>`; if (id.startsWith("gorev:")) return `<p class="info">Görev tamam: ${TASKS.find((t) => t.id === id.slice(6))?.n ?? ""}. Ödülün ana sayfada.</p>`; if (id.startsWith("unvan:")) return `<div class="newtitle"><p>${esc(p.name)} yeni bir unvan kazandı</p>${unvan(id.slice(6))}<p class="mute sm">Profilinden değiştirebilirsin.</p></div>`; const a = ACHIEVEMENTS.find((x) => x.id === id); return a ? `<p class="info">Başarı: ${a.n}. +${a.gold} altın</p>` : ""; })).join("") + `<div class="seg" style="margin-top:12px">${S.players.filter((p) => p.pid && !p.mine && !FR?.list.some((f) => f.pid === p.pid)).map((p) => `<button data-do="fadd" data-pid="${p.pid}">${esc(p.name)} oyuncusunu arkadaş ekle</button>`).join("")}</div>`);
+  <div class="stack"><div id="kart"></div><div id="wheel"></div>${team ? teamsBox() : pod}<section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, isWide());
+  put("#rows", order.map((p, i) => { const st = g.stats[p.id] ?? { exact: 0, first: 0 }; return `<div class="res" data-pl="${p.id}">${disc(p)}<div style="min-width:0"><b>${i + 1}. ${nm(p)}</b>${unvan(p.un)}<span class="g">${st.first} kez en yakın${st.exact ? `, ${st.exact} tam isabet` : ""}</span></div><div class="pts">${p.score}<small>${p.mine && g.settled && g.pay[p.id] ? "+" + g.pay[p.id] + " altın" : "puan"}</small></div></div>`; }).join("") + S.players.filter((p) => p.mine).flatMap((p) => (g.got?.[p.id] ?? []).map((id) => { if (id.startsWith("sv:")) { const [, n, gold] = id.split(":"), f = ITEMS.filter((i) => i.sv <= n).at(-1), yeni = f && f.sv > n - gold / 25; return `<div class="newtitle lvup"><p>${esc(p.name)} seviye atladı</p>${lv(Number(n), "xl")}<b>Seviye ${n}</b><p>+${gold} altın</p>${yeni ? `${disc({ ...p, fr: f.id }, "big")}<p class="sm">${esc(f.name)} çerçevesi artık senin</p>` : ""}</div>`; } if (id.startsWith("lig:")) return `<p class="info">+${id.slice(4)} haftalık lig puanı</p>`; if (id.startsWith("xp:")) return `<p class="info">+${id.slice(3)} seviye puanı</p>`; if (id.startsWith("gorev:")) return `<p class="info">Görev tamam: ${TASKS.find((t) => t.id === id.slice(6))?.n ?? ""}. Ödülün ana sayfada.</p>`; if (id.startsWith("unvan:")) return `<div class="newtitle"><p>${esc(p.name)} yeni bir unvan kazandı</p>${unvan(id.slice(6))}<p class="mute sm">Profilinden değiştirebilirsin.</p></div>`; const a = ACHIEVEMENTS.find((x) => x.id === id); return a ? `<p class="info">Başarı: ${a.n}. +${a.gold} altın</p>` : ""; })).join("") + `<div class="seg" style="margin-top:12px">${S.players.filter((p) => p.pid && !p.mine && !FR?.list.some((f) => f.pid === p.pid)).map((p) => `<button data-do="fadd" data-pid="${p.pid}">${esc(p.name)} oyuncusunu arkadaş ekle</button>`).join("")}</div>`);
+  put("#kart", `<button class="btn full" data-do="kart">${I.share} Sonuç kartını paylaş</button>`);
   if (g.wheel) wheel(g.wheel);
   put("#foot", foot(S.host ? `<button class="btn main full" data-do="lobby">Aynı odayla yeniden oyna</button>` : `<p class="center mute">Kurucu yeni oyunu başlatabilir. Odada kal.</p>`));
 }
@@ -818,15 +823,25 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   local() { open(`<form class="stack" data-form="local"><h3>Telefonsuz oyuncu</h3><p class="mute">Sırası gelince cevabını bu cihazdan yazar.</p><input class="field" id="lname" maxlength="16" autocomplete="off" aria-label="Oyuncu adı" placeholder="Adı"><button class="btn main full" type="submit">Ekle</button><button class="btn ghost full" type="button" data-do="close">Vazgeç</button></form>`); $("#lname").focus(); },
   remove(b) { const p = pl(b.dataset.id); if (p) confirmBox("Oyuncuyu çıkar", `${esc(p.name)} odadan çıkarılacak.`, "Çıkar", () => send({ t: "remove", id: p.id })); },
   start: () => send({ t: "start", seen: store.get("seen", []) }),
+  kart(b) {
+    const g = S.game, w = g.winners.map(pl).filter(Boolean), team = g.teamScore, order = g.final.map(pl).filter(Boolean), ber = team && team[0] === team[1];
+    kartPaylas(X, b, { ust: ber ? "BERABERE" : w.length > 1 && !team ? "ARENANIN ŞAMPİYONLARI" : "ARENANIN ŞAMPİYONU", buyuk: team ? (ber ? `${team[0]} – ${team[1]}` : teamName(team[0] > team[1] ? 0 : 1)) : w.map((p) => p.name).join(" ve "), alt: `${S.title}, ${new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}`, kisiler: w.length ? w : order.slice(0, 1), liste: order.map((p, i) => ({ ...p, s: i + 1, puan: p.score })), metin: "Tahmin Arenası’nda maçı bitirdik. Sıra sende!", url: location.origin });
+  },
   hand(b) { handed = b.dataset.key; render(); },
   skip: () => send({ t: "skip", qid: S.game.qid, pos: S.game.now[0] }),
   next: () => send({ t: "next", qid: S.game.qid }),
   lobby: () => send({ t: "lobby" }),
   claim: () => send({ t: "claim" }),
 };
+/* ---------- ayrı dosyalardaki bölümler ---------- */
+const X = {
+  $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx,
+  close: () => dlg.close(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
+};
+for (const [k, f] of Object.entries({ lig: ligBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {
-  e.preventDefault(); const f = e.target;
+  e.preventDefault(); const f = e.target; FORMS[f.dataset.form]?.(f);
   if (f.dataset.form === "friend") { const c = $("#fc").value.trim(); if (c.length !== 6) return toast("Arkadaş kodu 6 karakterdir."); friendsCall({ act: "ekle", code: c }).then((d) => { if (d?.msg) toast(d.msg); }); }
   if (f.dataset.form === "code") { const c = $("#code").value.trim().toLocaleUpperCase("tr-TR").replace("İ", "I"); if (!/^[A-Z]{4}$/.test(c)) return toast("Kod 4 harften oluşur."); dlg.close(); enter(c); }
   if (f.dataset.form === "name") { const n = $("#name").value.trim(); if (!n) return toast("Bir isim yaz."); store.set("name", n); store.set("watch", null); $("#name").blur(); send({ t: "join", name: n }); }
@@ -841,6 +856,7 @@ document.addEventListener("submit", (e) => {
   }
 });
 document.addEventListener("input", (e) => {
+  for (const b of Object.values(BOLUM)) b.input?.(e);
   if (e.target.id === "fc") e.target.value = e.target.value.toLocaleUpperCase("tr-TR").replace(/İ/g, "I").replace(/[^A-Z0-9]/g, "");
   if (e.target.id === "code") e.target.value = e.target.value.toLocaleUpperCase("tr-TR").replace(/İ/g, "I").replace(/[^A-Z]/g, "");
   if (e.target.id === "g") { const v = parseNum(e.target.value); $("#read").innerHTML = v === null ? (e.target.value.trim() ? "Sadece sayı yaz" : "") : `Tahminin: <b>${esc(fmt(v, S.game.s))}</b>`; }
@@ -860,7 +876,7 @@ setTheme(theme);
 
 /* ---------- açılış ---------- */
 const m = location.pathname.match(/^\/o\/([a-z]{4})\/?$/i), ekle = location.pathname.match(/^\/ekle\/([a-z0-9]{6})\/?$/i);
-if (m) enter(m[1].toUpperCase()); else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else if (/^\/arkadas\/?$/.test(location.pathname)) { home(); openPage("arkadas"); } else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
+if (m) enter(m[1].toUpperCase()); else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else if (PAGES[location.pathname.match(/^\/s\/([a-z]+)\/?$/)?.[1]]) openPage(location.pathname.split("/")[2]); else if (/^\/arkadas\/?$/.test(location.pathname)) { home(); openPage("arkadas"); } else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Bildirime dokununca açık olan uygulama doğru yere gider; uygulama önündeyken gelen davet pencereyle gösterilir.

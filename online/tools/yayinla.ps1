@@ -122,7 +122,16 @@ try {
   $out = Join-Path $root ".yayin.json"
   if (Test-Path $out) { Remove-Item $out -Force }
   $env:WRANGLER_OUTPUT_FILE_PATH = $out
-  & node $wr deploy
+  # Bildirilen sorular sayfasinin gizli anahtari. Bu bilgisayarda uretilir, kaynak koda ve GitHub'a yazilmaz.
+  $keyFile = Join-Path $root ".sahip-anahtari.txt"
+  $key = if (Test-Path $keyFile) { "$(Get-Content $keyFile -TotalCount 1)".Trim() } else { "" }
+  if ($key -cnotmatch "^[0-9a-f]{48}$") {
+    $rand = New-Object byte[] 24
+    $gen = [Security.Cryptography.RandomNumberGenerator]::Create(); $gen.GetBytes($rand); $gen.Dispose()
+    $key = -join ($rand | ForEach-Object { $_.ToString("x2") })
+    Set-Content -Path $keyFile -Value $key -Encoding ASCII
+  }
+  & node $wr deploy --var "SAHIP:$key"
   if ($LASTEXITCODE -ne 0) { throw "Yayinlama tamamlanamadi. Yukaridaki mesaji Claude'a gonder." }
 
   $url = $null
@@ -138,6 +147,7 @@ try {
   if (-not $url) { Say "Yayinlandi. Adresi yukaridaki satirlarda, 'workers.dev' ile biten link." "Green"; exit 0 }
   if ($url -notmatch "^https?://") { $url = "https://$url" }
   Set-Content -Path (Join-Path $root "OYUN-LINKI.txt") -Value $url -Encoding ASCII
+  Set-Content -Path (Join-Path $root "SORU-BILDIRIMLERI-LINKI.txt") -Value "$url/s/sahip#$key" -Encoding ASCII
 
   if ($Sessiz) { Say "OYUN YAYINDA: $url" "Green"; exit 0 }
   Say "Site aciliyor mu diye bakiliyor (yeni adreste birkac dakika surebilir)..."
