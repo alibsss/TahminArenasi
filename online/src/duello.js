@@ -24,7 +24,7 @@ export const Duello = (B) => class extends B {
     };
   }
   duelloSoru(a, b) {
-    const no = new Set([...this.kapali(), ...this.q("SELECT qs FROM duello WHERE a IN (?,?) OR b IN (?,?) ORDER BY at DESC LIMIT 60", a, b, a, b).flatMap((d) => JSON.parse(d.qs))]), l = BANK.filter((q) => !no.has(q.i));
+    const no = new Set([...this.kapali(), ...this.q("SELECT qs FROM duello WHERE a IN (?,?) OR b IN (?,?) ORDER BY at DESC LIMIT 60", a, b, a, b).flatMap((d) => JSON.parse(d.qs))]), l = BANK.filter((q) => !no.has(q.i) && !q.ses);
     const qs = pickQuestions(l.filter((q) => !q.img), 4, rnd); qs.splice(2, 0, ...pickQuestions(l.filter((q) => q.img), 1, rnd)); return qs.map((q) => q.i);
   }
   duello(k, b = {}) {

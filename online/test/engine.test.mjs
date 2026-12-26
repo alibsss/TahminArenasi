@@ -219,3 +219,18 @@ test("blöf: tahminler isimsiz, kendine koyulmaz, doğruya koyan kazanır", () =
   E.koy(x.r, x.tok(a), a, 1, 1, 0, BY); E.koy(x.r, x.tok(b), b, 0, 3, 0, BY); assert.equal(x.r.phase, "question"); E.koy(x.r, x.tok(c), c, 1, 2, 0, BY); assert.equal(x.r.phase, "reveal"); assert.deepEqual([g.score[a], g.score[b], g.score[c]], [14, 13, 8]); x.next(); assert.ok(!g.blof.sec);
   for (const id of g.turn) E.guess(x.r, x.tok(id), id, 7, 0, BY); assert.equal(x.r.phase, "reveal", "herkes aynı şeyi yazdıysa puan koyma yok");
 });
+test("sesli sorular: kapalıyken gelmez, açıkken sayısı ve süresi doğru, 3.000 soru", () => {
+  assert.ok(BANK.length >= 3000); assert.ok(BANK.filter((q) => q.ses).length >= 80);
+  for (let k = 0; k < 40; k++) { const x = setup(2, { rounds: 10, cats: k % 2 ? ["Tarih"] : [] }, k); x.go(); assert.ok(x.r.game.qs.every((i) => !BY.get(i).ses)); }
+  for (const [n, s] of [[5, 2], [10, 3], [20, 5]]) for (let k = 0; k < 20; k++) {
+    const x = setup(2, { rounds: n, sesli: true, resim: k % 2 === 0, timer: 20, order: "ayni" }, k); x.go(1000); const l = x.r.game.qs.map((i) => BY.get(i)); assert.equal(l.length, n); assert.equal(new Set(x.r.game.qs).size, n); assert.equal(l.filter((q) => q.ses).length, s);
+    assert.equal(x.r.game.deadline, 1000 + 20000 + Math.ceil(l[0].ses ?? 0) * 1000);
+  }
+  for (const mode of ["hayatta", "final", "maraton", "blof", "kupa", "takim", "zaman"]) { const x = setup(4, { mode, sesli: true }, 5); x.go(); assert.ok(x.r.game.qs.some((i) => BY.get(i).ses) || x.r.game.open, mode); assert.ok(x.r.game.qs.length); }
+});
+test("çark: ağırlıklar tutar, gerçek maç değilse altın ve eşya çıkmaz", () => {
+  const say = {}, rng = seeded(9), r = { phase: "final", game: { accs: { p: "k" }, wheel: null }, players: [{ id: "p", owner: "t" }], wheelHist: [] };
+  for (let i = 0; i < 20000; i++) { r.wheelHist = []; r.game.wheel = { id: "p", prize: null }; const k = E.spin(r, "t", rng).prize; say[k] = (say[k] ?? 0) + 1; }
+  assert.deepEqual(Object.keys(say).sort(), [...E.WHEEL].sort()); assert.ok(say.g250 < 200 && say.g25 > say.g50 && say.g50 > say.g100 && say.ceza < 800 && say.esya < 600);
+  for (let i = 0; i < 3000; i++) { r.game.wheel = { id: "p", prize: null }; assert.ok(!/^(g\d|esya|xp)/.test(E.spin(r, "t", rng, false).prize)); }
+});

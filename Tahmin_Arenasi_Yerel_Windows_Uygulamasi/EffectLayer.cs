@@ -26,6 +26,13 @@ public sealed class EffectLayer : FrameworkElement
         ["ef14"] = new("dragon", new[] { "#FF3D16", "#FF9A32", "#FFE37A" }, 100, 11, "", "#3D070D"),
         ["ef41"] = new("fall", new[] { "#FFFFFF", "#E6F6FF" }, 60, 5, "snow", "#1F4F8F"),
         ["ef42"] = new("burst", new[] { "#FF4F5E", "#FFD83D", "#5FDC6A", "#3CC4FF", "#D36BFF" }, 70, 4, "", "#1A1450"),
+        ["ef61"] = new("twinkle", new[] { "#FFE08A", "#FFFFFF", "#B9C4FF" }, 60, 6, "star", "#141247"),
+        ["ef62"] = new("fall", new[] { "#FF6AA8", "#FFD83D", "#5FDC6A", "#3CC4FF", "#FF9640" }, 60, 6, "", "#5B2A86"),
+        ["ef63"] = new("rainbow", new[] { "#FF4F5E", "#FFD83D", "#5FDC6A", "#3CC4FF", "#FF7AC8" }, 34, 8, "", "#1F5FA8"),
+        ["ef64"] = new("rise", new[] { "#E0162F", "#FF7A2A", "#FFF0C0" }, 110, 9, "", "#4A0A1C"),
+        ["ef65"] = new("twinkle", new[] { "#FFCA4B", "#FF5A4F", "#FFFFFF" }, 64, 7, "star", "#5E0C1F"),
+        ["ef66"] = new("burst", new[] { "#FF2F3F", "#FFFFFF", "#FF8A8F" }, 70, 4, "", "#5A0716"),
+        ["ef67"] = new("mist", new[] { "#7DF3FF", "#D8FBFF" }, 16, 72, "", "#0C6F8F"),
         ["ef15"] = new("rays", new[] { "#FFF3B0", "#FFFFFF" }, 24, 4, "", "#8A6414"),
     };
 

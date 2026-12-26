@@ -6,7 +6,7 @@ import { trDay } from "../public/ilerleme.js";
 export { Arena } from "./arena.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
-const CATS = [...new Set(BANK.filter((q) => !q.img).map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
+const CATS = [...new Set(BANK.filter((q) => !q.img && !q.ses).map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
 const ABC = "ABCDEFGHJKLMNPRSTUVYZ";                  // karışan harfler (I, O, Q, W, X) yok
 const ROOM_TTL = 6 * 60 * 60 * 1000;                 // 6 saat boş kalan oda silinir
 const GRACE = 1200;                                  // ağ gecikmesi payı
@@ -67,6 +67,7 @@ export default {
       else if (act === "/duello") out = await arena.duello(accKey(tok, ""), b);
       else if (act === "/hediye") out = await arena.hediye(accKey(tok, ""), b);
       else if (act === "/kulup") out = await arena.kulup(accKey(tok, ""), b);
+      else if (act === "/ozel") out = await arena.ozelOdul(accKey(tok, ""), String(b.ev), String(b.ne));
       else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
       else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
@@ -213,8 +214,9 @@ export class Room extends DurableObject {
     E.setPaket(this.r, tok, p);
   }
   async spin(tok) {
-    const s = E.spin(this.r, tok, rng);
-    await this.arena.addReward(this.r.game.gid, s.acc, s.prize);
+    // Altın ve eşya dilimleri yalnızca en az iki ayrı hesabın oynadığı maçta çıkar.
+    const s = E.spin(this.r, tok, rng, new Set(Object.values(this.r.game.accs).filter((k) => k && !k.includes("|"))).size >= 2);
+    const ek = await this.arena.addReward(this.r.game.gid, s.acc, s.prize); if (ek && typeof ek === "object") this.r.game.wheel.ek = ek;
     await this.sync(this.r.players.filter((p) => p.id === s.id));
   }
   async start(tok, seen, now) {

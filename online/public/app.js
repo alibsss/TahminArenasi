@@ -1,15 +1,18 @@
 import qrcode from "/qrcode.mjs";
 import { AVATARS } from "/avatars.js";
-import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, REACTIONS, TITLES, NEWYEAR_END, rarity } from "/catalog.js";
+import { ITEMS, EFFECTS, JOKERS, ACHIEVEMENTS, SETS, SET_GOLD, REACTIONS, TITLES, NEWYEAR_END, rarity, satista } from "/catalog.js";
 import { runFx } from "/fx.js";
 import { MAX_LEVEL, TASKS, XP } from "/ilerleme.js";
 import { ligBolum } from "/lig.js";
 import { paketBolum } from "/paket.js";
 import { duelloBolum } from "/duello.js";
 import { kulupBolum } from "/kulup.js";
+import { etkinlikBolum } from "/etkinlik.js";
+import { ozelSatis, ozelAdi } from "/ozel.js";
+import { CARK } from "/ilerleme.js";
 import { kartPaylas } from "/kart.js";
 
-const VERSION = "2.9.0";
+const VERSION = "3.0.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -40,7 +43,7 @@ const REW = {
   al: ["PUAN TRANSFERİ", "Seçtiğin rakipten 2 puan sana geçer."], ipucu: ["İPUCU", "Cevabın bulunduğu geniş aralığı yalnızca sana gösterir."], guclu: ["GÜÇLÜ İPUCU", "Cevabın bulunduğu dar aralığı yalnızca sana gösterir."],
   soru: ["SORU DEĞİŞTİR", "Kimse cevaplamadan soruyu değiştirir."], sure: ["+10 SANİYE", "Sıran sendeyken süreni 10 saniye uzatır."], casus: ["CASUS", "Şu ana kadar kilitlenen rakip tahminlerini yalnızca sana gösterir."],
 };
-const WHEEL = ["p2", "p5", "ceza", "r2", "r3", "x2", "al", "ipucu", "guclu", "soru", "sure"];
+const WHEEL = CARK.map((c) => c.k), CARKR = { altin: "#c98500", esya: "#e0368f", xp: "#0f9a88", cift: "#8a3ff0" };
 const coin = (n) => `<span class="coin">${Number(n).toLocaleString("tr-TR")}</span>`;
 
 const I = {
@@ -178,7 +181,7 @@ async function api(act = "", body) {
   const r = await fetch("/api/hesap" + act, { method: body ? "POST" : "GET", headers: { "x-arena": token, ...(local ? { "x-yerel": encodeURIComponent(local) } : {}), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d;
 }
-async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); put("#duel", BOLUM.duello.ana() + BOLUM.kulup.ana()); BOLUM.lig.ligson(ME); BOLUM.kulup.kutla(); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
+async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); put("#duel", BOLUM.etkinlik.ana() + BOLUM.duello.ana() + BOLUM.kulup.ana()); BOLUM.lig.ligson(ME); BOLUM.kulup.kutla(); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
 async function act(path, body) {
   try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : (d.got ?? []).filter((x) => !x.startsWith("unvan:"))) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
   catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
@@ -210,7 +213,7 @@ function home() {
   <div class="stack">
     ${fresh ? `<button class="btn full" data-do="rejoin" data-code="${esc(l.code)}">${esc(l.title ?? l.code)}: geri dön</button>` : ""}
     <button class="btn main full" data-do="create">Oda kur</button>
-    <div class="stack" id="duel">${BOLUM.duello.ana() + BOLUM.kulup.ana()}</div>
+    <div class="stack" id="duel">${BOLUM.etkinlik.ana() + BOLUM.duello.ana() + BOLUM.kulup.ana()}</div>
     <div class="iki" id="iki">${BOLUM.lig.anaKart()}</div>
     <section class="card stack gun" id="gun">${dailyHtml()}</section>
     <section class="card stack"><h3>Açık odalar</h3><div class="stack" id="rooms"><p class="mute">Odalar aranıyor…</p></div><button class="btn ghost full" data-do="bycode">Kodla katıl</button></section>
@@ -262,13 +265,15 @@ const SHOP = { vi: "Vitrin", ...KIND, ko: "Özel Koleksiyonlar", tp: "Tepkiler",
 const RARE = ["Hepsi", "Yaygın", "Alışılmadık", "Nadir", "Destansı", "Efsanevi"];
 let rare = 0;
 /** Vitrindeki ürün her gün değişir; herkes aynı gün aynı ürünü görür. */
-function today(k) { const l = ITEMS.filter((i) => i.kind === k && !i.until && i.price > (k === "av" ? 700 : 600)); return l[Math.floor((Date.now() + 3 * 36e5) / 864e5) % l.length]; }
+function today(k) { const l = ITEMS.filter((i) => i.kind === k && !i.until && !i.ozel && i.price > (k === "av" ? 700 : 600)); return l[Math.floor((Date.now() + 3 * 36e5) / 864e5) % l.length]; }
 const has = (id) => ME?.owned.includes(id);
 const view1 = (i, cls = "big") => (i.kind === "dn" ? `<span class="dnk">${disc(ME ?? {}, cls)}<img src="/kozmetik/ikon/dans.webp" alt=""></span>` : i.kind === "av" ? disc({ av: i.id }, cls) : i.kind === "fr" ? disc({ ...ME, fr: i.id }, cls) : `<span class="efbox" data-ef="${i.id}" style="${efNote(i.id)}"></span>`);
 const efNote = (i) => { const c = EFFECTS[i]; return c ? `background:linear-gradient(160deg,${c.bg},#0c1130 130%)` : ""; };
 /** Efekt kartlarına efektin kendi çiziminden bir kare koyar. */
 function paintEf() { document.querySelectorAll(".efbox[data-ef]").forEach((b) => { if (!b.firstChild) runFx(b, b.dataset.ef, true); }); }
-const onSale = (i) => !i.until || Date.now() < i.until;
+const onSale = (i) => satista(i.ids ? byId(i.ids[0]) : i);
+/** Süreli ürünün etiketi: satıştayken son gün, değilken hangi günlerde satıldığı. */
+const sureli = (i) => { const t = ozelSatis(i.id); return t ? `${new Date(t - 1).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" })} sonuna kadar` : `${ozelAdi(i.id)} ürünü`; };
 const reactPic = (k, big = "") => { const r = REACTIONS[k]; return r.t ? `<span class="say ${big}">${r.t}</span>` : `<img class="rx ${big}" src="/kozmetik/tepki/${k}.webp" alt="${r.n}" draggable="false">`; };
 const packOf = (id) => Object.keys(REACTIONS).filter((k) => REACTIONS[k].p === id);
 const reactShop = () => `<p class="mute">Tepkiler maç sırasında herkesin ekranında, senin avatarının yanında çıkar. Paketi bir kez alırsın, hep kullanırsın. ${Object.keys(REACTIONS).filter((k) => !REACTIONS[k].p).map((k) => reactPic(k)).join("")} herkeste ücretsiz.</p>
@@ -276,8 +281,8 @@ const reactShop = () => `<p class="mute">Tepkiler maç sırasında herkesin ekra
 const rar = (i) => (i.sv ? [`Seviye ${i.sv} ödülü`, 5] : rarity(i.price));
 function itemCard(i) {
   const [rn, rc] = rar(i), on = ME && ME[i.kind] === i.id, mine = has(i.id), poor = ME && !mine && ME.gold < i.price;
-  return `<article class="item r${rc} ${on ? "on" : ""}"><button class="pic ${i.sv ? "sv" : ""}" data-do="try" data-id="${i.id}" aria-label="${esc(i.name)}, önizle">${view1(i)}<b>${esc(i.name)}</b><span class="rar">${i.until ? (onSale(i) ? "15 Ocak’a kadar" : "Yılbaşı 2027") : rn}</span></button>
-    ${on ? '<span class="act used">Kullanılıyor</span>' : mine ? `<button class="act use" data-do="equip" data-id="${i.id}">Kullan</button>` : i.sv ? `<span class="act used">${i.sv}. seviyede</span>` : `<button class="act ${poor ? "poor" : ""}" data-do="item" data-id="${i.id}" aria-label="${esc(i.name)}, ${i.price} altına satın al">${coin(i.price)}<span>${poor ? "Biriktir" : "Satın al"}</span></button>`}
+  return `<article class="item r${rc} ${on ? "on" : ""}"><button class="pic ${i.sv ? "sv" : ""}" data-do="try" data-id="${i.id}" aria-label="${esc(i.name)}, önizle">${view1(i)}<b>${esc(i.name)}</b><span class="rar">${i.until || i.ozel ? sureli(i) : rn}</span></button>
+    ${on ? '<span class="act used">Kullanılıyor</span>' : mine ? `<button class="act use" data-do="equip" data-id="${i.id}">Kullan</button>` : i.sv ? `<span class="act used">${i.sv}. seviyede</span>` : !onSale(i) ? '<span class="act used">Satışta değil</span>' : `<button class="act ${poor ? "poor" : ""}" data-do="item" data-id="${i.id}" aria-label="${esc(i.name)}, ${i.price} altına satın al">${coin(i.price)}<span>${poor ? "Biriktir" : "Satın al"}</span></button>`}
     <button class="act see" data-do="try" data-id="${i.id}">${mine ? "Senin, önizle" : "Önizle"}</button></article>`;
 }
 const grid = (l) => `<div class="grid">${l.map(itemCard).join("")}</div>`;
@@ -498,7 +503,7 @@ async function applyUpdate() {
   try { sessionStorage.setItem("arena_upd", newer ?? "x"); sessionStorage.setItem("arena_done", "1"); } catch {}
   try { const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch {}
   try { for (const k of await caches.keys()) if (k.startsWith("arena-online-")) await caches.delete(k); } catch {}
-  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/duello.js", "/kulup.js", "/dans.js", "/dans.css", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+  await Promise.all(["/", "/app.js", "/style.css", "/catalog.js", "/avatars.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/paket.js", "/duello.js", "/kulup.js", "/etkinlik.js", "/ozel.js", "/dans.js", "/dans.css", "/ses.js", "/tv.html", "/tv.js", "/tv.css", "/qrcode.js"].map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
   location.reload();
 }
 function updateHtml() {
@@ -584,7 +589,7 @@ function lobby() {
     ${s.mode === "ozel" ? `<form class="set" data-form="points"><label class="lbl">Sıralama puanları</label><div class="pgrid">${s.points.map((x, i) => `<label>${i + 1}.<input class="field" inputmode="numeric" maxlength="4" value="${x}" ${h ? "" : "disabled"}></label>`).join("")}</div>${h ? '<button class="btn full" type="submit">Puanları kaydet</button>' : ""}</form>` : ""}
     ${elim || s.mode === "final" ? "" : `<div class="set"><label class="lbl">Son soru</label>${seg("final2x", [[true, "İki kat puan"], [false, "Normal"]])}</div>`}
     ${BOLUM.paket.oda()}
-    ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>`}
+    ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Sesli sorular</label>${seg("sesli", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.sesli ? "Kısa maçta 2, uzun maçta dört sorudan biri dinlenerek cevaplanır. Telefonun sesini aç." : "Kaç kez çaldı, kaç saniye sürdü gibi sesli sorular gelmez."}</p></div><div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>`}
     <div class="set"><label class="lbl">Oda</label>${seg("hidden", [[false, "Ana sayfada görünsün"], [true, "Gizli"]])}</div>
     ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Kategoriler</label><div class="seg"><button data-do="cat" data-c="" aria-pressed="${!s.cats.length}" ${h ? "" : "disabled"}>Hepsi</button>${CATS.map((c) => `<button data-do="cat" data-c="${esc(c)}" aria-pressed="${s.cats.includes(c)}" ${h ? "" : "disabled"}>${esc(c)}</button>`).join("")}</div></div>`}`);
   put("#foot", foot(h ? `<button class="btn main full" data-do="start" ${n < 2 || (s.mode === "kupa" && n !== 4 && n !== 8) ? "disabled" : ""}>${n < 2 ? "En az 2 oyuncu gerekli" : s.mode === "kupa" && n !== 4 && n !== 8 ? `Turnuva için ${n < 4 ? 4 - n : 8 - n} oyuncu daha` : "Oyunu başlat"}</button>` : `<p class="center mute">Kurucunun oyunu başlatması bekleniyor.</p>`));
@@ -615,7 +620,7 @@ function question() {
   const g = S.game, seq = S.settings.order === "sira";
   const fresh = mount("q" + g.qid, `${top(`<span class="clock" id="clock"></span>`)}
   <div class="bar" id="bar"><i></i></div>
-  <div class="cols play"><div class="stack"><section class="card q"><div class="row between"><span class="cat" id="cat"></span><span class="mute sm" id="rnd"></span></div>${qimg(g)}<h2>${esc(g.q)}</h2></section>
+  <div class="cols play"><div class="stack"><section class="card q"><div class="row between"><span class="cat" id="cat"></span><span class="mute sm" id="rnd"></span></div>${qimg(g)}<h2>${esc(g.q)}</h2>${BOLUM.etkinlik.qses(g)}</section>
   <div class="order" id="order"></div></div><div class="stack"><section id="act"></section><section class="card stack" id="board"></section></div></div><div class="sticky" id="foot"></div>`, isWide());
   put("#board", board());
   put("#cat", esc(g.c) + (g.final2x ? ' <span class="x2">· İki kat puan</span>' : ""));
@@ -673,7 +678,7 @@ function tick() {
   const b = $("#bar");
   if (!g.deadline) { c.textContent = g.paused ? "Durdu" : ""; b.style.visibility = "hidden"; return; }
   const left = Math.max(0, g.deadline - Date.now() - offset), s = Math.ceil(left / 1000), hot = s <= 5;
-  b.style.visibility = ""; b.firstChild.style.transform = `scaleX(${left / 1000 / S.game.secs})`;
+  b.style.visibility = ""; b.firstChild.style.transform = `scaleX(${Math.min(1, left / 1000 / S.game.secs)})`;
   if (c.textContent !== String(s)) { c.textContent = s; if (hot && s > 0 && (g.now.some((x) => pl(x)?.mine) || !me()) && !store.get("nocount", false)) play("countdown"); }
   c.classList.toggle("hot", hot); b.classList.toggle("hot", hot);
 }
@@ -692,7 +697,7 @@ function reveal() {
   const g = S.game, r = g.reveal, wide = isWide();
   const isFav = store.get("fav", []).some((f) => f.q === g.q);
   mount("r" + g.qid, `${top()}
-  <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button>${qimg(g, true)}<p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}${/^[0-9a-f]{8}$/.test(g.qid) || g.img ? `<button class="link" data-do="hata" data-q="${esc(g.qid)}">Bu soru hatalı</button>` : ""}</section>
+  <div class="cols"><section class="card answer"><button class="icon fav" data-do="fav" aria-pressed="${isFav}" aria-label="Favoriye ekle">${I.star}</button>${qimg(g, true)}<p class="mute">${esc(g.q)}</p><div class="n">${fmt(r.a, g.s)}</div>${targetLine(r.rows, r.a)}${BOLUM.etkinlik.qses(g, true)}${/^[0-9a-f]{8}$/.test(g.qid) || g.img || g.ses ? `<button class="link" data-do="hata" data-q="${esc(g.qid)}">Bu soru hatalı</button>` : ""}</section>
   <div class="stack"><div id="teams"></div><section class="card" id="rows"></section></div></div><div class="sticky" id="foot"></div>`, wide);
   put("#teams", S.players.some((p) => p.team !== undefined) ? teamsBox() : r.duel ? `<section class="card">${vs(r.duel)}</section>` : g.kupa ? `<section class="card stack">${kupaTablo(g.kupa)}</section>` : "");
   put("#rows", r.rows.map((x) => {
@@ -721,16 +726,22 @@ function final() {
 function wheel(w) {
   const box = $("#wheel"), p = pl(w.id), key = S.game.qid; if (!box || !p) return;
   if (box.dataset.key !== key) {
-    box.dataset.key = key; const n = WHEEL.length, seg = 360 / n, col = ["#5b4bce", "#1f7fc0", "#0f8f82", "#b0489c", "#c07a24", "#3a62b8"];
+    box.dataset.key = key; const n = WHEEL.length, seg = 360 / n, col = ["#4a3fc0", "#1f6fc0"];
     const pt = (a, r) => `${(150 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(150 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
-    box.className = "card stack center"; box.innerHTML = `<h3>Şampiyonun ödül çarkı</h3><div class="wh"><svg viewBox="0 0 300 300" role="img" aria-label="Ödül çarkı"><circle cx="150" cy="150" r="148" fill="#ffca4b"/><circle cx="150" cy="150" r="141" fill="#0c1130"/><g id="wg">${WHEEL.map((k, i) => `<path d="M150 150L${pt(i * seg, 136)}A136 136 0 0 1 ${pt((i + 1) * seg, 136)}Z" fill="${k === "ceza" ? "#a31f3d" : col[i % 6]}" stroke="#ffe9a8" stroke-width="1.500"/><text transform="rotate(${(i + 0.5) * seg} 150 150) translate(150 26) rotate(90)" text-anchor="start" dominant-baseline="middle">${k === "al" ? "TRANSFER" : REW[k][0]}</text>`).join("")}</g><circle cx="150" cy="150" r="24" fill="#ffca4b"/><circle cx="150" cy="150" r="17" fill="#ff4f73"/><path d="M150 26L137 -2H163Z" fill="#fff" stroke="#0c1130" stroke-width="3"/></svg></div><div id="wres"></div>`;
+    box.className = "card stack center"; box.innerHTML = `<h3>Şampiyonun ödül çarkı</h3><div class="wh"><svg viewBox="0 0 300 300" role="img" aria-label="Ödül çarkı"><circle cx="150" cy="150" r="148" fill="#ffca4b"/><circle cx="150" cy="150" r="141" fill="#0c1130"/><g id="wg">${WHEEL.map((k, i) => `<path d="M150 150L${pt(i * seg, 136)}A136 136 0 0 1 ${pt((i + 1) * seg, 136)}Z" fill="${k === "ceza" ? "#a31f3d" : CARKR[CARK[i].t] ?? col[i % 2]}" stroke="#ffe9a8" stroke-width="1.500"/><text transform="rotate(${(i + 0.5) * seg} 150 150) translate(150 26) rotate(90)" text-anchor="start" dominant-baseline="middle">${CARK[i].y}</text>`).join("")}</g><circle cx="150" cy="150" r="24" fill="#ffca4b"/><circle cx="150" cy="150" r="17" fill="#ff4f73"/><path d="M150 26L137 -2H163Z" fill="#fff" stroke="#0c1130" stroke-width="3"/></svg></div><div id="wres"></div>`;
     if (w.prize) return stop(false);
   }
   if (!w.prize) { put("#wres", p.mine ? `<button class="btn main full" data-do="spin">Çarkı çevir</button>` : `<p class="mute">${esc(p.name)} çarkı çevirecek.</p>`); return; }
   if (box.dataset.done) return;
   stop(true);
   function stop(anim) {
-    box.dataset.done = "1"; const i = WHEEL.indexOf(w.prize), end = 360 * 6 - (i + 0.5) * (360 / WHEEL.length), g = $("#wg"), say = () => put("#wres", `<p><b class="x2">${REW[w.prize][0]}</b></p><p class="mute sm">${esc(p.name)} kazandı. ${REW[w.prize][1]}${w.prize === "ceza" ? "" : " Sonraki maçta çantasında."}</p>`);
+    box.dataset.done = "1"; const i = WHEEL.indexOf(w.prize), end = 360 * 6 - (i + 0.5) * (360 / WHEEL.length), g = $("#wg"), c = CARK[i], say = () => {
+      const e = w.ek ?? {}, it = e.esya && byId(e.esya), d = REW[w.prize]?.[1] ?? "", kim = `<b>${esc(p.name)}</b> kazandı. `;
+      put("#wres", `<p><b class="x2">${REW[w.prize]?.[0] ?? (e.altin ? `${e.altin} ALTIN` : c.y)}</b></p>${it ? `<div class="cikan">${view1(it)}</div><p><b>${esc(it.name)}</b></p><p class="mute sm">${kim}Ürün hesabında, marketten ya da envanterden kullanabilirsin.</p>`
+        : e.altin ? `<p class="mute sm">${kim}Küçük ürünlerin hepsi zaten sende, yerine altın geldi.</p>` : e.cift ? `<div class="cikan">${e.cift.map((k) => `<span class="jk">${REW[k][0]}</span>`).join("")}</div><p class="mute sm">${kim}İkisi de sonraki maçta çantada.</p>`
+        : `<p class="mute sm">${kim}${c.t ? c.d : d + (w.prize === "ceza" ? "" : " Sonraki maçta çantada.")}</p>`}`);
+      paintEf(); if (p.mine && c.t && c.t !== "cift") { loadMe(); if (anim && (c.t === "altin" || e.altin)) goldFly(c.v ?? e.altin); }
+    };
     if (!anim || matchMedia("(prefers-reduced-motion:reduce)").matches) { g.style.transform = `rotate(${end}deg)`; return say(); }
     put("#wres", '<p class="mute">Çark dönüyor…</p>'); g.style.transition = "transform 5.2s cubic-bezier(.12,.7,.12,1)"; requestAnimationFrame(() => requestAnimationFrame(() => (g.style.transform = `rotate(${end}deg)`))); setTimeout(() => { play("reveal"); say(); }, 5300);
   }
@@ -869,10 +880,10 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
 };
 /* ---------- ayrı dosyalardaki bölümler ---------- */
 const X = {
-  $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, yeniSayfa() { drawPage.temiz = true; drawPage(); }, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, runFx, setFx, stopFx, paintEf, efNote,
+  $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, yeniSayfa() { drawPage.temiz = true; drawPage(); }, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, grid, runFx, setFx, stopFx, paintEf, efNote,
   close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
-for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
 PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {

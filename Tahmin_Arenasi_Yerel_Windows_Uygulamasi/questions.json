@@ -16064,351 +16064,6379 @@
     "q": "Dünyanın en büyük sıcak çölü Sahra'nın alanı yaklaşık kaç milyon kilometrekaredir?",
     "a": 9.2
   },
-  {"c": "Futbol", "q": "1930 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 70},
-  {"c": "Futbol", "q": "1954 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 140},
-  {"c": "Futbol", "q": "1970 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 95},
-  {"c": "Futbol", "q": "1982 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 146},
-  {"c": "Futbol", "q": "1990 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 115},
-  {"c": "Futbol", "q": "1994 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 141},
-  {"c": "Futbol", "q": "1998 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 171},
-  {"c": "Futbol", "q": "2002 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 161},
-  {"c": "Futbol", "q": "2006 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 147},
-  {"c": "Futbol", "q": "2010 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 145},
-  {"c": "Futbol", "q": "2014 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 171},
-  {"c": "Futbol", "q": "2018 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 169},
-  {"c": "Futbol", "q": "2022 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 172},
-  {"c": "Futbol", "q": "2026 Dünya Kupası'nda toplam kaç gol atıldı?", "a": 308},
-  {"c": "Futbol", "q": "1930 Dünya Kupası'nda kaç maç oynandı?", "a": 18},
-  {"c": "Futbol", "q": "1950 Dünya Kupası'nda kaç maç oynandı?", "a": 22},
-  {"c": "Futbol", "q": "1974 Dünya Kupası'nda kaç maç oynandı?", "a": 38},
-  {"c": "Futbol", "q": "1986 Dünya Kupası'nda kaç maç oynandı?", "a": 52},
-  {"c": "Futbol", "q": "2022 Dünya Kupası'nda kaç maç oynandı?", "a": 64},
-  {"c": "Futbol", "q": "2026 Dünya Kupası'nda kaç maç oynandı?", "a": 104},
-  {"c": "Futbol", "q": "1954 Dünya Kupası'nda gol kralı olan Macar Sándor Kocsis kaç gol attı?", "a": 11},
-  {"c": "Futbol", "q": "1970 Dünya Kupası'nda gol kralı olan Alman Gerd Müller kaç gol attı?", "a": 10},
-  {"c": "Futbol", "q": "1974 Dünya Kupası'nda gol kralı olan Polonyalı Grzegorz Lato kaç gol attı?", "a": 7},
-  {"c": "Futbol", "q": "1978 Dünya Kupası'nda gol kralı olan Arjantinli Mario Kempes kaç gol attı?", "a": 6},
-  {"c": "Futbol", "q": "1982 Dünya Kupası'nda gol kralı olan İtalyan Paolo Rossi kaç gol attı?", "a": 6},
-  {"c": "Futbol", "q": "1986 Dünya Kupası'nda gol kralı olan İngiliz Gary Lineker kaç gol attı?", "a": 6},
-  {"c": "Futbol", "q": "1998 Dünya Kupası'nda gol kralı olan Hırvat Davor Šuker kaç gol attı?", "a": 6},
-  {"c": "Futbol", "q": "2002 Dünya Kupası'nda gol kralı olan Brezilyalı Ronaldo kaç gol attı?", "a": 8},
-  {"c": "Futbol", "q": "2006 Dünya Kupası'nda gol kralı olan Alman Miroslav Klose kaç gol attı?", "a": 5},
-  {"c": "Futbol", "q": "2014 Dünya Kupası'nda gol kralı olan Kolombiyalı James Rodríguez kaç gol attı?", "a": 6},
-  {"c": "Futbol", "q": "2018 Dünya Kupası'nda gol kralı olan İngiliz Harry Kane kaç gol attı?", "a": 6},
-  {"c": "Futbol", "q": "2022 Dünya Kupası'nda gol kralı olan Fransız Kylian Mbappé kaç gol attı?", "a": 8},
-  {"c": "Futbol", "q": "2026 Dünya Kupası'nda gol kralı olan Fransız Kylian Mbappé kaç gol attı?", "a": 10},
-  {"c": "Futbol", "q": "Miroslav Klose Dünya Kupası maçlarında toplam kaç gol attı?", "a": 16},
-  {"c": "Futbol", "q": "Gerd Müller Dünya Kupası maçlarında toplam kaç gol attı?", "a": 14},
-  {"c": "Futbol", "q": "Jürgen Klinsmann Dünya Kupası maçlarında toplam kaç gol attı?", "a": 11},
-  {"c": "Futbol", "q": "Gary Lineker Dünya Kupası maçlarında toplam kaç gol attı?", "a": 10},
-  {"c": "Futbol", "q": "Gabriel Batistuta Dünya Kupası maçlarında toplam kaç gol attı?", "a": 10},
-  {"c": "Futbol", "q": "Diego Maradona Dünya Kupası maçlarında toplam kaç gol attı?", "a": 8},
-  {"c": "Futbol", "q": "Roberto Baggio Dünya Kupası maçlarında toplam kaç gol attı?", "a": 9},
-  {"c": "Futbol", "q": "Brezilyalı Ronaldo Dünya Kupası maçlarında toplam kaç gol attı?", "a": 15},
-  {"c": "Futbol", "q": "Brezilyalı Pelé Dünya Kupası maçlarında toplam kaç gol attı?", "a": 12},
-  {"c": "Futbol", "q": "Lionel Messi 2026 sonuna kadar Dünya Kupası maçlarında toplam kaç gol attı?", "a": 21},
-  {"c": "Futbol", "q": "Kylian Mbappé 2026 sonuna kadar Dünya Kupası maçlarında toplam kaç gol attı?", "a": 22},
-  {"c": "Futbol", "q": "Uruguay futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1930},
-  {"c": "Futbol", "q": "İtalya futbolda erkekler Dünya Kupası'na ilk kez hangi yılda ev sahipliği yaptı?", "a": 1934},
-  {"c": "Futbol", "q": "İsviçre futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1954},
-  {"c": "Futbol", "q": "İsveç futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1958},
-  {"c": "Futbol", "q": "Şili futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1962},
-  {"c": "Futbol", "q": "İngiltere futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1966},
-  {"c": "Futbol", "q": "Arjantin futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1978},
-  {"c": "Futbol", "q": "İspanya futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 1982},
-  {"c": "Futbol", "q": "Amerika Birleşik Devletleri futbolda erkekler Dünya Kupası'na ilk kez hangi yılda ev sahipliği yaptı?", "a": 1994},
-  {"c": "Futbol", "q": "Güney Kore ile Japonya futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 2002},
-  {"c": "Futbol", "q": "Rusya futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 2018},
-  {"c": "Futbol", "q": "Katar futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?", "a": 2022},
-  {"c": "Futbol", "q": "Galatasaray hangi yılda kuruldu?", "a": 1905},
-  {"c": "Futbol", "q": "Fenerbahçe hangi yılda kuruldu?", "a": 1907},
-  {"c": "Futbol", "q": "Beşiktaş hangi yılda kuruldu?", "a": 1903},
-  {"c": "Futbol", "q": "Trabzonspor hangi yılda kuruldu?", "a": 1967},
-  {"c": "Futbol", "q": "Göztepe hangi yılda kuruldu?", "a": 1925},
-  {"c": "Futbol", "q": "Samsunspor hangi yılda kuruldu?", "a": 1965},
-  {"c": "Futbol", "q": "Gençlerbirliği hangi yılda kuruldu?", "a": 1923},
-  {"c": "Futbol", "q": "Kasımpaşa hangi yılda kuruldu?", "a": 1921},
-  {"c": "Futbol", "q": "Çaykur Rizespor hangi yılda kuruldu?", "a": 1953},
-  {"c": "Futbol", "q": "Alanyaspor hangi yılda kuruldu?", "a": 1948},
-  {"c": "Futbol", "q": "Antalyaspor hangi yılda kuruldu?", "a": 1966},
-  {"c": "Futbol", "q": "Eyüpspor hangi yılda kuruldu?", "a": 1919},
-  {"c": "Futbol", "q": "Bir futbol kalesinin genişliği kaç metredir?", "a": 7.32},
-  {"c": "Futbol", "q": "Bir futbol kalesinin yüksekliği kaç metredir?", "a": 2.44},
-  {"c": "Futbol", "q": "Penaltı noktası kaleye kaç metre uzaklıktadır?", "a": 11},
-  {"c": "Futbol", "q": "Ceza sahası kale çizgisinden sahanın içine doğru kaç metre uzanır?", "a": 16.5},
-  {"c": "Futbol", "q": "Futbol sahasındaki orta yuvarlağın yarıçapı kaç metredir?", "a": 9.15},
-  {"c": "Futbol", "q": "Altı pas denilen kale alanı sahanın içine doğru kaç metre uzanır?", "a": 5.5},
-  {"c": "Futbol", "q": "2026-2027 sezonunda Galatasaray'ın stadı RAMS Park kaç seyirci alıyordu?", "a": 53387},
-  {"c": "Futbol", "q": "2026-2027 sezonunda Fenerbahçe'nin stadı Chobani Stadyumu kaç seyirci alıyordu?", "a": 47911},
-  {"c": "Futbol", "q": "2026-2027 sezonunda Beşiktaş'ın stadı Tüpraş Stadyumu kaç seyirci alıyordu?", "a": 42684},
-  {"c": "Futbol", "q": "2026-2027 sezonunda Trabzonspor'un stadı Papara Park kaç seyirci alıyordu?", "a": 41061},
-  {"c": "Futbol", "q": "2026-2027 sezonunda Konyaspor'un stadı MEDAŞ Konya Büyükşehir Stadyumu kaç seyirci alıyordu?", "a": 41135},
-  {"c": "Futbol", "q": "2026-2027 sezonunda Kocaelispor'un stadı Kocaeli Stadyumu kaç seyirci alıyordu?", "a": 34829},
-  {"c": "Futbol", "q": "Tanju Çolak 1987-1988 sezonunda ligde kaç golle gol kralı oldu?", "a": 39},
-  {"c": "Futbol", "q": "Metin Oktay 1962-1963 sezonunda ligde kaç golle gol kralı oldu?", "a": 38},
-  {"c": "Futbol", "q": "Hakan Şükür 1996-1997 sezonunda ligde kaç golle gol kralı oldu?", "a": 38},
-  {"c": "Futbol", "q": "Bafetimbi Gomis 2017-2018 sezonunda ligde kaç golle gol kralı oldu?", "a": 29},
-  {"c": "Futbol", "q": "Burak Yılmaz 2011-2012 sezonunda ligde kaç golle gol kralı oldu?", "a": 33},
-  {"c": "Futbol", "q": "Alexander Sörloth 2019-2020 sezonunda ligde kaç golle gol kralı oldu?", "a": 24},
-  {"c": "Futbol", "q": "Mauro Icardi 2023-2024 sezonunda ligde kaç golle gol kralı oldu?", "a": 25},
-  {"c": "Futbol", "q": "Hakan Şükür en üst ligdeki kariyerinde toplam kaç gol attı?", "a": 249},
-  {"c": "Futbol", "q": "Metin Oktay ligde kaç kez gol kralı oldu?", "a": 6},
-  {"c": "Futbol", "q": "Süper Lig'in ilk hâli olan Milli Lig hangi yılda başladı?", "a": 1959},
-  {"c": "Futbol", "q": "Real Madrid 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?", "a": 15},
-  {"c": "Futbol", "q": "Milan 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?", "a": 7},
-  {"c": "Futbol", "q": "Liverpool 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?", "a": 6},
-  {"c": "Futbol", "q": "Barcelona 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?", "a": 5},
-  {"c": "Futbol", "q": "Ajax 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?", "a": 4},
-  {"c": "Futbol", "q": "Türkiye dünya üçüncüsü olduğu 2002 Dünya Kupası'nda kaç gol attı?", "a": 10},
-  {"c": "Futbol", "q": "Avusturya ile İsviçre'nin 1954 Dünya Kupası'ndaki rekor maçında toplam kaç gol atıldı?", "a": 12},
-  {"c": "Futbol", "q": "Macaristan 1982 Dünya Kupası'nda El Salvador'a kaç gol attı?", "a": 10},
-  {"c": "Futbol", "q": "Almanya 2014 Dünya Kupası yarı finalinde Brezilya'ya kaç gol attı?", "a": 7},
-  {"c": "Futbol", "q": "2022 Dünya Kupası'nda kaç maç penaltı atışlarıyla sonuçlandı?", "a": 5},
-  {"c": "Yemek", "q": "100 gram elma yaklaşık kaç kaloridir?", "a": 52},
-  {"c": "Yemek", "q": "100 gram muz yaklaşık kaç kaloridir?", "a": 89},
-  {"c": "Yemek", "q": "100 gram karpuz yaklaşık kaç kaloridir?", "a": 30},
-  {"c": "Yemek", "q": "100 gram kuru incir yaklaşık kaç kaloridir?", "a": 249},
-  {"c": "Yemek", "q": "100 gram hurma yaklaşık kaç kaloridir?", "a": 277},
-  {"c": "Yemek", "q": "100 gram domates yaklaşık kaç kaloridir?", "a": 18},
-  {"c": "Yemek", "q": "100 gram salatalık yaklaşık kaç kaloridir?", "a": 15},
-  {"c": "Yemek", "q": "100 gram zeytinyağı yaklaşık kaç kaloridir?", "a": 884},
-  {"c": "Yemek", "q": "100 gram tereyağı yaklaşık kaç kaloridir?", "a": 717},
-  {"c": "Yemek", "q": "100 gram parmesan peyniri yaklaşık kaç kaloridir?", "a": 392},
-  {"c": "Yemek", "q": "100 gram haşlanmış yumurta yaklaşık kaç kaloridir?", "a": 155},
-  {"c": "Yemek", "q": "100 gram ceviz içi yaklaşık kaç kaloridir?", "a": 654},
-  {"c": "Yemek", "q": "100 gram fındık içi yaklaşık kaç kaloridir?", "a": 628},
-  {"c": "Yemek", "q": "100 gram kuru mercimek yaklaşık kaç kaloridir?", "a": 352},
-  {"c": "Yemek", "q": "100 gram pişmiş bulgur yaklaşık kaç kaloridir?", "a": 83},
-  {"c": "Yemek", "q": "100 gram beyaz ekmek yaklaşık kaç kaloridir?", "a": 266},
-  {"c": "Yemek", "q": "100 gram çiğ somon yaklaşık kaç kaloridir?", "a": 208},
-  {"c": "Yemek", "q": "100 gram tereyağlı kruvasan yaklaşık kaç kaloridir?", "a": 406},
-  {"c": "Yemek", "q": "100 gram yağsız patlamış mısır yaklaşık kaç kaloridir?", "a": 387},
-  {"c": "Yemek", "q": "100 gram toz şeker yaklaşık kaç kaloridir?", "a": 387},
-  {"c": "Yemek", "q": "100 gram parmesan peyniri yaklaşık kaç gram protein içerir?", "a": 35.8},
-  {"c": "Yemek", "q": "100 gram çedar peyniri yaklaşık kaç gram protein içerir?", "a": 22.9},
-  {"c": "Yemek", "q": "100 gram beyaz (feta) peynir yaklaşık kaç gram protein içerir?", "a": 14.2},
-  {"c": "Yemek", "q": "100 gram haşlanmış yumurta yaklaşık kaç gram protein içerir?", "a": 12.6},
-  {"c": "Yemek", "q": "100 gram çiğ badem yaklaşık kaç gram protein içerir?", "a": 21.2},
-  {"c": "Yemek", "q": "100 gram çiğ yer fıstığı yaklaşık kaç gram protein içerir?", "a": 25.8},
-  {"c": "Yemek", "q": "100 gram kuru mercimek yaklaşık kaç gram protein içerir?", "a": 24.6},
-  {"c": "Yemek", "q": "100 gram kuru nohut yaklaşık kaç gram protein içerir?", "a": 20.5},
-  {"c": "Yemek", "q": "100 gram çiğ bulgur yaklaşık kaç gram protein içerir?", "a": 12.3},
-  {"c": "Yemek", "q": "100 gram çiğ uskumru yaklaşık kaç gram protein içerir?", "a": 18.6},
-  {"c": "Yemek", "q": "100 gram yulaf yaklaşık kaç gram protein içerir?", "a": 16.9},
-  {"c": "Yemek", "q": "100 gram çiğ taze bezelye yaklaşık kaç gram protein içerir?", "a": 5.4},
-  {"c": "Yemek", "q": "100 gram elma yaklaşık kaç gram şeker içerir?", "a": 10.4},
-  {"c": "Yemek", "q": "100 gram muz yaklaşık kaç gram şeker içerir?", "a": 12.2},
-  {"c": "Yemek", "q": "100 gram çilek yaklaşık kaç gram şeker içerir?", "a": 4.9},
-  {"c": "Yemek", "q": "100 gram üzüm yaklaşık kaç gram şeker içerir?", "a": 15.5},
-  {"c": "Yemek", "q": "100 gram kiraz yaklaşık kaç gram şeker içerir?", "a": 12.8},
-  {"c": "Yemek", "q": "100 gram taze incir yaklaşık kaç gram şeker içerir?", "a": 16.3},
-  {"c": "Yemek", "q": "100 gram nar yaklaşık kaç gram şeker içerir?", "a": 13.7},
-  {"c": "Yemek", "q": "100 gram kuru üzüm yaklaşık kaç gram şeker içerir?", "a": 65.2},
-  {"c": "Yemek", "q": "100 gram kuru incir yaklaşık kaç gram şeker içerir?", "a": 47.9},
-  {"c": "Yemek", "q": "100 gram havuç yaklaşık kaç gram şeker içerir?", "a": 4.7},
-  {"c": "Yemek", "q": "100 gram tam yağlı yoğurt yaklaşık kaç gram şeker içerir?", "a": 4.7},
-  {"c": "Yemek", "q": "100 gram yüzde 70 kakaolu bitter çikolata yaklaşık kaç gram şeker içerir?", "a": 24},
-  {"c": "Yemek", "q": "100 gram tereyağı yaklaşık kaç gram yağ içerir?", "a": 81.1},
-  {"c": "Yemek", "q": "100 gram ceviz içi yaklaşık kaç gram yağ içerir?", "a": 65.2},
-  {"c": "Yemek", "q": "100 gram çiğ badem yaklaşık kaç gram yağ içerir?", "a": 49.9},
-  {"c": "Yemek", "q": "100 gram ay çekirdeği içi yaklaşık kaç gram yağ içerir?", "a": 51.5},
-  {"c": "Yemek", "q": "100 gram çedar peyniri yaklaşık kaç gram yağ içerir?", "a": 33.3},
-  {"c": "Yemek", "q": "100 gram susam yaklaşık kaç gram yağ içerir?", "a": 49.7},
-  {"c": "Yemek", "q": "100 gram tereyağlı kruvasan yaklaşık kaç gram yağ içerir?", "a": 21},
-  {"c": "Yemek", "q": "100 gram çiğ somon yaklaşık kaç gram yağ içerir?", "a": 13.4},
-  {"c": "Yemek", "q": "100 gram kuru beyaz fasulye yaklaşık kaç gram lif içerir?", "a": 15.2},
-  {"c": "Yemek", "q": "100 gram yağsız patlamış mısır yaklaşık kaç gram lif içerir?", "a": 14.5},
-  {"c": "Yemek", "q": "100 gram çiğ badem yaklaşık kaç gram lif içerir?", "a": 12.5},
-  {"c": "Yemek", "q": "100 gram kuru nohut yaklaşık kaç gram lif içerir?", "a": 12.2},
-  {"c": "Yemek", "q": "100 gram çiğ bulgur yaklaşık kaç gram lif içerir?", "a": 12.5},
-  {"c": "Yemek", "q": "100 gram brokoli yaklaşık kaç gram lif içerir?", "a": 2.6},
-  {"c": "Yemek", "q": "100 gram elma yaklaşık kaç gram lif içerir?", "a": 2.4},
-  {"c": "Yemek", "q": "100 gram beyaz ekmek yaklaşık kaç gram karbonhidrat içerir?", "a": 49.4},
-  {"c": "Yemek", "q": "100 gram çiğ patates yaklaşık kaç gram karbonhidrat içerir?", "a": 17.5},
-  {"c": "Yemek", "q": "100 gram kuru mercimek yaklaşık kaç gram karbonhidrat içerir?", "a": 63.4},
-  {"c": "Yemek", "q": "100 gram yulaf yaklaşık kaç gram karbonhidrat içerir?", "a": 66.3},
-  {"c": "Yemek", "q": "100 gram kavrulmuş kestane yaklaşık kaç gram karbonhidrat içerir?", "a": 53},
-  {"c": "Yemek", "q": "100 gram hurma yaklaşık kaç gram karbonhidrat içerir?", "a": 75},
-  {"c": "Yemek", "q": "100 gram sarımsak yaklaşık kaç gram karbonhidrat içerir?", "a": 33.1},
-  {"c": "Yemek", "q": "Geleneksel tören keşkeği UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2011},
-  {"c": "Yemek", "q": "Mesir macunu festivali UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2012},
-  {"c": "Yemek", "q": "Türk kahvesi kültürü UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2013},
-  {"c": "Yemek", "q": "Lavaş ve yufka yapma geleneği UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2016},
-  {"c": "Yemek", "q": "Napoli usulü pizza ustalığı UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2017},
-  {"c": "Yemek", "q": "Kuskus UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2020},
-  {"c": "Yemek", "q": "Fransız baget ekmeği UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2022},
-  {"c": "Yemek", "q": "Çay kültürü UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2022},
-  {"c": "Yemek", "q": "Baklava yapımı UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?", "a": 2026},
-  {"c": "Yemek", "q": "Gaziantep UNESCO gastronomi şehri unvanını hangi yılda aldı?", "a": 2015},
-  {"c": "Yemek", "q": "Hatay UNESCO gastronomi şehri unvanını hangi yılda aldı?", "a": 2017},
-  {"c": "Yemek", "q": "Afyonkarahisar UNESCO gastronomi şehri unvanını hangi yılda aldı?", "a": 2019},
-  {"c": "Yemek", "q": "Coca-Cola ilk kez hangi yılda satıldı?", "a": 1886},
-  {"c": "Yemek", "q": "Oreo bisküvisi hangi yılda ortaya çıktı?", "a": 1912},
-  {"c": "Yemek", "q": "Heinz ketçabı ilk kez hangi yılda satışa çıktı?", "a": 1876},
-  {"c": "Yemek", "q": "Nutella bugünkü adını hangi yılda aldı?", "a": 1964},
-  {"c": "Yemek", "q": "Starbucks'ın ilk dükkânı hangi yılda açıldı?", "a": 1971},
-  {"c": "Sinema", "q": "Titanik filmi hangi yılda gösterime girdi?", "a": 1997},
-  {"c": "Sinema", "q": "Baba filmi hangi yılda gösterime girdi?", "a": 1972},
-  {"c": "Sinema", "q": "Matrix filmi hangi yılda gösterime girdi?", "a": 1999},
-  {"c": "Sinema", "q": "Jurassic Park filmi hangi yılda gösterime girdi?", "a": 1993},
-  {"c": "Sinema", "q": "Evde Tek Başına filmi hangi yılda gösterime girdi?", "a": 1990},
-  {"c": "Sinema", "q": "Forrest Gump filmi hangi yılda gösterime girdi?", "a": 1994},
-  {"c": "Sinema", "q": "Gladyatör filmi hangi yılda gösterime girdi?", "a": 2000},
-  {"c": "Sinema", "q": "Geleceğe Dönüş filmi hangi yılda gösterime girdi?", "a": 1985},
-  {"c": "Sinema", "q": "E.T. filmi hangi yılda gösterime girdi?", "a": 1982},
-  {"c": "Sinema", "q": "Şrek filmi ilk kez hangi yılda gösterime girdi?", "a": 2001},
-  {"c": "Sinema", "q": "Kayıp Balık Nemo filmi hangi yılda gösterime girdi?", "a": 2003},
-  {"c": "Sinema", "q": "Oyuncak Hikâyesi filmi ilk kez hangi yılda gösterime girdi?", "a": 1995},
-  {"c": "Sinema", "q": "Başlangıç (Inception) filmi hangi yılda gösterime girdi?", "a": 2010},
-  {"c": "Sinema", "q": "Yıldızlararası filmi hangi yılda gösterime girdi?", "a": 2014},
-  {"c": "Sinema", "q": "Avengers: Endgame filmi hangi yılda gösterime girdi?", "a": 2019},
-  {"c": "Sinema", "q": "Kazablanka filmi hangi yılda gösterime girdi?", "a": 1942},
-  {"c": "Sinema", "q": "Alfred Hitchcock'un Sapık filmi hangi yılda gösterime girdi?", "a": 1960},
-  {"c": "Sinema", "q": "Charlie Chaplin'in Modern Zamanlar filmi hangi yılda gösterime girdi?", "a": 1936},
-  {"c": "Sinema", "q": "Rüzgâr Gibi Geçti filmi hangi yılda gösterime girdi?", "a": 1939},
-  {"c": "Sinema", "q": "Oppenheimer filmi hangi yılda gösterime girdi?", "a": 2023},
-  {"c": "Sinema", "q": "Barbie filmi hangi yılda gösterime girdi?", "a": 2023},
-  {"c": "Sinema", "q": "Top Gun filmi ilk kez hangi yılda gösterime girdi?", "a": 1986},
-  {"c": "Sinema", "q": "Dirty Dancing filmi hangi yılda gösterime girdi?", "a": 1987},
-  {"c": "Sinema", "q": "Koko filmi hangi yılda gösterime girdi?", "a": 2017},
-  {"c": "Sinema", "q": "Ratatuy filmi hangi yılda gösterime girdi?", "a": 2007},
-  {"c": "Sinema", "q": "Buz Devri filmi ilk kez hangi yılda gösterime girdi?", "a": 2002},
-  {"c": "Sinema", "q": "Terminatör filmi hangi yılda gösterime girdi?", "a": 1984},
-  {"c": "Sinema", "q": "Rocky filmi ilk kez hangi yılda gösterime girdi?", "a": 1976},
-  {"c": "Sinema", "q": "Eşkıya filmi hangi yılın yapımıdır?", "a": 1996},
-  {"c": "Sinema", "q": "Hababam Sınıfı filmi hangi yılın yapımıdır?", "a": 1975},
-  {"c": "Sinema", "q": "Babam ve Oğlum filmi hangi yılın yapımıdır?", "a": 2005},
-  {"c": "Sinema", "q": "Züğürt Ağa filmi hangi yılın yapımıdır?", "a": 1985},
-  {"c": "Sinema", "q": "Masumiyet filmi hangi yılın yapımıdır?", "a": 1997},
-  {"c": "Sinema", "q": "Muhsin Bey filmi hangi yılın yapımıdır?", "a": 1987},
-  {"c": "Sinema", "q": "Neşeli Günler filmi hangi yılın yapımıdır?", "a": 1978},
-  {"c": "Sinema", "q": "Tosun Paşa filmi hangi yılın yapımıdır?", "a": 1976},
-  {"c": "Sinema", "q": "Süt Kardeşler filmi hangi yılın yapımıdır?", "a": 1976},
-  {"c": "Sinema", "q": "Kibar Feyzo filmi hangi yılın yapımıdır?", "a": 1978},
-  {"c": "Sinema", "q": "Kapıcılar Kralı filmi hangi yılın yapımıdır?", "a": 1976},
-  {"c": "Sinema", "q": "Gülen Gözler filmi hangi yılın yapımıdır?", "a": 1977},
-  {"c": "Sinema", "q": "Canım Kardeşim filmi hangi yılın yapımıdır?", "a": 1973},
-  {"c": "Sinema", "q": "Bizim Aile filmi hangi yılın yapımıdır?", "a": 1975},
-  {"c": "Sinema", "q": "Köyden İndim Şehire filmi hangi yılın yapımıdır?", "a": 1974},
-  {"c": "Sinema", "q": "Uçurtmayı Vurmasınlar filmi hangi yılın yapımıdır?", "a": 1989},
-  {"c": "Sinema", "q": "Her Şey Çok Güzel Olacak filmi hangi yılın yapımıdır?", "a": 1998},
-  {"c": "Sinema", "q": "Kış Uykusu filmi hangi yılın yapımıdır?", "a": 2014},
-  {"c": "Sinema", "q": "Uzak filmi hangi yılın yapımıdır?", "a": 2002},
-  {"c": "Sinema", "q": "Susuz Yaz filmi hangi yılın yapımıdır?", "a": 1963},
-  {"c": "Sinema", "q": "Fetih 1453 filmi hangi yılın yapımıdır?", "a": 2012},
-  {"c": "Sinema", "q": "Düğün Dernek filmi hangi yılın yapımıdır?", "a": 2013},
-  {"c": "Sinema", "q": "Müslüm filmi hangi yılın yapımıdır?", "a": 2018},
-  {"c": "Sinema", "q": "Ayla filmi hangi yılın yapımıdır?", "a": 2017},
-  {"c": "Sinema", "q": "Bergen filmi hangi yılın yapımıdır?", "a": 2022},
-  {"c": "Sinema", "q": "Recep İvedik 5 filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 7437050},
-  {"c": "Sinema", "q": "Düğün Dernek filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 6980070},
-  {"c": "Sinema", "q": "Fetih 1453 filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 6572618},
-  {"c": "Sinema", "q": "Müslüm filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 6480563},
-  {"c": "Sinema", "q": "Ayla filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 5589872},
-  {"c": "Sinema", "q": "Bergen filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 5484798},
-  {"c": "Sinema", "q": "Aile Arasında filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?", "a": 5289051},
-  {"c": "Sinema", "q": "Titanik filmi kaç dakika sürer?", "a": 194},
-  {"c": "Sinema", "q": "Yüzüklerin Efendisi: Kralın Dönüşü filmi kaç dakika sürer?", "a": 201},
-  {"c": "Sinema", "q": "Yüzüklerin Efendisi: İki Kule filmi kaç dakika sürer?", "a": 179},
-  {"c": "Sinema", "q": "Kara Şövalye filmi kaç dakika sürer?", "a": 152},
-  {"c": "Sinema", "q": "Matrix filmi kaç dakika sürer?", "a": 136},
-  {"c": "Sinema", "q": "Kayıp Balık Nemo filmi kaç dakika sürer?", "a": 100},
-  {"c": "Sinema", "q": "Şrek filmi kaç dakika sürer?", "a": 90},
-  {"c": "Sinema", "q": "Buz Devri filmi kaç dakika sürer?", "a": 81},
-  {"c": "Sinema", "q": "Er Ryan'ı Kurtarmak filmi kaç dakika sürer?", "a": 169},
-  {"c": "Sinema", "q": "Harry Potter ve Felsefe Taşı filmi kaç dakika sürer?", "a": 152},
-  {"c": "Sinema", "q": "Titanik filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 200},
-  {"c": "Sinema", "q": "2009 yapımı Avatar filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 237},
-  {"c": "Sinema", "q": "Jurassic Park filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 63},
-  {"c": "Sinema", "q": "Forrest Gump filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 55},
-  {"c": "Sinema", "q": "Kayıp Balık Nemo filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 94},
-  {"c": "Sinema", "q": "Kara Şövalye filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 185},
-  {"c": "Sinema", "q": "Jaws filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 12},
-  {"c": "Sinema", "q": "Evde Tek Başına filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 15},
-  {"c": "Sinema", "q": "2002 yapımı Örümcek Adam filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 139},
-  {"c": "Sinema", "q": "Slumdog Millionaire filminin yapım bütçesi yaklaşık kaç milyon dolardı?", "a": 14},
-  {"c": "Sinema", "q": "Titanik filmi kaç Oscar kazandı?", "a": 11},
-  {"c": "Sinema", "q": "Titanik filmi kaç dalda Oscar'a aday gösterildi?", "a": 14},
-  {"c": "Sinema", "q": "1959 yapımı Ben-Hur kaç dalda Oscar'a aday gösterildi?", "a": 12},
-  {"c": "Sinema", "q": "Walt Disney onur ödülleri dahil toplam kaç Oscar kazandı?", "a": 26},
-  {"c": "Sinema", "q": "Walt Disney toplam kaç kez Oscar'a aday gösterildi?", "a": 59},
-  {"c": "Sinema", "q": "Katharine Hepburn oyunculuk dalında kaç Oscar kazandı?", "a": 4},
-  {"c": "Sinema", "q": "Meryl Streep 2025 sonuna kadar oyunculuk dalında kaç kez Oscar'a aday gösterildi?", "a": 21},
-  {"c": "Sinema", "q": "Yüzüklerin Efendisi: Kralın Dönüşü kaç Oscar kazandı?", "a": 11},
-  {"c": "Uzay", "q": "Merkür'ün yer çekimi ivmesi saniye karede yaklaşık kaç metredir?", "a": 3.7},
-  {"c": "Uzay", "q": "Dünya'nın yer çekimi ivmesi saniye karede yaklaşık kaç metredir?", "a": 9.8},
-  {"c": "Uzay", "q": "Jüpiter'in yer çekimi ivmesi saniye karede yaklaşık kaç metredir?", "a": 23.1},
-  {"c": "Uzay", "q": "Satürn'ün yer çekimi ivmesi saniye karede yaklaşık kaç metredir?", "a": 9},
-  {"c": "Uzay", "q": "Neptün'ün yer çekimi ivmesi saniye karede yaklaşık kaç metredir?", "a": 11},
-  {"c": "Uzay", "q": "Venüs'ün çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?", "a": 10.4},
-  {"c": "Uzay", "q": "Dünya'nın çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?", "a": 11.2},
-  {"c": "Uzay", "q": "Mars'ın çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?", "a": 5},
-  {"c": "Uzay", "q": "Jüpiter'in çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?", "a": 59.5},
-  {"c": "Uzay", "q": "Satürn'ün çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?", "a": 35.5},
-  {"c": "Uzay", "q": "Neptün'ün çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?", "a": 23.5},
-  {"c": "Uzay", "q": "Mars'ta bir gün yaklaşık kaç saat sürer?", "a": 24.7},
-  {"c": "Uzay", "q": "Satürn'de bir gün yaklaşık kaç saat sürer?", "a": 10.7},
-  {"c": "Uzay", "q": "Uranüs'te bir gün yaklaşık kaç saat sürer?", "a": 17.2},
-  {"c": "Uzay", "q": "Neptün'de bir gün yaklaşık kaç saat sürer?", "a": 16.1},
-  {"c": "Uzay", "q": "Jüpiter'in Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?", "a": 12},
-  {"c": "Uzay", "q": "Satürn'ün Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?", "a": 29},
-  {"c": "Uzay", "q": "Uranüs'ün Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?", "a": 84},
-  {"c": "Uzay", "q": "Neptün'ün Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?", "a": 164},
-  {"c": "Uzay", "q": "Plüton'un Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?", "a": 248},
-  {"c": "Uzay", "q": "Venüs'ün Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?", "a": 108},
-  {"c": "Uzay", "q": "Jüpiter'in Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?", "a": 779},
-  {"c": "Uzay", "q": "Satürn'ün Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?", "a": 1434},
-  {"c": "Uzay", "q": "Uranüs'ün Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?", "a": 2872},
-  {"c": "Uzay", "q": "Plüton'un Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?", "a": 5906},
-  {"c": "Uzay", "q": "Merkür, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?", "a": 47.4},
-  {"c": "Uzay", "q": "Venüs, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?", "a": 35},
-  {"c": "Uzay", "q": "Mars, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?", "a": 24.1},
-  {"c": "Uzay", "q": "Jüpiter, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?", "a": 13.1},
-  {"c": "Uzay", "q": "Satürn, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?", "a": 9.7},
-  {"c": "Uzay", "q": "Neptün, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?", "a": 5.4},
-  {"c": "Uzay", "q": "Dünya'nın ekseni yaklaşık kaç derece eğiktir?", "a": 23.4},
-  {"c": "Uzay", "q": "Mars'ın ekseni yaklaşık kaç derece eğiktir?", "a": 25.2},
-  {"c": "Uzay", "q": "Satürn'ün ekseni yaklaşık kaç derece eğiktir?", "a": 26.7},
-  {"c": "Uzay", "q": "Uranüs'ün ekseni yaklaşık kaç derece eğiktir?", "a": 97.8},
-  {"c": "Uzay", "q": "Neptün'ün ekseni yaklaşık kaç derece eğiktir?", "a": 28.3},
-  {"c": "Uzay", "q": "Jüpiter yaklaşık kaç kilometre çapındadır?", "a": 142984},
-  {"c": "Uzay", "q": "Jüpiter'in uydusu Io yaklaşık kaç kilometre çapındadır?", "a": 3643},
-  {"c": "Uzay", "q": "Jüpiter'in uydusu Europa yaklaşık kaç kilometre çapındadır?", "a": 3122},
-  {"c": "Uzay", "q": "Güneş Sistemi'nin en büyük uydusu Ganymede yaklaşık kaç kilometre çapındadır?", "a": 5262},
-  {"c": "Uzay", "q": "Jüpiter'in uydusu Callisto yaklaşık kaç kilometre çapındadır?", "a": 4821},
-  {"c": "Uzay", "q": "Satürn'ün uydusu Titan yaklaşık kaç kilometre çapındadır?", "a": 5149},
-  {"c": "Uzay", "q": "Satürn'ün uydusu Enceladus yaklaşık kaç kilometre çapındadır?", "a": 504},
-  {"c": "Uzay", "q": "Satürn'ün uydusu Rhea yaklaşık kaç kilometre çapındadır?", "a": 1529},
-  {"c": "Uzay", "q": "Satürn'ün uydusu Iapetus yaklaşık kaç kilometre çapındadır?", "a": 1471},
-  {"c": "Uzay", "q": "Uranüs'ün uydusu Miranda yaklaşık kaç kilometre çapındadır?", "a": 472},
-  {"c": "Uzay", "q": "Uranüs'ün uydusu Titania yaklaşık kaç kilometre çapındadır?", "a": 1578},
-  {"c": "Uzay", "q": "Neptün'ün uydusu Triton yaklaşık kaç kilometre çapındadır?", "a": 2707},
-  {"c": "Uzay", "q": "Plüton'un uydusu Charon yaklaşık kaç kilometre çapındadır?", "a": 1207},
-  {"c": "Uzay", "q": "Güneş'ten sonra bize en yakın yıldız Proxima Centauri yaklaşık kaç ışık yılı uzaklıktadır?", "a": 4.2},
-  {"c": "Uzay", "q": "Barnard Yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 5.9},
-  {"c": "Uzay", "q": "Gecenin en parlak yıldızı Sirius yaklaşık kaç ışık yılı uzaklıktadır?", "a": 8.6},
-  {"c": "Uzay", "q": "Procyon yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 11.5},
-  {"c": "Uzay", "q": "Altair yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 16.7},
-  {"c": "Uzay", "q": "Vega yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 25},
-  {"c": "Uzay", "q": "Pollux yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 34},
-  {"c": "Uzay", "q": "Arcturus yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 37},
-  {"c": "Uzay", "q": "Capella yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 43},
-  {"c": "Uzay", "q": "Castor yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 51},
-  {"c": "Uzay", "q": "Aldebaran yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 67},
-  {"c": "Uzay", "q": "Regulus yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 79},
-  {"c": "Uzay", "q": "Spica yıldızı yaklaşık kaç ışık yılı uzaklıktadır?", "a": 250},
-  {"c": "Uzay", "q": "İlk yapay uydu Sputnik 1 hangi yılda fırlatıldı?", "a": 1957},
-  {"c": "Uzay", "q": "Yuri Gagarin uzaya çıkan ilk insan olduğunda yıl kaçtı?", "a": 1961},
-  {"c": "Uzay", "q": "Voyager 1 uzay aracı hangi yılda fırlatıldı?", "a": 1977},
-  {"c": "Uzay", "q": "Hubble Uzay Teleskobu hangi yılda yörüngeye yerleştirildi?", "a": 1990},
-  {"c": "Uzay", "q": "James Webb Uzay Teleskobu hangi yılda fırlatıldı?", "a": 2021},
-  {"c": "Uzay", "q": "Curiosity gezgini Mars'a hangi yılda indi?", "a": 2012},
-  {"c": "Uzay", "q": "Uluslararası Uzay İstasyonu'nun ilk parçaları hangi yılda fırlatıldı?", "a": 1998},
-  {"c": "Uzay", "q": "Amerikan uzay mekiklerinin son uçuşu hangi yılda yapıldı?", "a": 2011},
-  {"c": "Uzay", "q": "Türkiye'nin ilk astronotu Alper Gezeravcı hangi yılda uzaya çıktı?", "a": 2024},
-  {"c": "Uzay", "q": "Yuri Gagarin'in ilk uzay uçuşu kaç dakika sürdü?", "a": 108},
-  {"c": "Uzay", "q": "James Webb Uzay Teleskobu'nun ana aynası kaç parçadan oluşur?", "a": 18},
-  {"c": "Uzay", "q": "Hubble Uzay Teleskobu'nun ana aynası kaç metre çapındadır?", "a": 2.4},
-  {"c": "Uzay", "q": "Gökyüzü resmî olarak kaç takımyıldıza ayrılır?", "a": 88},
-  {"c": "Uzay", "q": "Evrenin yaşı yaklaşık kaç milyar yıldır?", "a": 13.8}
+  {
+    "c": "Futbol",
+    "q": "1930 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 70
+  },
+  {
+    "c": "Futbol",
+    "q": "1954 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 140
+  },
+  {
+    "c": "Futbol",
+    "q": "1970 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 95
+  },
+  {
+    "c": "Futbol",
+    "q": "1982 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 146
+  },
+  {
+    "c": "Futbol",
+    "q": "1990 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 115
+  },
+  {
+    "c": "Futbol",
+    "q": "1994 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 141
+  },
+  {
+    "c": "Futbol",
+    "q": "1998 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 171
+  },
+  {
+    "c": "Futbol",
+    "q": "2002 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 161
+  },
+  {
+    "c": "Futbol",
+    "q": "2006 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 147
+  },
+  {
+    "c": "Futbol",
+    "q": "2010 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 145
+  },
+  {
+    "c": "Futbol",
+    "q": "2014 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 171
+  },
+  {
+    "c": "Futbol",
+    "q": "2018 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 169
+  },
+  {
+    "c": "Futbol",
+    "q": "2022 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 172
+  },
+  {
+    "c": "Futbol",
+    "q": "2026 Dünya Kupası'nda toplam kaç gol atıldı?",
+    "a": 308
+  },
+  {
+    "c": "Futbol",
+    "q": "1930 Dünya Kupası'nda kaç maç oynandı?",
+    "a": 18
+  },
+  {
+    "c": "Futbol",
+    "q": "1950 Dünya Kupası'nda kaç maç oynandı?",
+    "a": 22
+  },
+  {
+    "c": "Futbol",
+    "q": "1974 Dünya Kupası'nda kaç maç oynandı?",
+    "a": 38
+  },
+  {
+    "c": "Futbol",
+    "q": "1986 Dünya Kupası'nda kaç maç oynandı?",
+    "a": 52
+  },
+  {
+    "c": "Futbol",
+    "q": "2022 Dünya Kupası'nda kaç maç oynandı?",
+    "a": 64
+  },
+  {
+    "c": "Futbol",
+    "q": "2026 Dünya Kupası'nda kaç maç oynandı?",
+    "a": 104
+  },
+  {
+    "c": "Futbol",
+    "q": "1954 Dünya Kupası'nda gol kralı olan Macar Sándor Kocsis kaç gol attı?",
+    "a": 11
+  },
+  {
+    "c": "Futbol",
+    "q": "1970 Dünya Kupası'nda gol kralı olan Alman Gerd Müller kaç gol attı?",
+    "a": 10
+  },
+  {
+    "c": "Futbol",
+    "q": "1974 Dünya Kupası'nda gol kralı olan Polonyalı Grzegorz Lato kaç gol attı?",
+    "a": 7
+  },
+  {
+    "c": "Futbol",
+    "q": "1978 Dünya Kupası'nda gol kralı olan Arjantinli Mario Kempes kaç gol attı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "1982 Dünya Kupası'nda gol kralı olan İtalyan Paolo Rossi kaç gol attı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "1986 Dünya Kupası'nda gol kralı olan İngiliz Gary Lineker kaç gol attı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "1998 Dünya Kupası'nda gol kralı olan Hırvat Davor Šuker kaç gol attı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "2002 Dünya Kupası'nda gol kralı olan Brezilyalı Ronaldo kaç gol attı?",
+    "a": 8
+  },
+  {
+    "c": "Futbol",
+    "q": "2006 Dünya Kupası'nda gol kralı olan Alman Miroslav Klose kaç gol attı?",
+    "a": 5
+  },
+  {
+    "c": "Futbol",
+    "q": "2014 Dünya Kupası'nda gol kralı olan Kolombiyalı James Rodríguez kaç gol attı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "2018 Dünya Kupası'nda gol kralı olan İngiliz Harry Kane kaç gol attı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "2022 Dünya Kupası'nda gol kralı olan Fransız Kylian Mbappé kaç gol attı?",
+    "a": 8
+  },
+  {
+    "c": "Futbol",
+    "q": "2026 Dünya Kupası'nda gol kralı olan Fransız Kylian Mbappé kaç gol attı?",
+    "a": 10
+  },
+  {
+    "c": "Futbol",
+    "q": "Miroslav Klose Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 16
+  },
+  {
+    "c": "Futbol",
+    "q": "Gerd Müller Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 14
+  },
+  {
+    "c": "Futbol",
+    "q": "Jürgen Klinsmann Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 11
+  },
+  {
+    "c": "Futbol",
+    "q": "Gary Lineker Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 10
+  },
+  {
+    "c": "Futbol",
+    "q": "Gabriel Batistuta Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 10
+  },
+  {
+    "c": "Futbol",
+    "q": "Diego Maradona Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 8
+  },
+  {
+    "c": "Futbol",
+    "q": "Roberto Baggio Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 9
+  },
+  {
+    "c": "Futbol",
+    "q": "Brezilyalı Ronaldo Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 15
+  },
+  {
+    "c": "Futbol",
+    "q": "Brezilyalı Pelé Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 12
+  },
+  {
+    "c": "Futbol",
+    "q": "Lionel Messi 2026 sonuna kadar Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 21
+  },
+  {
+    "c": "Futbol",
+    "q": "Kylian Mbappé 2026 sonuna kadar Dünya Kupası maçlarında toplam kaç gol attı?",
+    "a": 22
+  },
+  {
+    "c": "Futbol",
+    "q": "Uruguay futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1930
+  },
+  {
+    "c": "Futbol",
+    "q": "İtalya futbolda erkekler Dünya Kupası'na ilk kez hangi yılda ev sahipliği yaptı?",
+    "a": 1934
+  },
+  {
+    "c": "Futbol",
+    "q": "İsviçre futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1954
+  },
+  {
+    "c": "Futbol",
+    "q": "İsveç futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1958
+  },
+  {
+    "c": "Futbol",
+    "q": "Şili futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1962
+  },
+  {
+    "c": "Futbol",
+    "q": "İngiltere futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1966
+  },
+  {
+    "c": "Futbol",
+    "q": "Arjantin futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1978
+  },
+  {
+    "c": "Futbol",
+    "q": "İspanya futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 1982
+  },
+  {
+    "c": "Futbol",
+    "q": "Amerika Birleşik Devletleri futbolda erkekler Dünya Kupası'na ilk kez hangi yılda ev sahipliği yaptı?",
+    "a": 1994
+  },
+  {
+    "c": "Futbol",
+    "q": "Güney Kore ile Japonya futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 2002
+  },
+  {
+    "c": "Futbol",
+    "q": "Rusya futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 2018
+  },
+  {
+    "c": "Futbol",
+    "q": "Katar futbolda erkekler Dünya Kupası'na hangi yılda ev sahipliği yaptı?",
+    "a": 2022
+  },
+  {
+    "c": "Futbol",
+    "q": "Galatasaray hangi yılda kuruldu?",
+    "a": 1905
+  },
+  {
+    "c": "Futbol",
+    "q": "Fenerbahçe hangi yılda kuruldu?",
+    "a": 1907
+  },
+  {
+    "c": "Futbol",
+    "q": "Beşiktaş hangi yılda kuruldu?",
+    "a": 1903
+  },
+  {
+    "c": "Futbol",
+    "q": "Trabzonspor hangi yılda kuruldu?",
+    "a": 1967
+  },
+  {
+    "c": "Futbol",
+    "q": "Göztepe hangi yılda kuruldu?",
+    "a": 1925
+  },
+  {
+    "c": "Futbol",
+    "q": "Samsunspor hangi yılda kuruldu?",
+    "a": 1965
+  },
+  {
+    "c": "Futbol",
+    "q": "Gençlerbirliği hangi yılda kuruldu?",
+    "a": 1923
+  },
+  {
+    "c": "Futbol",
+    "q": "Kasımpaşa hangi yılda kuruldu?",
+    "a": 1921
+  },
+  {
+    "c": "Futbol",
+    "q": "Çaykur Rizespor hangi yılda kuruldu?",
+    "a": 1953
+  },
+  {
+    "c": "Futbol",
+    "q": "Alanyaspor hangi yılda kuruldu?",
+    "a": 1948
+  },
+  {
+    "c": "Futbol",
+    "q": "Antalyaspor hangi yılda kuruldu?",
+    "a": 1966
+  },
+  {
+    "c": "Futbol",
+    "q": "Eyüpspor hangi yılda kuruldu?",
+    "a": 1919
+  },
+  {
+    "c": "Futbol",
+    "q": "Bir futbol kalesinin genişliği kaç metredir?",
+    "a": 7.32
+  },
+  {
+    "c": "Futbol",
+    "q": "Bir futbol kalesinin yüksekliği kaç metredir?",
+    "a": 2.44
+  },
+  {
+    "c": "Futbol",
+    "q": "Penaltı noktası kaleye kaç metre uzaklıktadır?",
+    "a": 11
+  },
+  {
+    "c": "Futbol",
+    "q": "Ceza sahası kale çizgisinden sahanın içine doğru kaç metre uzanır?",
+    "a": 16.5
+  },
+  {
+    "c": "Futbol",
+    "q": "Futbol sahasındaki orta yuvarlağın yarıçapı kaç metredir?",
+    "a": 9.15
+  },
+  {
+    "c": "Futbol",
+    "q": "Altı pas denilen kale alanı sahanın içine doğru kaç metre uzanır?",
+    "a": 5.5
+  },
+  {
+    "c": "Futbol",
+    "q": "2026-2027 sezonunda Galatasaray'ın stadı RAMS Park kaç seyirci alıyordu?",
+    "a": 53387
+  },
+  {
+    "c": "Futbol",
+    "q": "2026-2027 sezonunda Fenerbahçe'nin stadı Chobani Stadyumu kaç seyirci alıyordu?",
+    "a": 47911
+  },
+  {
+    "c": "Futbol",
+    "q": "2026-2027 sezonunda Beşiktaş'ın stadı Tüpraş Stadyumu kaç seyirci alıyordu?",
+    "a": 42684
+  },
+  {
+    "c": "Futbol",
+    "q": "2026-2027 sezonunda Trabzonspor'un stadı Papara Park kaç seyirci alıyordu?",
+    "a": 41061
+  },
+  {
+    "c": "Futbol",
+    "q": "2026-2027 sezonunda Konyaspor'un stadı MEDAŞ Konya Büyükşehir Stadyumu kaç seyirci alıyordu?",
+    "a": 41135
+  },
+  {
+    "c": "Futbol",
+    "q": "2026-2027 sezonunda Kocaelispor'un stadı Kocaeli Stadyumu kaç seyirci alıyordu?",
+    "a": 34829
+  },
+  {
+    "c": "Futbol",
+    "q": "Tanju Çolak 1987-1988 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 39
+  },
+  {
+    "c": "Futbol",
+    "q": "Metin Oktay 1962-1963 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 38
+  },
+  {
+    "c": "Futbol",
+    "q": "Hakan Şükür 1996-1997 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 38
+  },
+  {
+    "c": "Futbol",
+    "q": "Bafetimbi Gomis 2017-2018 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 29
+  },
+  {
+    "c": "Futbol",
+    "q": "Burak Yılmaz 2011-2012 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 33
+  },
+  {
+    "c": "Futbol",
+    "q": "Alexander Sörloth 2019-2020 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 24
+  },
+  {
+    "c": "Futbol",
+    "q": "Mauro Icardi 2023-2024 sezonunda ligde kaç golle gol kralı oldu?",
+    "a": 25
+  },
+  {
+    "c": "Futbol",
+    "q": "Hakan Şükür en üst ligdeki kariyerinde toplam kaç gol attı?",
+    "a": 249
+  },
+  {
+    "c": "Futbol",
+    "q": "Metin Oktay ligde kaç kez gol kralı oldu?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "Süper Lig'in ilk hâli olan Milli Lig hangi yılda başladı?",
+    "a": 1959
+  },
+  {
+    "c": "Futbol",
+    "q": "Real Madrid 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?",
+    "a": 15
+  },
+  {
+    "c": "Futbol",
+    "q": "Milan 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Futbol",
+    "q": "Liverpool 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Futbol",
+    "q": "Barcelona 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?",
+    "a": 5
+  },
+  {
+    "c": "Futbol",
+    "q": "Ajax 2026 sonuna kadar Avrupa Şampiyon Kulüpler ve Şampiyonlar Ligi kupasını kaç kez kazandı?",
+    "a": 4
+  },
+  {
+    "c": "Futbol",
+    "q": "Türkiye dünya üçüncüsü olduğu 2002 Dünya Kupası'nda kaç gol attı?",
+    "a": 10
+  },
+  {
+    "c": "Futbol",
+    "q": "Avusturya ile İsviçre'nin 1954 Dünya Kupası'ndaki rekor maçında toplam kaç gol atıldı?",
+    "a": 12
+  },
+  {
+    "c": "Futbol",
+    "q": "Macaristan 1982 Dünya Kupası'nda El Salvador'a kaç gol attı?",
+    "a": 10
+  },
+  {
+    "c": "Futbol",
+    "q": "Almanya 2014 Dünya Kupası yarı finalinde Brezilya'ya kaç gol attı?",
+    "a": 7
+  },
+  {
+    "c": "Futbol",
+    "q": "2022 Dünya Kupası'nda kaç maç penaltı atışlarıyla sonuçlandı?",
+    "a": 5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram elma yaklaşık kaç kaloridir?",
+    "a": 52
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram muz yaklaşık kaç kaloridir?",
+    "a": 89
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram karpuz yaklaşık kaç kaloridir?",
+    "a": 30
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru incir yaklaşık kaç kaloridir?",
+    "a": 249
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram hurma yaklaşık kaç kaloridir?",
+    "a": 277
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram domates yaklaşık kaç kaloridir?",
+    "a": 18
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram salatalık yaklaşık kaç kaloridir?",
+    "a": 15
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram zeytinyağı yaklaşık kaç kaloridir?",
+    "a": 884
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram tereyağı yaklaşık kaç kaloridir?",
+    "a": 717
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram parmesan peyniri yaklaşık kaç kaloridir?",
+    "a": 392
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram haşlanmış yumurta yaklaşık kaç kaloridir?",
+    "a": 155
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram ceviz içi yaklaşık kaç kaloridir?",
+    "a": 654
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram fındık içi yaklaşık kaç kaloridir?",
+    "a": 628
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru mercimek yaklaşık kaç kaloridir?",
+    "a": 352
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram pişmiş bulgur yaklaşık kaç kaloridir?",
+    "a": 83
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram beyaz ekmek yaklaşık kaç kaloridir?",
+    "a": 266
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ somon yaklaşık kaç kaloridir?",
+    "a": 208
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram tereyağlı kruvasan yaklaşık kaç kaloridir?",
+    "a": 406
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram yağsız patlamış mısır yaklaşık kaç kaloridir?",
+    "a": 387
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram toz şeker yaklaşık kaç kaloridir?",
+    "a": 387
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram parmesan peyniri yaklaşık kaç gram protein içerir?",
+    "a": 35.8
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çedar peyniri yaklaşık kaç gram protein içerir?",
+    "a": 22.9
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram beyaz (feta) peynir yaklaşık kaç gram protein içerir?",
+    "a": 14.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram haşlanmış yumurta yaklaşık kaç gram protein içerir?",
+    "a": 12.6
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ badem yaklaşık kaç gram protein içerir?",
+    "a": 21.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ yer fıstığı yaklaşık kaç gram protein içerir?",
+    "a": 25.8
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru mercimek yaklaşık kaç gram protein içerir?",
+    "a": 24.6
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru nohut yaklaşık kaç gram protein içerir?",
+    "a": 20.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ bulgur yaklaşık kaç gram protein içerir?",
+    "a": 12.3
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ uskumru yaklaşık kaç gram protein içerir?",
+    "a": 18.6
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram yulaf yaklaşık kaç gram protein içerir?",
+    "a": 16.9
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ taze bezelye yaklaşık kaç gram protein içerir?",
+    "a": 5.4
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram elma yaklaşık kaç gram şeker içerir?",
+    "a": 10.4
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram muz yaklaşık kaç gram şeker içerir?",
+    "a": 12.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çilek yaklaşık kaç gram şeker içerir?",
+    "a": 4.9
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram üzüm yaklaşık kaç gram şeker içerir?",
+    "a": 15.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kiraz yaklaşık kaç gram şeker içerir?",
+    "a": 12.8
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram taze incir yaklaşık kaç gram şeker içerir?",
+    "a": 16.3
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram nar yaklaşık kaç gram şeker içerir?",
+    "a": 13.7
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru üzüm yaklaşık kaç gram şeker içerir?",
+    "a": 65.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru incir yaklaşık kaç gram şeker içerir?",
+    "a": 47.9
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram havuç yaklaşık kaç gram şeker içerir?",
+    "a": 4.7
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram tam yağlı yoğurt yaklaşık kaç gram şeker içerir?",
+    "a": 4.7
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram yüzde 70 kakaolu bitter çikolata yaklaşık kaç gram şeker içerir?",
+    "a": 24
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram tereyağı yaklaşık kaç gram yağ içerir?",
+    "a": 81.1
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram ceviz içi yaklaşık kaç gram yağ içerir?",
+    "a": 65.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ badem yaklaşık kaç gram yağ içerir?",
+    "a": 49.9
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram ay çekirdeği içi yaklaşık kaç gram yağ içerir?",
+    "a": 51.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çedar peyniri yaklaşık kaç gram yağ içerir?",
+    "a": 33.3
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram susam yaklaşık kaç gram yağ içerir?",
+    "a": 49.7
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram tereyağlı kruvasan yaklaşık kaç gram yağ içerir?",
+    "a": 21
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ somon yaklaşık kaç gram yağ içerir?",
+    "a": 13.4
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru beyaz fasulye yaklaşık kaç gram lif içerir?",
+    "a": 15.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram yağsız patlamış mısır yaklaşık kaç gram lif içerir?",
+    "a": 14.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ badem yaklaşık kaç gram lif içerir?",
+    "a": 12.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru nohut yaklaşık kaç gram lif içerir?",
+    "a": 12.2
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ bulgur yaklaşık kaç gram lif içerir?",
+    "a": 12.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram brokoli yaklaşık kaç gram lif içerir?",
+    "a": 2.6
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram elma yaklaşık kaç gram lif içerir?",
+    "a": 2.4
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram beyaz ekmek yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 49.4
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram çiğ patates yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 17.5
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kuru mercimek yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 63.4
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram yulaf yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 66.3
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram kavrulmuş kestane yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 53
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram hurma yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 75
+  },
+  {
+    "c": "Yemek",
+    "q": "100 gram sarımsak yaklaşık kaç gram karbonhidrat içerir?",
+    "a": 33.1
+  },
+  {
+    "c": "Yemek",
+    "q": "Geleneksel tören keşkeği UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2011
+  },
+  {
+    "c": "Yemek",
+    "q": "Mesir macunu festivali UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2012
+  },
+  {
+    "c": "Yemek",
+    "q": "Türk kahvesi kültürü UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2013
+  },
+  {
+    "c": "Yemek",
+    "q": "Lavaş ve yufka yapma geleneği UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2016
+  },
+  {
+    "c": "Yemek",
+    "q": "Napoli usulü pizza ustalığı UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2017
+  },
+  {
+    "c": "Yemek",
+    "q": "Kuskus UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2020
+  },
+  {
+    "c": "Yemek",
+    "q": "Fransız baget ekmeği UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2022
+  },
+  {
+    "c": "Yemek",
+    "q": "Çay kültürü UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2022
+  },
+  {
+    "c": "Yemek",
+    "q": "Baklava yapımı UNESCO'nun Somut Olmayan Kültürel Miras listesine hangi yılda girdi?",
+    "a": 2026
+  },
+  {
+    "c": "Yemek",
+    "q": "Gaziantep UNESCO gastronomi şehri unvanını hangi yılda aldı?",
+    "a": 2015
+  },
+  {
+    "c": "Yemek",
+    "q": "Hatay UNESCO gastronomi şehri unvanını hangi yılda aldı?",
+    "a": 2017
+  },
+  {
+    "c": "Yemek",
+    "q": "Afyonkarahisar UNESCO gastronomi şehri unvanını hangi yılda aldı?",
+    "a": 2019
+  },
+  {
+    "c": "Yemek",
+    "q": "Coca-Cola ilk kez hangi yılda satıldı?",
+    "a": 1886
+  },
+  {
+    "c": "Yemek",
+    "q": "Oreo bisküvisi hangi yılda ortaya çıktı?",
+    "a": 1912
+  },
+  {
+    "c": "Yemek",
+    "q": "Heinz ketçabı ilk kez hangi yılda satışa çıktı?",
+    "a": 1876
+  },
+  {
+    "c": "Yemek",
+    "q": "Nutella bugünkü adını hangi yılda aldı?",
+    "a": 1964
+  },
+  {
+    "c": "Yemek",
+    "q": "Starbucks'ın ilk dükkânı hangi yılda açıldı?",
+    "a": 1971
+  },
+  {
+    "c": "Sinema",
+    "q": "Titanik filmi hangi yılda gösterime girdi?",
+    "a": 1997
+  },
+  {
+    "c": "Sinema",
+    "q": "Baba filmi hangi yılda gösterime girdi?",
+    "a": 1972
+  },
+  {
+    "c": "Sinema",
+    "q": "Matrix filmi hangi yılda gösterime girdi?",
+    "a": 1999
+  },
+  {
+    "c": "Sinema",
+    "q": "Jurassic Park filmi hangi yılda gösterime girdi?",
+    "a": 1993
+  },
+  {
+    "c": "Sinema",
+    "q": "Evde Tek Başına filmi hangi yılda gösterime girdi?",
+    "a": 1990
+  },
+  {
+    "c": "Sinema",
+    "q": "Forrest Gump filmi hangi yılda gösterime girdi?",
+    "a": 1994
+  },
+  {
+    "c": "Sinema",
+    "q": "Gladyatör filmi hangi yılda gösterime girdi?",
+    "a": 2000
+  },
+  {
+    "c": "Sinema",
+    "q": "Geleceğe Dönüş filmi hangi yılda gösterime girdi?",
+    "a": 1985
+  },
+  {
+    "c": "Sinema",
+    "q": "E.T. filmi hangi yılda gösterime girdi?",
+    "a": 1982
+  },
+  {
+    "c": "Sinema",
+    "q": "Şrek filmi ilk kez hangi yılda gösterime girdi?",
+    "a": 2001
+  },
+  {
+    "c": "Sinema",
+    "q": "Kayıp Balık Nemo filmi hangi yılda gösterime girdi?",
+    "a": 2003
+  },
+  {
+    "c": "Sinema",
+    "q": "Oyuncak Hikâyesi filmi ilk kez hangi yılda gösterime girdi?",
+    "a": 1995
+  },
+  {
+    "c": "Sinema",
+    "q": "Başlangıç (Inception) filmi hangi yılda gösterime girdi?",
+    "a": 2010
+  },
+  {
+    "c": "Sinema",
+    "q": "Yıldızlararası filmi hangi yılda gösterime girdi?",
+    "a": 2014
+  },
+  {
+    "c": "Sinema",
+    "q": "Avengers: Endgame filmi hangi yılda gösterime girdi?",
+    "a": 2019
+  },
+  {
+    "c": "Sinema",
+    "q": "Kazablanka filmi hangi yılda gösterime girdi?",
+    "a": 1942
+  },
+  {
+    "c": "Sinema",
+    "q": "Alfred Hitchcock'un Sapık filmi hangi yılda gösterime girdi?",
+    "a": 1960
+  },
+  {
+    "c": "Sinema",
+    "q": "Charlie Chaplin'in Modern Zamanlar filmi hangi yılda gösterime girdi?",
+    "a": 1936
+  },
+  {
+    "c": "Sinema",
+    "q": "Rüzgâr Gibi Geçti filmi hangi yılda gösterime girdi?",
+    "a": 1939
+  },
+  {
+    "c": "Sinema",
+    "q": "Oppenheimer filmi hangi yılda gösterime girdi?",
+    "a": 2023
+  },
+  {
+    "c": "Sinema",
+    "q": "Barbie filmi hangi yılda gösterime girdi?",
+    "a": 2023
+  },
+  {
+    "c": "Sinema",
+    "q": "Top Gun filmi ilk kez hangi yılda gösterime girdi?",
+    "a": 1986
+  },
+  {
+    "c": "Sinema",
+    "q": "Dirty Dancing filmi hangi yılda gösterime girdi?",
+    "a": 1987
+  },
+  {
+    "c": "Sinema",
+    "q": "Koko filmi hangi yılda gösterime girdi?",
+    "a": 2017
+  },
+  {
+    "c": "Sinema",
+    "q": "Ratatuy filmi hangi yılda gösterime girdi?",
+    "a": 2007
+  },
+  {
+    "c": "Sinema",
+    "q": "Buz Devri filmi ilk kez hangi yılda gösterime girdi?",
+    "a": 2002
+  },
+  {
+    "c": "Sinema",
+    "q": "Terminatör filmi hangi yılda gösterime girdi?",
+    "a": 1984
+  },
+  {
+    "c": "Sinema",
+    "q": "Rocky filmi ilk kez hangi yılda gösterime girdi?",
+    "a": 1976
+  },
+  {
+    "c": "Sinema",
+    "q": "Eşkıya filmi hangi yılın yapımıdır?",
+    "a": 1996
+  },
+  {
+    "c": "Sinema",
+    "q": "Hababam Sınıfı filmi hangi yılın yapımıdır?",
+    "a": 1975
+  },
+  {
+    "c": "Sinema",
+    "q": "Babam ve Oğlum filmi hangi yılın yapımıdır?",
+    "a": 2005
+  },
+  {
+    "c": "Sinema",
+    "q": "Züğürt Ağa filmi hangi yılın yapımıdır?",
+    "a": 1985
+  },
+  {
+    "c": "Sinema",
+    "q": "Masumiyet filmi hangi yılın yapımıdır?",
+    "a": 1997
+  },
+  {
+    "c": "Sinema",
+    "q": "Muhsin Bey filmi hangi yılın yapımıdır?",
+    "a": 1987
+  },
+  {
+    "c": "Sinema",
+    "q": "Neşeli Günler filmi hangi yılın yapımıdır?",
+    "a": 1978
+  },
+  {
+    "c": "Sinema",
+    "q": "Tosun Paşa filmi hangi yılın yapımıdır?",
+    "a": 1976
+  },
+  {
+    "c": "Sinema",
+    "q": "Süt Kardeşler filmi hangi yılın yapımıdır?",
+    "a": 1976
+  },
+  {
+    "c": "Sinema",
+    "q": "Kibar Feyzo filmi hangi yılın yapımıdır?",
+    "a": 1978
+  },
+  {
+    "c": "Sinema",
+    "q": "Kapıcılar Kralı filmi hangi yılın yapımıdır?",
+    "a": 1976
+  },
+  {
+    "c": "Sinema",
+    "q": "Gülen Gözler filmi hangi yılın yapımıdır?",
+    "a": 1977
+  },
+  {
+    "c": "Sinema",
+    "q": "Canım Kardeşim filmi hangi yılın yapımıdır?",
+    "a": 1973
+  },
+  {
+    "c": "Sinema",
+    "q": "Bizim Aile filmi hangi yılın yapımıdır?",
+    "a": 1975
+  },
+  {
+    "c": "Sinema",
+    "q": "Köyden İndim Şehire filmi hangi yılın yapımıdır?",
+    "a": 1974
+  },
+  {
+    "c": "Sinema",
+    "q": "Uçurtmayı Vurmasınlar filmi hangi yılın yapımıdır?",
+    "a": 1989
+  },
+  {
+    "c": "Sinema",
+    "q": "Her Şey Çok Güzel Olacak filmi hangi yılın yapımıdır?",
+    "a": 1998
+  },
+  {
+    "c": "Sinema",
+    "q": "Kış Uykusu filmi hangi yılın yapımıdır?",
+    "a": 2014
+  },
+  {
+    "c": "Sinema",
+    "q": "Uzak filmi hangi yılın yapımıdır?",
+    "a": 2002
+  },
+  {
+    "c": "Sinema",
+    "q": "Susuz Yaz filmi hangi yılın yapımıdır?",
+    "a": 1963
+  },
+  {
+    "c": "Sinema",
+    "q": "Fetih 1453 filmi hangi yılın yapımıdır?",
+    "a": 2012
+  },
+  {
+    "c": "Sinema",
+    "q": "Düğün Dernek filmi hangi yılın yapımıdır?",
+    "a": 2013
+  },
+  {
+    "c": "Sinema",
+    "q": "Müslüm filmi hangi yılın yapımıdır?",
+    "a": 2018
+  },
+  {
+    "c": "Sinema",
+    "q": "Ayla filmi hangi yılın yapımıdır?",
+    "a": 2017
+  },
+  {
+    "c": "Sinema",
+    "q": "Bergen filmi hangi yılın yapımıdır?",
+    "a": 2022
+  },
+  {
+    "c": "Sinema",
+    "q": "Recep İvedik 5 filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 7437050
+  },
+  {
+    "c": "Sinema",
+    "q": "Düğün Dernek filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 6980070
+  },
+  {
+    "c": "Sinema",
+    "q": "Fetih 1453 filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 6572618
+  },
+  {
+    "c": "Sinema",
+    "q": "Müslüm filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 6480563
+  },
+  {
+    "c": "Sinema",
+    "q": "Ayla filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 5589872
+  },
+  {
+    "c": "Sinema",
+    "q": "Bergen filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 5484798
+  },
+  {
+    "c": "Sinema",
+    "q": "Aile Arasında filmini 2023 sonuna kadar Türkiye'de sinemada kaç kişi izledi?",
+    "a": 5289051
+  },
+  {
+    "c": "Sinema",
+    "q": "Titanik filmi kaç dakika sürer?",
+    "a": 194
+  },
+  {
+    "c": "Sinema",
+    "q": "Yüzüklerin Efendisi: Kralın Dönüşü filmi kaç dakika sürer?",
+    "a": 201
+  },
+  {
+    "c": "Sinema",
+    "q": "Yüzüklerin Efendisi: İki Kule filmi kaç dakika sürer?",
+    "a": 179
+  },
+  {
+    "c": "Sinema",
+    "q": "Kara Şövalye filmi kaç dakika sürer?",
+    "a": 152
+  },
+  {
+    "c": "Sinema",
+    "q": "Matrix filmi kaç dakika sürer?",
+    "a": 136
+  },
+  {
+    "c": "Sinema",
+    "q": "Kayıp Balık Nemo filmi kaç dakika sürer?",
+    "a": 100
+  },
+  {
+    "c": "Sinema",
+    "q": "Şrek filmi kaç dakika sürer?",
+    "a": 90
+  },
+  {
+    "c": "Sinema",
+    "q": "Buz Devri filmi kaç dakika sürer?",
+    "a": 81
+  },
+  {
+    "c": "Sinema",
+    "q": "Er Ryan'ı Kurtarmak filmi kaç dakika sürer?",
+    "a": 169
+  },
+  {
+    "c": "Sinema",
+    "q": "Harry Potter ve Felsefe Taşı filmi kaç dakika sürer?",
+    "a": 152
+  },
+  {
+    "c": "Sinema",
+    "q": "Titanik filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 200
+  },
+  {
+    "c": "Sinema",
+    "q": "2009 yapımı Avatar filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 237
+  },
+  {
+    "c": "Sinema",
+    "q": "Jurassic Park filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 63
+  },
+  {
+    "c": "Sinema",
+    "q": "Forrest Gump filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 55
+  },
+  {
+    "c": "Sinema",
+    "q": "Kayıp Balık Nemo filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 94
+  },
+  {
+    "c": "Sinema",
+    "q": "Kara Şövalye filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 185
+  },
+  {
+    "c": "Sinema",
+    "q": "Jaws filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 12
+  },
+  {
+    "c": "Sinema",
+    "q": "Evde Tek Başına filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 15
+  },
+  {
+    "c": "Sinema",
+    "q": "2002 yapımı Örümcek Adam filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 139
+  },
+  {
+    "c": "Sinema",
+    "q": "Slumdog Millionaire filminin yapım bütçesi yaklaşık kaç milyon dolardı?",
+    "a": 14
+  },
+  {
+    "c": "Sinema",
+    "q": "Titanik filmi kaç Oscar kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Sinema",
+    "q": "Titanik filmi kaç dalda Oscar'a aday gösterildi?",
+    "a": 14
+  },
+  {
+    "c": "Sinema",
+    "q": "1959 yapımı Ben-Hur kaç dalda Oscar'a aday gösterildi?",
+    "a": 12
+  },
+  {
+    "c": "Sinema",
+    "q": "Walt Disney onur ödülleri dahil toplam kaç Oscar kazandı?",
+    "a": 26
+  },
+  {
+    "c": "Sinema",
+    "q": "Walt Disney toplam kaç kez Oscar'a aday gösterildi?",
+    "a": 59
+  },
+  {
+    "c": "Sinema",
+    "q": "Katharine Hepburn oyunculuk dalında kaç Oscar kazandı?",
+    "a": 4
+  },
+  {
+    "c": "Sinema",
+    "q": "Meryl Streep 2025 sonuna kadar oyunculuk dalında kaç kez Oscar'a aday gösterildi?",
+    "a": 21
+  },
+  {
+    "c": "Sinema",
+    "q": "Yüzüklerin Efendisi: Kralın Dönüşü kaç Oscar kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Uzay",
+    "q": "Merkür'ün yer çekimi ivmesi saniye karede yaklaşık kaç metredir?",
+    "a": 3.7
+  },
+  {
+    "c": "Uzay",
+    "q": "Dünya'nın yer çekimi ivmesi saniye karede yaklaşık kaç metredir?",
+    "a": 9.8
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in yer çekimi ivmesi saniye karede yaklaşık kaç metredir?",
+    "a": 23.1
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün yer çekimi ivmesi saniye karede yaklaşık kaç metredir?",
+    "a": 9
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün'ün yer çekimi ivmesi saniye karede yaklaşık kaç metredir?",
+    "a": 11
+  },
+  {
+    "c": "Uzay",
+    "q": "Venüs'ün çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?",
+    "a": 10.4
+  },
+  {
+    "c": "Uzay",
+    "q": "Dünya'nın çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?",
+    "a": 11.2
+  },
+  {
+    "c": "Uzay",
+    "q": "Mars'ın çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?",
+    "a": 5
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?",
+    "a": 59.5
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?",
+    "a": 35.5
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün'ün çekiminden kurtulmak için saniyede yaklaşık kaç kilometre hız gerekir?",
+    "a": 23.5
+  },
+  {
+    "c": "Uzay",
+    "q": "Mars'ta bir gün yaklaşık kaç saat sürer?",
+    "a": 24.7
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'de bir gün yaklaşık kaç saat sürer?",
+    "a": 10.7
+  },
+  {
+    "c": "Uzay",
+    "q": "Uranüs'te bir gün yaklaşık kaç saat sürer?",
+    "a": 17.2
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün'de bir gün yaklaşık kaç saat sürer?",
+    "a": 16.1
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?",
+    "a": 12
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?",
+    "a": 29
+  },
+  {
+    "c": "Uzay",
+    "q": "Uranüs'ün Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?",
+    "a": 84
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün'ün Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?",
+    "a": 164
+  },
+  {
+    "c": "Uzay",
+    "q": "Plüton'un Güneş çevresindeki bir turu yaklaşık kaç Dünya yılı sürer?",
+    "a": 248
+  },
+  {
+    "c": "Uzay",
+    "q": "Venüs'ün Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?",
+    "a": 108
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?",
+    "a": 779
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?",
+    "a": 1434
+  },
+  {
+    "c": "Uzay",
+    "q": "Uranüs'ün Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?",
+    "a": 2872
+  },
+  {
+    "c": "Uzay",
+    "q": "Plüton'un Güneş'e ortalama uzaklığı yaklaşık kaç milyon kilometredir?",
+    "a": 5906
+  },
+  {
+    "c": "Uzay",
+    "q": "Merkür, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?",
+    "a": 47.4
+  },
+  {
+    "c": "Uzay",
+    "q": "Venüs, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?",
+    "a": 35
+  },
+  {
+    "c": "Uzay",
+    "q": "Mars, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?",
+    "a": 24.1
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?",
+    "a": 13.1
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?",
+    "a": 9.7
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün, Güneş çevresinde saniyede yaklaşık kaç kilometre yol alır?",
+    "a": 5.4
+  },
+  {
+    "c": "Uzay",
+    "q": "Dünya'nın ekseni yaklaşık kaç derece eğiktir?",
+    "a": 23.4
+  },
+  {
+    "c": "Uzay",
+    "q": "Mars'ın ekseni yaklaşık kaç derece eğiktir?",
+    "a": 25.2
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün ekseni yaklaşık kaç derece eğiktir?",
+    "a": 26.7
+  },
+  {
+    "c": "Uzay",
+    "q": "Uranüs'ün ekseni yaklaşık kaç derece eğiktir?",
+    "a": 97.8
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün'ün ekseni yaklaşık kaç derece eğiktir?",
+    "a": 28.3
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter yaklaşık kaç kilometre çapındadır?",
+    "a": 142984
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in uydusu Io yaklaşık kaç kilometre çapındadır?",
+    "a": 3643
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in uydusu Europa yaklaşık kaç kilometre çapındadır?",
+    "a": 3122
+  },
+  {
+    "c": "Uzay",
+    "q": "Güneş Sistemi'nin en büyük uydusu Ganymede yaklaşık kaç kilometre çapındadır?",
+    "a": 5262
+  },
+  {
+    "c": "Uzay",
+    "q": "Jüpiter'in uydusu Callisto yaklaşık kaç kilometre çapındadır?",
+    "a": 4821
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün uydusu Titan yaklaşık kaç kilometre çapındadır?",
+    "a": 5149
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün uydusu Enceladus yaklaşık kaç kilometre çapındadır?",
+    "a": 504
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün uydusu Rhea yaklaşık kaç kilometre çapındadır?",
+    "a": 1529
+  },
+  {
+    "c": "Uzay",
+    "q": "Satürn'ün uydusu Iapetus yaklaşık kaç kilometre çapındadır?",
+    "a": 1471
+  },
+  {
+    "c": "Uzay",
+    "q": "Uranüs'ün uydusu Miranda yaklaşık kaç kilometre çapındadır?",
+    "a": 472
+  },
+  {
+    "c": "Uzay",
+    "q": "Uranüs'ün uydusu Titania yaklaşık kaç kilometre çapındadır?",
+    "a": 1578
+  },
+  {
+    "c": "Uzay",
+    "q": "Neptün'ün uydusu Triton yaklaşık kaç kilometre çapındadır?",
+    "a": 2707
+  },
+  {
+    "c": "Uzay",
+    "q": "Plüton'un uydusu Charon yaklaşık kaç kilometre çapındadır?",
+    "a": 1207
+  },
+  {
+    "c": "Uzay",
+    "q": "Güneş'ten sonra bize en yakın yıldız Proxima Centauri yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 4.2
+  },
+  {
+    "c": "Uzay",
+    "q": "Barnard Yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 5.9
+  },
+  {
+    "c": "Uzay",
+    "q": "Gecenin en parlak yıldızı Sirius yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 8.6
+  },
+  {
+    "c": "Uzay",
+    "q": "Procyon yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 11.5
+  },
+  {
+    "c": "Uzay",
+    "q": "Altair yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 16.7
+  },
+  {
+    "c": "Uzay",
+    "q": "Vega yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 25
+  },
+  {
+    "c": "Uzay",
+    "q": "Pollux yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 34
+  },
+  {
+    "c": "Uzay",
+    "q": "Arcturus yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 37
+  },
+  {
+    "c": "Uzay",
+    "q": "Capella yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 43
+  },
+  {
+    "c": "Uzay",
+    "q": "Castor yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 51
+  },
+  {
+    "c": "Uzay",
+    "q": "Aldebaran yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 67
+  },
+  {
+    "c": "Uzay",
+    "q": "Regulus yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 79
+  },
+  {
+    "c": "Uzay",
+    "q": "Spica yıldızı yaklaşık kaç ışık yılı uzaklıktadır?",
+    "a": 250
+  },
+  {
+    "c": "Uzay",
+    "q": "İlk yapay uydu Sputnik 1 hangi yılda fırlatıldı?",
+    "a": 1957
+  },
+  {
+    "c": "Uzay",
+    "q": "Yuri Gagarin uzaya çıkan ilk insan olduğunda yıl kaçtı?",
+    "a": 1961
+  },
+  {
+    "c": "Uzay",
+    "q": "Voyager 1 uzay aracı hangi yılda fırlatıldı?",
+    "a": 1977
+  },
+  {
+    "c": "Uzay",
+    "q": "Hubble Uzay Teleskobu hangi yılda yörüngeye yerleştirildi?",
+    "a": 1990
+  },
+  {
+    "c": "Uzay",
+    "q": "James Webb Uzay Teleskobu hangi yılda fırlatıldı?",
+    "a": 2021
+  },
+  {
+    "c": "Uzay",
+    "q": "Curiosity gezgini Mars'a hangi yılda indi?",
+    "a": 2012
+  },
+  {
+    "c": "Uzay",
+    "q": "Uluslararası Uzay İstasyonu'nun ilk parçaları hangi yılda fırlatıldı?",
+    "a": 1998
+  },
+  {
+    "c": "Uzay",
+    "q": "Amerikan uzay mekiklerinin son uçuşu hangi yılda yapıldı?",
+    "a": 2011
+  },
+  {
+    "c": "Uzay",
+    "q": "Türkiye'nin ilk astronotu Alper Gezeravcı hangi yılda uzaya çıktı?",
+    "a": 2024
+  },
+  {
+    "c": "Uzay",
+    "q": "Yuri Gagarin'in ilk uzay uçuşu kaç dakika sürdü?",
+    "a": 108
+  },
+  {
+    "c": "Uzay",
+    "q": "James Webb Uzay Teleskobu'nun ana aynası kaç parçadan oluşur?",
+    "a": 18
+  },
+  {
+    "c": "Uzay",
+    "q": "Hubble Uzay Teleskobu'nun ana aynası kaç metre çapındadır?",
+    "a": 2.4
+  },
+  {
+    "c": "Uzay",
+    "q": "Gökyüzü resmî olarak kaç takımyıldıza ayrılır?",
+    "a": 88
+  },
+  {
+    "c": "Uzay",
+    "q": "Evrenin yaşı yaklaşık kaç milyar yıldır?",
+    "a": 13.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Afrika fili yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir Asya fili ortalama yaklaşık kaç kilogramdır?",
+    "a": 3200
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Asya fili yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Zürafa yaklaşık kaç gün gebe kalır?",
+    "a": 456
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Zürafa için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 40
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir zürafa ortalama yaklaşık kaç kilogramdır?",
+    "a": 800
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Zürafa yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 58
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Aslan yaklaşık kaç gün gebe kalır?",
+    "a": 109
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir aslan ortalama yaklaşık kaç kilogramdır?",
+    "a": 160
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Aslan yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1.3
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaplan yaklaşık kaç gün gebe kalır?",
+    "a": 105
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaplan için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 26
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaplan yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1.2
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Çita yaklaşık kaç gün gebe kalır?",
+    "a": 90
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Çita için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 20
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir çita ortalama yaklaşık kaç kilogramdır?",
+    "a": 51
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Çita yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 470
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Boz ayı yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 500
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kutup ayısı için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 45
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kutup ayısı yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 660
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Dev panda için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 37
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir dev panda ortalama yaklaşık kaç kilogramdır?",
+    "a": 120
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Dev panda yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 110
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kurt yaklaşık kaç gün gebe kalır?",
+    "a": 62
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kurt ortalama yaklaşık kaç kilogramdır?",
+    "a": 29
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kurt yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 430
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl tilki yaklaşık kaç gün gebe kalır?",
+    "a": 52
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl tilki için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 21
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kızıl tilki ortalama yaklaşık kaç kilogramdır?",
+    "a": 4.6
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl tilki yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "At yaklaşık kaç gün gebe kalır?",
+    "a": 338
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "At yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 38
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Eşek yaklaşık kaç gün gebe kalır?",
+    "a": 362
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir eşek ortalama yaklaşık kaç kilogramdır?",
+    "a": 160
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Eşek yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 29
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "İnek yaklaşık kaç gün gebe kalır?",
+    "a": 277
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "İnek için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 20
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir inek ortalama yaklaşık kaç kilogramdır?",
+    "a": 620
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Koyun yaklaşık kaç gün gebe kalır?",
+    "a": 153
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Koyun için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 23
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Koyun yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 2.4
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Keçi yaklaşık kaç gün gebe kalır?",
+    "a": 156
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Keçi için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 21
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Keçi yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 2.2
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yaban domuzu yaklaşık kaç gün gebe kalır?",
+    "a": 115
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yaban domuzu için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 27
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tek hörgüçlü deve yaklaşık kaç gün gebe kalır?",
+    "a": 396
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir tek hörgüçlü deve ortalama yaklaşık kaç kilogramdır?",
+    "a": 430
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tek hörgüçlü deve yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 37
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Çift hörgüçlü deve yaklaşık kaç gün gebe kalır?",
+    "a": 396
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir çift hörgüçlü deve ortalama yaklaşık kaç kilogramdır?",
+    "a": 480
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Çift hörgüçlü deve yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 36
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Lama yaklaşık kaç gün gebe kalır?",
+    "a": 338
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Ren geyiği yaklaşık kaç gün gebe kalır?",
+    "a": 222
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Ren geyiği için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 22
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir ren geyiği ortalama yaklaşık kaç kilogramdır?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl geyik yaklaşık kaç gün gebe kalır?",
+    "a": 244
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl geyik için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 32
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Sığın geyiği yaklaşık kaç gün gebe kalır?",
+    "a": 242
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Sığın geyiği yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 13
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Su aygırı yaklaşık kaç gün gebe kalır?",
+    "a": 235
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Su aygırı için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 61
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Su aygırı yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 40
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Beyaz gergedan yaklaşık kaç gün gebe kalır?",
+    "a": 515
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir beyaz gergedan ortalama yaklaşık kaç kilogramdır?",
+    "a": 2200
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Beyaz gergedan yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 51
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Goril yaklaşık kaç gün gebe kalır?",
+    "a": 257
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir goril ortalama yaklaşık kaç kilogramdır?",
+    "a": 130
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Goril yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 2.1
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Şempanze yaklaşık kaç gün gebe kalır?",
+    "a": 229
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir şempanze ortalama yaklaşık kaç kilogramdır?",
+    "a": 45
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Şempanze yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1.7
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Orangutan yaklaşık kaç gün gebe kalır?",
+    "a": 259
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Orangutan için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 60
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir orangutan ortalama yaklaşık kaç kilogramdır?",
+    "a": 59
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Orangutan yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1.7
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl kanguru yaklaşık kaç gün gebe kalır?",
+    "a": 33
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl kanguru yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 0.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Koala için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 22
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Koala yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 0.4
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kedi yaklaşık kaç gün gebe kalır?",
+    "a": 64
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tavşan yaklaşık kaç gün gebe kalır?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir tavşan ortalama yaklaşık kaç kilogramdır?",
+    "a": 1.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yaban tavşanı yaklaşık kaç gün gebe kalır?",
+    "a": 42
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir yaban tavşanı ortalama yaklaşık kaç kilogramdır?",
+    "a": 3.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yaban tavşanı yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 120
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Ev faresi yaklaşık kaç gün gebe kalır?",
+    "a": 20
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir ev faresi ortalama yaklaşık kaç gramdır?",
+    "a": 20
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kahverengi sıçan yaklaşık kaç gün gebe kalır?",
+    "a": 22
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kahverengi sıçan ortalama yaklaşık kaç gramdır?",
+    "a": 280
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kahverengi sıçan yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 5.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kobay yaklaşık kaç gün gebe kalır?",
+    "a": 67
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kobay ortalama yaklaşık kaç gramdır?",
+    "a": 730
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kobay yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 84
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Altın hamster yaklaşık kaç gün gebe kalır?",
+    "a": 16
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir altın hamster ortalama yaklaşık kaç gramdır?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Altın hamster yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 2.4
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kirpi ortalama yaklaşık kaç gramdır?",
+    "a": 780
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kirpi yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 16
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl sincap yaklaşık kaç gün gebe kalır?",
+    "a": 38
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kızıl sincap için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 15
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Avrupa kunduzu yaklaşık kaç gün gebe kalır?",
+    "a": 106
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Avrupa kunduzu yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 540
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Su samuru yaklaşık kaç gün gebe kalır?",
+    "a": 63
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Porsuk için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 19
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir porsuk ortalama yaklaşık kaç kilogramdır?",
+    "a": 12
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Oklu kirpi için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 29
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Oklu kirpi yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mavi balina yaklaşık kaç gün gebe kalır?",
+    "a": 327
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mavi balina için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 110
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir mavi balina ortalama yaklaşık kaç kilogramdır?",
+    "a": 150000
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kambur balina yaklaşık kaç gün gebe kalır?",
+    "a": 349
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kambur balina için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 95
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kambur balina ortalama yaklaşık kaç kilogramdır?",
+    "a": 30000
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kambur balina yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1300
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Katil balina yaklaşık kaç gün gebe kalır?",
+    "a": 455
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Şişe burunlu yunus yaklaşık kaç gün gebe kalır?",
+    "a": 365
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Şişe burunlu yunus için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 53
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "İspermeçet balinası yaklaşık kaç gün gebe kalır?",
+    "a": 473
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Liman foku için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 48
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Liman foku yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 11
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mors yaklaşık kaç gün gebe kalır?",
+    "a": 354
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir mors ortalama yaklaşık kaç kilogramdır?",
+    "a": 1000
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mors yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 60
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaliforniya deniz aslanı için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 36
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaliforniya deniz aslanı yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 6.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Benekli sırtlan yaklaşık kaç gün gebe kalır?",
+    "a": 110
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Benekli sırtlan için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 41
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir benekli sırtlan ortalama yaklaşık kaç kilogramdır?",
+    "a": 63
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Benekli sırtlan yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1.4
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Ova zebrası yaklaşık kaç gün gebe kalır?",
+    "a": 371
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir ova zebrası ortalama yaklaşık kaç kilogramdır?",
+    "a": 280
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Ova zebrası yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 32
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Güney Amerika tapiri yaklaşık kaç gün gebe kalır?",
+    "a": 397
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Güney Amerika tapiri için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 40
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Dev karıncayiyen yaklaşık kaç gün gebe kalır?",
+    "a": 184
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Dev karıncayiyen için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 32
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir dev karıncayiyen ortalama yaklaşık kaç kilogramdır?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Dev karıncayiyen yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 1.5
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Leopar yaklaşık kaç gün gebe kalır?",
+    "a": 97
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Leopar için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 27
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir leopar ortalama yaklaşık kaç kilogramdır?",
+    "a": 53
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Leopar yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 550
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Jaguar yaklaşık kaç gün gebe kalır?",
+    "a": 101
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Jaguar için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 28
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir jaguar ortalama yaklaşık kaç kilogramdır?",
+    "a": 81
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Jaguar yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 820
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Puma yaklaşık kaç gün gebe kalır?",
+    "a": 92
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Puma için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 24
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Puma yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 400
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Rakun yaklaşık kaç gün gebe kalır?",
+    "a": 64
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Rakun için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 21
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Rakun yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 80
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mirket yaklaşık kaç gün gebe kalır?",
+    "a": 77
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mirket için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 21
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir mirket ortalama yaklaşık kaç gramdır?",
+    "a": 780
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Mirket yavrusu doğduğunda yaklaşık kaç gramdır?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Amerika bizonu yaklaşık kaç gün gebe kalır?",
+    "a": 274
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Amerika bizonu için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 34
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir Amerika bizonu ortalama yaklaşık kaç kilogramdır?",
+    "a": 620
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Amerika bizonu yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 20
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Afrika mandası yaklaşık kaç gün gebe kalır?",
+    "a": 333
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir Afrika mandası ortalama yaklaşık kaç kilogramdır?",
+    "a": 650
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Afrika mandası yavrusu doğduğunda yaklaşık kaç kilogramdır?",
+    "a": 43
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Deve kuşu yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 45
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Deve kuşu için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 50
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir deve kuşu ortalama yaklaşık kaç kilogramdır?",
+    "a": 110
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Deve kuşu yumurtası yaklaşık kaç gramdır?",
+    "a": 1500
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tavuk yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 20
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tavuk için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tavuk yumurtası yaklaşık kaç gramdır?",
+    "a": 49
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Hindi yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 28
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Hindi için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 13
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir hindi ortalama yaklaşık kaç kilogramdır?",
+    "a": 6
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Hindi yumurtası yaklaşık kaç gramdır?",
+    "a": 79
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yeşilbaş ördek yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 26
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yeşilbaş ördek için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 29
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir yeşilbaş ördek ortalama yaklaşık kaç kilogramdır?",
+    "a": 1.1
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yeşilbaş ördek yumurtası yaklaşık kaç gramdır?",
+    "a": 54
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kuğu yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 36
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kuğu ortalama yaklaşık kaç kilogramdır?",
+    "a": 10
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kuğu yumurtası yaklaşık kaç gramdır?",
+    "a": 340
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "İmparator penguen yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 64
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir imparator penguen ortalama yaklaşık kaç kilogramdır?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "İmparator penguen yumurtası yaklaşık kaç gramdır?",
+    "a": 440
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaya kartalı yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 44
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaya kartalı için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 48
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kaya kartalı ortalama yaklaşık kaç kilogramdır?",
+    "a": 4.8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaya kartalı yumurtası yaklaşık kaç gramdır?",
+    "a": 140
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaya güvercini yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 18
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaya güvercini için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 35
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kaya güvercini ortalama yaklaşık kaç gramdır?",
+    "a": 360
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kaya güvercini yumurtası yaklaşık kaç gramdır?",
+    "a": 18
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Leylek yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 34
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir leylek ortalama yaklaşık kaç kilogramdır?",
+    "a": 3.4
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Leylek yumurtası yaklaşık kaç gramdır?",
+    "a": 110
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tavus kuşu yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 28
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir tavus kuşu ortalama yaklaşık kaç kilogramdır?",
+    "a": 4.2
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Tavus kuşu yumurtası yaklaşık kaç gramdır?",
+    "a": 100
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Puhu yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 35
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Puhu için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 68
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir puhu ortalama yaklaşık kaç kilogramdır?",
+    "a": 2.7
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Puhu yumurtası yaklaşık kaç gramdır?",
+    "a": 71
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Peçeli baykuş yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 32
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Peçeli baykuş için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 34
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Peçeli baykuş yumurtası yaklaşık kaç gramdır?",
+    "a": 21
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Gökdoğan yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Gökdoğan için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 25
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir gökdoğan ortalama yaklaşık kaç gramdır?",
+    "a": 840
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Gökdoğan yumurtası yaklaşık kaç gramdır?",
+    "a": 47
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Serçe yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 12
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Serçe için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 23
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir serçe ortalama yaklaşık kaç gramdır?",
+    "a": 28
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kır kırlangıcı yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 15
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Kır kırlangıcı için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 16
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir kır kırlangıcı ortalama yaklaşık kaç gramdır?",
+    "a": 19
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Flamingo yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 30
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir flamingo ortalama yaklaşık kaç kilogramdır?",
+    "a": 3.1
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Flamingo yumurtası yaklaşık kaç gramdır?",
+    "a": 140
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Emu yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 56
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Emu için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 17
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir emu ortalama yaklaşık kaç kilogramdır?",
+    "a": 39
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Emu yumurtası yaklaşık kaç gramdır?",
+    "a": 580
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Japon bıldırcını yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 17
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir Japon bıldırcını ortalama yaklaşık kaç gramdır?",
+    "a": 120
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Gezgin albatros yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 78
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir gezgin albatros ortalama yaklaşık kaç kilogramdır?",
+    "a": 8
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Gezgin albatros yumurtası yaklaşık kaç gramdır?",
+    "a": 460
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yeşil deniz kaplumbağası için bilinen en uzun ömür yaklaşık kaç yıldır?",
+    "a": 75
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Yetişkin bir yeşil deniz kaplumbağası ortalama yaklaşık kaç kilogramdır?",
+    "a": 160
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Nil timsahı yumurtasından yavru yaklaşık kaç günde çıkar?",
+    "a": 90
+  },
+  {
+    "c": "Doğa ve Hayvanlar",
+    "q": "Nil timsahı yumurtası yaklaşık kaç gramdır?",
+    "a": 110
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lewis Hamilton 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 106
+  },
+  {
+    "c": "Otomobil",
+    "q": "Michael Schumacher Formula 1'de kaç yarış kazandı?",
+    "a": 91
+  },
+  {
+    "c": "Otomobil",
+    "q": "Max Verstappen 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 76
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sebastian Vettel Formula 1'de kaç yarış kazandı?",
+    "a": 53
+  },
+  {
+    "c": "Otomobil",
+    "q": "Alain Prost Formula 1'de kaç yarış kazandı?",
+    "a": 51
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ayrton Senna Formula 1'de kaç yarış kazandı?",
+    "a": 41
+  },
+  {
+    "c": "Otomobil",
+    "q": "Fernando Alonso 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 32
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nigel Mansell Formula 1'de kaç yarış kazandı?",
+    "a": 31
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jackie Stewart Formula 1'de kaç yarış kazandı?",
+    "a": 27
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jim Clark Formula 1'de kaç yarış kazandı?",
+    "a": 25
+  },
+  {
+    "c": "Otomobil",
+    "q": "Niki Lauda Formula 1'de kaç yarış kazandı?",
+    "a": 25
+  },
+  {
+    "c": "Otomobil",
+    "q": "Juan Manuel Fangio Formula 1'de kaç yarış kazandı?",
+    "a": 24
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nelson Piquet Formula 1'de kaç yarış kazandı?",
+    "a": 23
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nico Rosberg Formula 1'de kaç yarış kazandı?",
+    "a": 23
+  },
+  {
+    "c": "Otomobil",
+    "q": "Damon Hill Formula 1'de kaç yarış kazandı?",
+    "a": 22
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kimi Räikkönen Formula 1'de kaç yarış kazandı?",
+    "a": 21
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mika Häkkinen Formula 1'de kaç yarış kazandı?",
+    "a": 20
+  },
+  {
+    "c": "Otomobil",
+    "q": "Stirling Moss Formula 1'de kaç yarış kazandı?",
+    "a": 16
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jenson Button Formula 1'de kaç yarış kazandı?",
+    "a": 15
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jack Brabham Formula 1'de kaç yarış kazandı?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Graham Hill Formula 1'de kaç yarış kazandı?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Emerson Fittipaldi Formula 1'de kaç yarış kazandı?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Alberto Ascari Formula 1'de kaç yarış kazandı?",
+    "a": 13
+  },
+  {
+    "c": "Otomobil",
+    "q": "David Coulthard Formula 1'de kaç yarış kazandı?",
+    "a": 13
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mario Andretti Formula 1'de kaç yarış kazandı?",
+    "a": 12
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jacques Villeneuve Formula 1'de kaç yarış kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Otomobil",
+    "q": "Rubens Barrichello Formula 1'de kaç yarış kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Otomobil",
+    "q": "Felipe Massa Formula 1'de kaç yarış kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Otomobil",
+    "q": "James Hunt Formula 1'de kaç yarış kazandı?",
+    "a": 10
+  },
+  {
+    "c": "Otomobil",
+    "q": "Gerhard Berger Formula 1'de kaç yarış kazandı?",
+    "a": 10
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mark Webber Formula 1'de kaç yarış kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lando Norris 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Charles Leclerc 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Otomobil",
+    "q": "Oscar Piastri 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Otomobil",
+    "q": "Valtteri Bottas 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 10
+  },
+  {
+    "c": "Otomobil",
+    "q": "Daniel Ricciardo 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Otomobil",
+    "q": "George Russell 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kimi Antonelli 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 10
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lewis Hamilton 2026 sonuna kadar Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 209
+  },
+  {
+    "c": "Otomobil",
+    "q": "Michael Schumacher Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 155
+  },
+  {
+    "c": "Otomobil",
+    "q": "Max Verstappen 2026 sonuna kadar Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 141
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sebastian Vettel Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 122
+  },
+  {
+    "c": "Otomobil",
+    "q": "Alain Prost Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 106
+  },
+  {
+    "c": "Otomobil",
+    "q": "Fernando Alonso 2026 sonuna kadar Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 106
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kimi Räikkönen Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 103
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ayrton Senna Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 80
+  },
+  {
+    "c": "Otomobil",
+    "q": "Rubens Barrichello Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 68
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nelson Piquet Formula 1'de kaç kez kürsüye çıktı?",
+    "a": 60
+  },
+  {
+    "c": "Otomobil",
+    "q": "Juan Manuel Fangio Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1951
+  },
+  {
+    "c": "Otomobil",
+    "q": "Alberto Ascari Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1952
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jack Brabham Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1959
+  },
+  {
+    "c": "Otomobil",
+    "q": "Graham Hill Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1962
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jim Clark Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1963
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jackie Stewart Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1969
+  },
+  {
+    "c": "Otomobil",
+    "q": "Emerson Fittipaldi Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1972
+  },
+  {
+    "c": "Otomobil",
+    "q": "Niki Lauda Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1975
+  },
+  {
+    "c": "Otomobil",
+    "q": "James Hunt Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 1976
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mario Andretti Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 1978
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nelson Piquet Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1981
+  },
+  {
+    "c": "Otomobil",
+    "q": "Alain Prost Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1985
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ayrton Senna Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1988
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nigel Mansell Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 1992
+  },
+  {
+    "c": "Otomobil",
+    "q": "Michael Schumacher Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1994
+  },
+  {
+    "c": "Otomobil",
+    "q": "Damon Hill Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 1996
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jacques Villeneuve Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 1997
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mika Häkkinen Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 1998
+  },
+  {
+    "c": "Otomobil",
+    "q": "Fernando Alonso Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 2005
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kimi Räikkönen Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 2007
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lewis Hamilton Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 2008
+  },
+  {
+    "c": "Otomobil",
+    "q": "Jenson Button Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 2009
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sebastian Vettel Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 2010
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nico Rosberg Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 2016
+  },
+  {
+    "c": "Otomobil",
+    "q": "Max Verstappen Formula 1 dünya şampiyonluğunu ilk kez hangi yılda kazandı?",
+    "a": 2021
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lando Norris Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 2025
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kimi Antonelli Formula 1 dünya şampiyonluğunu hangi yılda kazandı?",
+    "a": 2026
+  },
+  {
+    "c": "Otomobil",
+    "q": "Juan Manuel Fangio Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 5
+  },
+  {
+    "c": "Otomobil",
+    "q": "Alain Prost Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 4
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ayrton Senna Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 3
+  },
+  {
+    "c": "Otomobil",
+    "q": "Michael Schumacher Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 7
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sebastian Vettel Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 4
+  },
+  {
+    "c": "Otomobil",
+    "q": "Niki Lauda Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 3
+  },
+  {
+    "c": "Otomobil",
+    "q": "Max Verstappen 2026 sonuna kadar Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 4
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lewis Hamilton 2026 sonuna kadar Formula 1'de kaç kez dünya şampiyonu oldu?",
+    "a": 7
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ayrton Senna 1988 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nigel Mansell 1992 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Otomobil",
+    "q": "Michael Schumacher 2002 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Otomobil",
+    "q": "Michael Schumacher 2004 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 13
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sebastian Vettel 2013 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 13
+  },
+  {
+    "c": "Otomobil",
+    "q": "Lewis Hamilton 2020 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 11
+  },
+  {
+    "c": "Otomobil",
+    "q": "Max Verstappen 2022 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 15
+  },
+  {
+    "c": "Otomobil",
+    "q": "Max Verstappen 2023 Formula 1 sezonunda kaç yarış kazandı?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ferrari takımı 2026 sonuna kadar Formula 1'de kaç kez takımlar şampiyonu oldu?",
+    "a": 16
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ferrari takımı 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 250
+  },
+  {
+    "c": "Otomobil",
+    "q": "McLaren takımı 2026 sonuna kadar Formula 1'de kaç kez takımlar şampiyonu oldu?",
+    "a": 10
+  },
+  {
+    "c": "Otomobil",
+    "q": "McLaren takımı 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 206
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mercedes takımı 2026 sonuna kadar Formula 1'de kaç kez takımlar şampiyonu oldu?",
+    "a": 9
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mercedes takımı 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 144
+  },
+  {
+    "c": "Otomobil",
+    "q": "Red Bull takımı 2026 sonuna kadar Formula 1'de kaç kez takımlar şampiyonu oldu?",
+    "a": 6
+  },
+  {
+    "c": "Otomobil",
+    "q": "Red Bull takımı 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 135
+  },
+  {
+    "c": "Otomobil",
+    "q": "Williams takımı 2026 sonuna kadar Formula 1'de kaç kez takımlar şampiyonu oldu?",
+    "a": 9
+  },
+  {
+    "c": "Otomobil",
+    "q": "Williams takımı 2026 sonuna kadar Formula 1'de kaç yarış kazandı?",
+    "a": 114
+  },
+  {
+    "c": "Otomobil",
+    "q": "1950 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 7
+  },
+  {
+    "c": "Otomobil",
+    "q": "1970 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 13
+  },
+  {
+    "c": "Otomobil",
+    "q": "1990 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 16
+  },
+  {
+    "c": "Otomobil",
+    "q": "2000 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 17
+  },
+  {
+    "c": "Otomobil",
+    "q": "2005 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "2016 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 21
+  },
+  {
+    "c": "Otomobil",
+    "q": "2024 Formula 1 sezonunda kaç yarış yapıldı?",
+    "a": 24
+  },
+  {
+    "c": "Otomobil",
+    "q": "Şanghay Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.45
+  },
+  {
+    "c": "Otomobil",
+    "q": "Şanghay Formula 1 pistinde kaç viraj vardır?",
+    "a": 16
+  },
+  {
+    "c": "Otomobil",
+    "q": "Hungaroring Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.38
+  },
+  {
+    "c": "Otomobil",
+    "q": "Hungaroring Formula 1 pistinde kaç viraj vardır?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Silverstone Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.89
+  },
+  {
+    "c": "Otomobil",
+    "q": "Silverstone Formula 1 pistinde kaç viraj vardır?",
+    "a": 18
+  },
+  {
+    "c": "Otomobil",
+    "q": "Las Vegas Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 6.2
+  },
+  {
+    "c": "Otomobil",
+    "q": "Las Vegas Formula 1 pistinde kaç viraj vardır?",
+    "a": 17
+  },
+  {
+    "c": "Otomobil",
+    "q": "Zandvoort Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.26
+  },
+  {
+    "c": "Otomobil",
+    "q": "Zandvoort Formula 1 pistinde kaç viraj vardır?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bakü Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 6.0
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bakü Formula 1 pistinde kaç viraj vardır?",
+    "a": 20
+  },
+  {
+    "c": "Otomobil",
+    "q": "Spielberg Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.33
+  },
+  {
+    "c": "Otomobil",
+    "q": "Spielberg Formula 1 pistinde kaç viraj vardır?",
+    "a": 10
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sepang Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.54
+  },
+  {
+    "c": "Otomobil",
+    "q": "Sepang Formula 1 pistinde kaç viraj vardır?",
+    "a": 15
+  },
+  {
+    "c": "Otomobil",
+    "q": "Austin Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.51
+  },
+  {
+    "c": "Otomobil",
+    "q": "Austin Formula 1 pistinde kaç viraj vardır?",
+    "a": 20
+  },
+  {
+    "c": "Otomobil",
+    "q": "Cidde Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 6.17
+  },
+  {
+    "c": "Otomobil",
+    "q": "Cidde Formula 1 pistinde kaç viraj vardır?",
+    "a": 27
+  },
+  {
+    "c": "Otomobil",
+    "q": "Montreal Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.36
+  },
+  {
+    "c": "Otomobil",
+    "q": "Montreal Formula 1 pistinde kaç viraj vardır?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Interlagos Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.31
+  },
+  {
+    "c": "Otomobil",
+    "q": "Interlagos Formula 1 pistinde kaç viraj vardır?",
+    "a": 15
+  },
+  {
+    "c": "Otomobil",
+    "q": "Barselona Katalonya Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.66
+  },
+  {
+    "c": "Otomobil",
+    "q": "Barselona Katalonya Formula 1 pistinde kaç viraj vardır?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Abu Dabi Yas Marina Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.28
+  },
+  {
+    "c": "Otomobil",
+    "q": "Abu Dabi Yas Marina Formula 1 pistinde kaç viraj vardır?",
+    "a": 16
+  },
+  {
+    "c": "Otomobil",
+    "q": "Monako Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 3.34
+  },
+  {
+    "c": "Otomobil",
+    "q": "Monako Formula 1 pistinde kaç viraj vardır?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "Miami Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.41
+  },
+  {
+    "c": "Otomobil",
+    "q": "Miami Formula 1 pistinde kaç viraj vardır?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "İstanbul Park Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.34
+  },
+  {
+    "c": "Otomobil",
+    "q": "İstanbul Park Formula 1 pistinde kaç viraj vardır?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Suzuka Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.81
+  },
+  {
+    "c": "Otomobil",
+    "q": "Suzuka Formula 1 pistinde kaç viraj vardır?",
+    "a": 18
+  },
+  {
+    "c": "Otomobil",
+    "q": "Spa-Francorchamps Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 7.0
+  },
+  {
+    "c": "Otomobil",
+    "q": "Spa-Francorchamps Formula 1 pistinde kaç viraj vardır?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "Singapur Marina Bay Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.93
+  },
+  {
+    "c": "Otomobil",
+    "q": "Singapur Marina Bay Formula 1 pistinde kaç viraj vardır?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "Melbourne Albert Park Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.28
+  },
+  {
+    "c": "Otomobil",
+    "q": "Melbourne Albert Park Formula 1 pistinde kaç viraj vardır?",
+    "a": 14
+  },
+  {
+    "c": "Otomobil",
+    "q": "Imola Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 4.91
+  },
+  {
+    "c": "Otomobil",
+    "q": "Imola Formula 1 pistinde kaç viraj vardır?",
+    "a": 19
+  },
+  {
+    "c": "Otomobil",
+    "q": "Monza Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.79
+  },
+  {
+    "c": "Otomobil",
+    "q": "Monza Formula 1 pistinde kaç viraj vardır?",
+    "a": 11
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bahreyn Formula 1 pistinin uzunluğu kaç kilometredir?",
+    "a": 5.41
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bahreyn Formula 1 pistinde kaç viraj vardır?",
+    "a": 15
+  },
+  {
+    "c": "Otomobil",
+    "q": "BMW 3 Serisi sedan yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 471
+  },
+  {
+    "c": "Otomobil",
+    "q": "BMW X1 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 450
+  },
+  {
+    "c": "Otomobil",
+    "q": "Audi RS Q8 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 501
+  },
+  {
+    "c": "Otomobil",
+    "q": "Audi RS3 sedan yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 454
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mercedes-Maybach S Serisi yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 547
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mercedes EQS yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 522
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mercedes GLA yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 441
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volkswagen Golf 8 GTI yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 429
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volkswagen T-Roc yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 424
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bugatti Chiron yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 454
+  },
+  {
+    "c": "Otomobil",
+    "q": "Toyota RAV4 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 460
+  },
+  {
+    "c": "Otomobil",
+    "q": "Toyota Supra yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 438
+  },
+  {
+    "c": "Otomobil",
+    "q": "Honda Civic Type R yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 459
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mazda MX-5 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 391
+  },
+  {
+    "c": "Otomobil",
+    "q": "Mazda CX-5 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 455
+  },
+  {
+    "c": "Otomobil",
+    "q": "Nissan Patrol yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 535
+  },
+  {
+    "c": "Otomobil",
+    "q": "Toyota Land Cruiser 300 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 499
+  },
+  {
+    "c": "Otomobil",
+    "q": "Toyota Camry yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 491
+  },
+  {
+    "c": "Otomobil",
+    "q": "Toyota Corolla sedan yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 463
+  },
+  {
+    "c": "Otomobil",
+    "q": "Hyundai Ioniq 5 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 464
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kia EV9 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 501
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volvo XC90 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 495
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volvo XC60 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 469
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volvo XC40 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 442
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bentley Flying Spur yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 532
+  },
+  {
+    "c": "Otomobil",
+    "q": "Land Rover Defender 110 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 502
+  },
+  {
+    "c": "Otomobil",
+    "q": "Range Rover Evoque yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 437
+  },
+  {
+    "c": "Otomobil",
+    "q": "McLaren 720S yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 454
+  },
+  {
+    "c": "Otomobil",
+    "q": "Cadillac Escalade yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 538
+  },
+  {
+    "c": "Otomobil",
+    "q": "Tesla Model X yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 506
+  },
+  {
+    "c": "Otomobil",
+    "q": "Tesla Model Y yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 475
+  },
+  {
+    "c": "Otomobil",
+    "q": "Tesla Model 3 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 472
+  },
+  {
+    "c": "Otomobil",
+    "q": "BYD Seal yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 480
+  },
+  {
+    "c": "Otomobil",
+    "q": "BYD Atto 3 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 446
+  },
+  {
+    "c": "Otomobil",
+    "q": "BMW X3 yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 471
+  },
+  {
+    "c": "Otomobil",
+    "q": "Kia Picanto yaklaşık kaç santimetre uzunluğundadır?",
+    "a": 360
+  },
+  {
+    "c": "Otomobil",
+    "q": "Ford otomobil markası hangi yılda kuruldu?",
+    "a": 1903
+  },
+  {
+    "c": "Otomobil",
+    "q": "Fiat otomobil markası hangi yılda kuruldu?",
+    "a": 1899
+  },
+  {
+    "c": "Otomobil",
+    "q": "Renault otomobil markası hangi yılda kuruldu?",
+    "a": 1899
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volkswagen otomobil markası hangi yılda kuruldu?",
+    "a": 1937
+  },
+  {
+    "c": "Otomobil",
+    "q": "Honda otomobil markası hangi yılda kuruldu?",
+    "a": 1948
+  },
+  {
+    "c": "Otomobil",
+    "q": "Hyundai otomobil markası hangi yılda kuruldu?",
+    "a": 1967
+  },
+  {
+    "c": "Otomobil",
+    "q": "Tesla otomobil markası hangi yılda kuruldu?",
+    "a": 2003
+  },
+  {
+    "c": "Otomobil",
+    "q": "Volvo otomobil markası hangi yılda kuruldu?",
+    "a": 1927
+  },
+  {
+    "c": "Otomobil",
+    "q": "Türkiye'nin fiberglas gövdeli otomobili Anadol'un üretimi hangi yılda başladı?",
+    "a": 1966
+  },
+  {
+    "c": "Otomobil",
+    "q": "Tofaş hangi yılda kuruldu?",
+    "a": 1968
+  },
+  {
+    "c": "Otomobil",
+    "q": "Bursa'da Murat 124 otomobilinin üretimi hangi yılda başladı?",
+    "a": 1971
+  },
+  {
+    "c": "Müzik",
+    "q": "ABBA, Waterloo şarkısıyla Eurovision'u hangi yılda kazandı?",
+    "a": 1974
+  },
+  {
+    "c": "Müzik",
+    "q": "Céline Dion Eurovision'u hangi yılda kazandı?",
+    "a": 1988
+  },
+  {
+    "c": "Müzik",
+    "q": "Sertab Erener Eurovision'u hangi yılda kazandı?",
+    "a": 2003
+  },
+  {
+    "c": "Müzik",
+    "q": "Ukraynalı Ruslana, Wild Dances şarkısıyla Eurovision'u hangi yılda kazandı?",
+    "a": 2004
+  },
+  {
+    "c": "Müzik",
+    "q": "Yunanistan adına yarışan Helena Paparizou Eurovision'u hangi yılda kazandı?",
+    "a": 2005
+  },
+  {
+    "c": "Müzik",
+    "q": "Finlandiyalı maskeli grup Lordi Eurovision'u hangi yılda kazandı?",
+    "a": 2006
+  },
+  {
+    "c": "Müzik",
+    "q": "Sırp Marija Šerifović, Molitva şarkısıyla Eurovision'u hangi yılda kazandı?",
+    "a": 2007
+  },
+  {
+    "c": "Müzik",
+    "q": "Rus Dima Bilan Eurovision'u hangi yılda kazandı?",
+    "a": 2008
+  },
+  {
+    "c": "Müzik",
+    "q": "Norveçli kemancı Alexander Rybak Eurovision'u hangi yılda kazandı?",
+    "a": 2009
+  },
+  {
+    "c": "Müzik",
+    "q": "Alman Lena, Satellite şarkısıyla Eurovision'u hangi yılda kazandı?",
+    "a": 2010
+  },
+  {
+    "c": "Müzik",
+    "q": "İsveçli Loreen, Euphoria şarkısıyla ilk kez Eurovision'u hangi yılda kazandı?",
+    "a": 2012
+  },
+  {
+    "c": "Müzik",
+    "q": "Avusturyalı Conchita Wurst Eurovision'u hangi yılda kazandı?",
+    "a": 2014
+  },
+  {
+    "c": "Müzik",
+    "q": "İsveçli Måns Zelmerlöw Eurovision'u hangi yılda kazandı?",
+    "a": 2015
+  },
+  {
+    "c": "Müzik",
+    "q": "Portekizli Salvador Sobral Eurovision'u hangi yılda kazandı?",
+    "a": 2017
+  },
+  {
+    "c": "Müzik",
+    "q": "İsrailli Netta, Toy şarkısıyla Eurovision'u hangi yılda kazandı?",
+    "a": 2018
+  },
+  {
+    "c": "Müzik",
+    "q": "Hollandalı Duncan Laurence Eurovision'u hangi yılda kazandı?",
+    "a": 2019
+  },
+  {
+    "c": "Müzik",
+    "q": "İtalyan grup Måneskin Eurovision'u hangi yılda kazandı?",
+    "a": 2021
+  },
+  {
+    "c": "Müzik",
+    "q": "Ukraynalı Kalush Orchestra Eurovision'u hangi yılda kazandı?",
+    "a": 2022
+  },
+  {
+    "c": "Müzik",
+    "q": "İsviçreli Lys Assia Eurovision'u hangi yılda kazandı?",
+    "a": 1956
+  },
+  {
+    "c": "Müzik",
+    "q": "Lüksemburg adına yarışan France Gall Eurovision'u hangi yılda kazandı?",
+    "a": 1965
+  },
+  {
+    "c": "Müzik",
+    "q": "İngiliz Sandie Shaw Eurovision'u hangi yılda kazandı?",
+    "a": 1967
+  },
+  {
+    "c": "Müzik",
+    "q": "İrlandalı Johnny Logan ilk kez Eurovision'u hangi yılda kazandı?",
+    "a": 1980
+  },
+  {
+    "c": "Müzik",
+    "q": "Alman Nicole, Ein bißchen Frieden şarkısıyla Eurovision'u hangi yılda kazandı?",
+    "a": 1982
+  },
+  {
+    "c": "Müzik",
+    "q": "İtalyan Toto Cutugno Eurovision'u hangi yılda kazandı?",
+    "a": 1990
+  },
+  {
+    "c": "Müzik",
+    "q": "İsrailli Dana International Eurovision'u hangi yılda kazandı?",
+    "a": 1998
+  },
+  {
+    "c": "Müzik",
+    "q": "İngiliz Katrina and the Waves Eurovision'u hangi yılda kazandı?",
+    "a": 1997
+  },
+  {
+    "c": "Müzik",
+    "q": "1975 Eurovision birincisi Teach-In finalde kaç puan aldı?",
+    "a": 152
+  },
+  {
+    "c": "Müzik",
+    "q": "1986 Eurovision birincisi Sandra Kim finalde kaç puan aldı?",
+    "a": 176
+  },
+  {
+    "c": "Müzik",
+    "q": "1994 Eurovision birincisi Paul Harrington ve Charlie McGettigan finalde kaç puan aldı?",
+    "a": 226
+  },
+  {
+    "c": "Müzik",
+    "q": "1997 Eurovision birincisi Katrina finalde kaç puan aldı?",
+    "a": 227
+  },
+  {
+    "c": "Müzik",
+    "q": "2003 Eurovision birincisi Sertab Erener finalde kaç puan aldı?",
+    "a": 167
+  },
+  {
+    "c": "Müzik",
+    "q": "2004 Eurovision birincisi Ruslana finalde kaç puan aldı?",
+    "a": 280
+  },
+  {
+    "c": "Müzik",
+    "q": "2006 Eurovision birincisi Lordi finalde kaç puan aldı?",
+    "a": 292
+  },
+  {
+    "c": "Müzik",
+    "q": "2009 Eurovision birincisi Alexander Rybak finalde kaç puan aldı?",
+    "a": 387
+  },
+  {
+    "c": "Müzik",
+    "q": "2012 Eurovision birincisi Loreen finalde kaç puan aldı?",
+    "a": 372
+  },
+  {
+    "c": "Müzik",
+    "q": "2015 Eurovision birincisi Måns Zelmerlöw finalde kaç puan aldı?",
+    "a": 365
+  },
+  {
+    "c": "Müzik",
+    "q": "2016 Eurovision birincisi Jamala finalde kaç puan aldı?",
+    "a": 534
+  },
+  {
+    "c": "Müzik",
+    "q": "2017 Eurovision birincisi Salvador Sobral finalde kaç puan aldı?",
+    "a": 758
+  },
+  {
+    "c": "Müzik",
+    "q": "2018 Eurovision birincisi Netta finalde kaç puan aldı?",
+    "a": 529
+  },
+  {
+    "c": "Müzik",
+    "q": "2019 Eurovision birincisi Duncan Laurence finalde kaç puan aldı?",
+    "a": 498
+  },
+  {
+    "c": "Müzik",
+    "q": "2021 Eurovision birincisi Måneskin finalde kaç puan aldı?",
+    "a": 524
+  },
+  {
+    "c": "Müzik",
+    "q": "2022 Eurovision birincisi Kalush Orchestra finalde kaç puan aldı?",
+    "a": 631
+  },
+  {
+    "c": "Müzik",
+    "q": "Semiha Yankı, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1975
+  },
+  {
+    "c": "Müzik",
+    "q": "Semiha Yankı 1975 Eurovision finalinde kaç puan aldı?",
+    "a": 3
+  },
+  {
+    "c": "Müzik",
+    "q": "Nazar grubu, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1978
+  },
+  {
+    "c": "Müzik",
+    "q": "Nazar grubu 1978 Eurovision finalinde kaç puan aldı?",
+    "a": 2
+  },
+  {
+    "c": "Müzik",
+    "q": "Ajda Pekkan, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1980
+  },
+  {
+    "c": "Müzik",
+    "q": "Ajda Pekkan 1980 Eurovision finalinde kaç puan aldı?",
+    "a": 23
+  },
+  {
+    "c": "Müzik",
+    "q": "Ajda Pekkan 1980 Eurovision finalinde kaçıncı oldu?",
+    "a": 15
+  },
+  {
+    "c": "Müzik",
+    "q": "Çetin Alp, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1983
+  },
+  {
+    "c": "Müzik",
+    "q": "Çetin Alp 1983 Eurovision finalinde kaçıncı oldu?",
+    "a": 19
+  },
+  {
+    "c": "Müzik",
+    "q": "Klips ve Onlar, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1986
+  },
+  {
+    "c": "Müzik",
+    "q": "Klips ve Onlar 1986 Eurovision finalinde kaç puan aldı?",
+    "a": 53
+  },
+  {
+    "c": "Müzik",
+    "q": "Klips ve Onlar 1986 Eurovision finalinde kaçıncı oldu?",
+    "a": 9
+  },
+  {
+    "c": "Müzik",
+    "q": "Seyyal Taner ve Grup Lokomotif, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1987
+  },
+  {
+    "c": "Müzik",
+    "q": "Seyyal Taner ve Grup Lokomotif 1987 Eurovision finalinde kaçıncı oldu?",
+    "a": 22
+  },
+  {
+    "c": "Müzik",
+    "q": "Kayahan, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1990
+  },
+  {
+    "c": "Müzik",
+    "q": "Kayahan 1990 Eurovision finalinde kaç puan aldı?",
+    "a": 21
+  },
+  {
+    "c": "Müzik",
+    "q": "Kayahan 1990 Eurovision finalinde kaçıncı oldu?",
+    "a": 17
+  },
+  {
+    "c": "Müzik",
+    "q": "Şebnem Paker ve Grup Etnik, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 1997
+  },
+  {
+    "c": "Müzik",
+    "q": "Şebnem Paker ve Grup Etnik 1997 Eurovision finalinde kaç puan aldı?",
+    "a": 121
+  },
+  {
+    "c": "Müzik",
+    "q": "Şebnem Paker ve Grup Etnik 1997 Eurovision finalinde kaçıncı oldu?",
+    "a": 3
+  },
+  {
+    "c": "Müzik",
+    "q": "Athena, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2004
+  },
+  {
+    "c": "Müzik",
+    "q": "Athena 2004 Eurovision finalinde kaç puan aldı?",
+    "a": 195
+  },
+  {
+    "c": "Müzik",
+    "q": "Athena 2004 Eurovision finalinde kaçıncı oldu?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "Gülseren, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2005
+  },
+  {
+    "c": "Müzik",
+    "q": "Gülseren 2005 Eurovision finalinde kaç puan aldı?",
+    "a": 92
+  },
+  {
+    "c": "Müzik",
+    "q": "Gülseren 2005 Eurovision finalinde kaçıncı oldu?",
+    "a": 13
+  },
+  {
+    "c": "Müzik",
+    "q": "Sibel Tüzün, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2006
+  },
+  {
+    "c": "Müzik",
+    "q": "Sibel Tüzün 2006 Eurovision finalinde kaç puan aldı?",
+    "a": 91
+  },
+  {
+    "c": "Müzik",
+    "q": "Sibel Tüzün 2006 Eurovision finalinde kaçıncı oldu?",
+    "a": 11
+  },
+  {
+    "c": "Müzik",
+    "q": "Kenan Doğulu, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2007
+  },
+  {
+    "c": "Müzik",
+    "q": "Kenan Doğulu 2007 Eurovision finalinde kaç puan aldı?",
+    "a": 163
+  },
+  {
+    "c": "Müzik",
+    "q": "Kenan Doğulu 2007 Eurovision finalinde kaçıncı oldu?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "Mor ve Ötesi, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2008
+  },
+  {
+    "c": "Müzik",
+    "q": "Mor ve Ötesi 2008 Eurovision finalinde kaç puan aldı?",
+    "a": 138
+  },
+  {
+    "c": "Müzik",
+    "q": "Mor ve Ötesi 2008 Eurovision finalinde kaçıncı oldu?",
+    "a": 7
+  },
+  {
+    "c": "Müzik",
+    "q": "Hadise, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2009
+  },
+  {
+    "c": "Müzik",
+    "q": "Hadise 2009 Eurovision finalinde kaç puan aldı?",
+    "a": 177
+  },
+  {
+    "c": "Müzik",
+    "q": "Hadise 2009 Eurovision finalinde kaçıncı oldu?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "maNga, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2010
+  },
+  {
+    "c": "Müzik",
+    "q": "maNga 2010 Eurovision finalinde kaç puan aldı?",
+    "a": 170
+  },
+  {
+    "c": "Müzik",
+    "q": "maNga 2010 Eurovision finalinde kaçıncı oldu?",
+    "a": 2
+  },
+  {
+    "c": "Müzik",
+    "q": "Can Bonomo, Türkiye'yi Eurovision'da hangi yılda temsil etti?",
+    "a": 2012
+  },
+  {
+    "c": "Müzik",
+    "q": "Can Bonomo 2012 Eurovision finalinde kaç puan aldı?",
+    "a": 112
+  },
+  {
+    "c": "Müzik",
+    "q": "Can Bonomo 2012 Eurovision finalinde kaçıncı oldu?",
+    "a": 7
+  },
+  {
+    "c": "Müzik",
+    "q": "1956 Eurovision finalinde kaç şarkı yarıştı?",
+    "a": 14
+  },
+  {
+    "c": "Müzik",
+    "q": "1975 Eurovision finalinde kaç şarkı yarıştı?",
+    "a": 19
+  },
+  {
+    "c": "Müzik",
+    "q": "1990 Eurovision finalinde kaç şarkı yarıştı?",
+    "a": 22
+  },
+  {
+    "c": "Müzik",
+    "q": "2003 Eurovision finalinde kaç şarkı yarıştı?",
+    "a": 26
+  },
+  {
+    "c": "Müzik",
+    "q": "2015 Eurovision finalinde kaç şarkı yarıştı?",
+    "a": 27
+  },
+  {
+    "c": "Müzik",
+    "q": "2022 Eurovision finalinde kaç şarkı yarıştı?",
+    "a": 25
+  },
+  {
+    "c": "Müzik",
+    "q": "Hey Jude (The Beatles) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1968
+  },
+  {
+    "c": "Müzik",
+    "q": "Hey Jude (The Beatles) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 9
+  },
+  {
+    "c": "Müzik",
+    "q": "Let it Be (The Beatles) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1970
+  },
+  {
+    "c": "Müzik",
+    "q": "Yesterday (The Beatles) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1965
+  },
+  {
+    "c": "Müzik",
+    "q": "Yesterday (The Beatles) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "Help! (The Beatles) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1965
+  },
+  {
+    "c": "Müzik",
+    "q": "Satisfaction (The Rolling Stones) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1965
+  },
+  {
+    "c": "Müzik",
+    "q": "Satisfaction (The Rolling Stones) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "Billie Jean (Michael Jackson) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1983
+  },
+  {
+    "c": "Müzik",
+    "q": "Billie Jean (Michael Jackson) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 7
+  },
+  {
+    "c": "Müzik",
+    "q": "Beat It (Michael Jackson) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1983
+  },
+  {
+    "c": "Müzik",
+    "q": "Eye of the Tiger (Survivor) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1982
+  },
+  {
+    "c": "Müzik",
+    "q": "Eye of the Tiger (Survivor) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 6
+  },
+  {
+    "c": "Müzik",
+    "q": "Every Breath You Take (The Police) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1983
+  },
+  {
+    "c": "Müzik",
+    "q": "Every Breath You Take (The Police) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 8
+  },
+  {
+    "c": "Müzik",
+    "q": "Like a Virgin (Madonna) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1984
+  },
+  {
+    "c": "Müzik",
+    "q": "Like a Virgin (Madonna) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 6
+  },
+  {
+    "c": "Müzik",
+    "q": "Careless Whisper (George Michael) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1985
+  },
+  {
+    "c": "Müzik",
+    "q": "I Will Always Love You (Whitney Houston) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1992
+  },
+  {
+    "c": "Müzik",
+    "q": "I Will Always Love You (Whitney Houston) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 14
+  },
+  {
+    "c": "Müzik",
+    "q": "Hotel California (Eagles) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1977
+  },
+  {
+    "c": "Müzik",
+    "q": "Stayin' Alive (Bee Gees) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1978
+  },
+  {
+    "c": "Müzik",
+    "q": "Stayin' Alive (Bee Gees) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "I Will Survive (Gloria Gaynor) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1979
+  },
+  {
+    "c": "Müzik",
+    "q": "Another Brick in the Wall (Pink Floyd) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1980
+  },
+  {
+    "c": "Müzik",
+    "q": "Another Brick in the Wall (Pink Floyd) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "Another One Bites the Dust (Queen) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1980
+  },
+  {
+    "c": "Müzik",
+    "q": "Karma Chameleon (Culture Club) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1984
+  },
+  {
+    "c": "Müzik",
+    "q": "I Just Called to Say I Love You (Stevie Wonder) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1984
+  },
+  {
+    "c": "Müzik",
+    "q": "Total Eclipse of the Heart (Bonnie Tyler) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1983
+  },
+  {
+    "c": "Müzik",
+    "q": "Total Eclipse of the Heart (Bonnie Tyler) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 4
+  },
+  {
+    "c": "Müzik",
+    "q": "Un-Break My Heart (Toni Braxton) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1996
+  },
+  {
+    "c": "Müzik",
+    "q": "Un-Break My Heart (Toni Braxton) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 11
+  },
+  {
+    "c": "Müzik",
+    "q": "Candle in the Wind (Elton John) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1997
+  },
+  {
+    "c": "Müzik",
+    "q": "Candle in the Wind (Elton John) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 14
+  },
+  {
+    "c": "Müzik",
+    "q": "Smooth (Santana) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1999
+  },
+  {
+    "c": "Müzik",
+    "q": "Smooth (Santana) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 12
+  },
+  {
+    "c": "Müzik",
+    "q": "Lose Yourself (Eminem) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2002
+  },
+  {
+    "c": "Müzik",
+    "q": "Lose Yourself (Eminem) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 12
+  },
+  {
+    "c": "Müzik",
+    "q": "In da Club (50 Cent) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2003
+  },
+  {
+    "c": "Müzik",
+    "q": "In da Club (50 Cent) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 9
+  },
+  {
+    "c": "Müzik",
+    "q": "Crazy in Love (Beyoncé) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2003
+  },
+  {
+    "c": "Müzik",
+    "q": "Crazy in Love (Beyoncé) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 8
+  },
+  {
+    "c": "Müzik",
+    "q": "Yeah! (Usher) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2004
+  },
+  {
+    "c": "Müzik",
+    "q": "Yeah! (Usher) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 12
+  },
+  {
+    "c": "Müzik",
+    "q": "Low (Flo Rida) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2008
+  },
+  {
+    "c": "Müzik",
+    "q": "Low (Flo Rida) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 10
+  },
+  {
+    "c": "Müzik",
+    "q": "I Gotta Feeling (The Black Eyed Peas) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2009
+  },
+  {
+    "c": "Müzik",
+    "q": "I Gotta Feeling (The Black Eyed Peas) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 14
+  },
+  {
+    "c": "Müzik",
+    "q": "Tik Tok (Kesha) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2010
+  },
+  {
+    "c": "Müzik",
+    "q": "Tik Tok (Kesha) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 9
+  },
+  {
+    "c": "Müzik",
+    "q": "We Found Love (Rihanna) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2011
+  },
+  {
+    "c": "Müzik",
+    "q": "We Found Love (Rihanna) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 10
+  },
+  {
+    "c": "Müzik",
+    "q": "Somebody That I Used to Know (Gotye) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2012
+  },
+  {
+    "c": "Müzik",
+    "q": "Somebody That I Used to Know (Gotye) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 8
+  },
+  {
+    "c": "Müzik",
+    "q": "Call Me Maybe (Carly Rae Jepsen) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2012
+  },
+  {
+    "c": "Müzik",
+    "q": "Call Me Maybe (Carly Rae Jepsen) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 9
+  },
+  {
+    "c": "Müzik",
+    "q": "Royals (Lorde) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2013
+  },
+  {
+    "c": "Müzik",
+    "q": "Royals (Lorde) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 9
+  },
+  {
+    "c": "Müzik",
+    "q": "Happy (Pharrell Williams) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2014
+  },
+  {
+    "c": "Müzik",
+    "q": "Happy (Pharrell Williams) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 10
+  },
+  {
+    "c": "Müzik",
+    "q": "Uptown Funk (Mark Ronson) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2015
+  },
+  {
+    "c": "Müzik",
+    "q": "Uptown Funk (Mark Ronson) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 14
+  },
+  {
+    "c": "Müzik",
+    "q": "See You Again (Wiz Khalifa) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2015
+  },
+  {
+    "c": "Müzik",
+    "q": "See You Again (Wiz Khalifa) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 12
+  },
+  {
+    "c": "Müzik",
+    "q": "Hello (Adele) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2015
+  },
+  {
+    "c": "Müzik",
+    "q": "Hello (Adele) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 10
+  },
+  {
+    "c": "Müzik",
+    "q": "Closer (The Chainsmokers) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2016
+  },
+  {
+    "c": "Müzik",
+    "q": "Closer (The Chainsmokers) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 12
+  },
+  {
+    "c": "Müzik",
+    "q": "Shape of You (Ed Sheeran) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2017
+  },
+  {
+    "c": "Müzik",
+    "q": "Shape of You (Ed Sheeran) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 12
+  },
+  {
+    "c": "Müzik",
+    "q": "Despacito (Luis Fonsi ve Daddy Yankee) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2017
+  },
+  {
+    "c": "Müzik",
+    "q": "Despacito (Luis Fonsi ve Daddy Yankee) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 16
+  },
+  {
+    "c": "Müzik",
+    "q": "Old Town Road (Lil Nas X) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2019
+  },
+  {
+    "c": "Müzik",
+    "q": "Old Town Road (Lil Nas X) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 19
+  },
+  {
+    "c": "Müzik",
+    "q": "Butter (BTS) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2021
+  },
+  {
+    "c": "Müzik",
+    "q": "Butter (BTS) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 10
+  },
+  {
+    "c": "Müzik",
+    "q": "As It Was (Harry Styles) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2022
+  },
+  {
+    "c": "Müzik",
+    "q": "As It Was (Harry Styles) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 15
+  },
+  {
+    "c": "Müzik",
+    "q": "Flowers (Miley Cyrus) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 2023
+  },
+  {
+    "c": "Müzik",
+    "q": "Flowers (Miley Cyrus) ABD'nin Billboard Hot 100 listesinde kaç hafta bir numarada kaldı?",
+    "a": 8
+  },
+  {
+    "c": "Müzik",
+    "q": "Dancing Queen (ABBA) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1977
+  },
+  {
+    "c": "Müzik",
+    "q": "Take on Me (a-ha) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1985
+  },
+  {
+    "c": "Müzik",
+    "q": "Sweet Dreams (Eurythmics) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1983
+  },
+  {
+    "c": "Müzik",
+    "q": "Chariots of Fire (Vangelis) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1982
+  },
+  {
+    "c": "Müzik",
+    "q": "Strangers in the Night (Frank Sinatra) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1966
+  },
+  {
+    "c": "Müzik",
+    "q": "Heart of Glass (Blondie) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1979
+  },
+  {
+    "c": "Müzik",
+    "q": "The Sound of Silence (Simon & Garfunkel) ABD'nin Billboard Hot 100 listesinde hangi yılda bir numara oldu?",
+    "a": 1966
+  },
+  {
+    "c": "Spor",
+    "q": "1980 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 203
+  },
+  {
+    "c": "Spor",
+    "q": "1984 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 221
+  },
+  {
+    "c": "Spor",
+    "q": "1988 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 237
+  },
+  {
+    "c": "Spor",
+    "q": "1992 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 257
+  },
+  {
+    "c": "Spor",
+    "q": "1996 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 271
+  },
+  {
+    "c": "Spor",
+    "q": "2000 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 300
+  },
+  {
+    "c": "Spor",
+    "q": "2004 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 301
+  },
+  {
+    "c": "Spor",
+    "q": "2008 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 302
+  },
+  {
+    "c": "Spor",
+    "q": "2012 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 302
+  },
+  {
+    "c": "Spor",
+    "q": "2016 Yaz Olimpiyatları'nda kaç yarışma yapıldı?",
+    "a": 306
+  },
+  {
+    "c": "Spor",
+    "q": "Chamonix Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1924
+  },
+  {
+    "c": "Spor",
+    "q": "St. Moritz Kış Olimpiyatları'na ilk kez hangi yılda ev sahipliği yaptı?",
+    "a": 1928
+  },
+  {
+    "c": "Spor",
+    "q": "Garmisch-Partenkirchen Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1936
+  },
+  {
+    "c": "Spor",
+    "q": "Oslo Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1952
+  },
+  {
+    "c": "Spor",
+    "q": "Innsbruck Kış Olimpiyatları'na ilk kez hangi yılda ev sahipliği yaptı?",
+    "a": 1964
+  },
+  {
+    "c": "Spor",
+    "q": "Grenoble Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1968
+  },
+  {
+    "c": "Spor",
+    "q": "Sapporo Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1972
+  },
+  {
+    "c": "Spor",
+    "q": "Saraybosna Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1984
+  },
+  {
+    "c": "Spor",
+    "q": "Calgary Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1988
+  },
+  {
+    "c": "Spor",
+    "q": "Albertville Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1992
+  },
+  {
+    "c": "Spor",
+    "q": "Lillehammer Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1994
+  },
+  {
+    "c": "Spor",
+    "q": "Nagano Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1998
+  },
+  {
+    "c": "Spor",
+    "q": "Salt Lake City Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 2002
+  },
+  {
+    "c": "Spor",
+    "q": "Torino Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 2006
+  },
+  {
+    "c": "Spor",
+    "q": "Vancouver Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 2010
+  },
+  {
+    "c": "Spor",
+    "q": "Soçi Kış Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 2014
+  },
+  {
+    "c": "Spor",
+    "q": "Anvers Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1920
+  },
+  {
+    "c": "Spor",
+    "q": "Stockholm Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1912
+  },
+  {
+    "c": "Spor",
+    "q": "Amsterdam Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1928
+  },
+  {
+    "c": "Spor",
+    "q": "Berlin Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1936
+  },
+  {
+    "c": "Spor",
+    "q": "Helsinki Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1952
+  },
+  {
+    "c": "Spor",
+    "q": "Melbourne Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1956
+  },
+  {
+    "c": "Spor",
+    "q": "Tokyo Yaz Olimpiyatları'na ilk kez hangi yılda ev sahipliği yaptı?",
+    "a": 1964
+  },
+  {
+    "c": "Spor",
+    "q": "Mexico City Yaz Olimpiyatları'na hangi yılda ev sahipliği yaptı?",
+    "a": 1968
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1936 Berlin Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 2
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1948 Londra Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 12
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1956 Melbourne Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1960 Roma Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1964 Tokyo Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1992 Barselona Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1996 Atlanta Olimpiyatları'nda toplam kaç madalya kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1948 Londra Olimpiyatları'nda kaç altın madalya kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1960 Roma Olimpiyatları'nda kaç altın madalya kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Türkiye 1996 Atlanta Olimpiyatları'nda kaç altın madalya kazandı?",
+    "a": 4
+  },
+  {
+    "c": "Spor",
+    "q": "Yüzücü Michael Phelps Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 23
+  },
+  {
+    "c": "Spor",
+    "q": "Halterci Naim Süleymanoğlu Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 3
+  },
+  {
+    "c": "Spor",
+    "q": "Halterci Halil Mutlu Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 3
+  },
+  {
+    "c": "Spor",
+    "q": "Güreşçi Hamza Yerlikaya Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 2
+  },
+  {
+    "c": "Spor",
+    "q": "Sprinter Usain Bolt Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Spor",
+    "q": "Atlet Carl Lewis Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Yüzücü Mark Spitz Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Fin atlet Paavo Nurmi Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Jimnastikçi Larisa Latynina Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Atlet Jesse Owens Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 4
+  },
+  {
+    "c": "Spor",
+    "q": "Jimnastikçi Nadia Comăneci Olimpiyatlarda toplam kaç altın madalya kazandı?",
+    "a": 5
+  },
+  {
+    "c": "Spor",
+    "q": "Yüzücü Michael Phelps Olimpiyatlarda toplam kaç madalya kazandı?",
+    "a": 28
+  },
+  {
+    "c": "Spor",
+    "q": "Jimnastikçi Larisa Latynina Olimpiyatlarda toplam kaç madalya kazandı?",
+    "a": 18
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Serena Williams teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 23
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Steffi Graf teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 22
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Roger Federer teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 20
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Martina Navratilova teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 18
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Pete Sampras teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 14
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Monica Seles teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 9
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Andre Agassi teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Jimmy Connors teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Ivan Lendl teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 8
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi John McEnroe teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Mats Wilander teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Venus Williams teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Justine Henin teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 7
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Boris Becker teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Stefan Edberg teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 6
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Maria Sharapova teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 5
+  },
+  {
+    "c": "Spor",
+    "q": "Tenisçi Martina Hingis teklerde kaç Grand Slam şampiyonluğu kazandı?",
+    "a": 5
+  },
+  {
+    "c": "Bilim",
+    "q": "Albert Einstein Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1921
+  },
+  {
+    "c": "Bilim",
+    "q": "Wilhelm Röntgen Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1901
+  },
+  {
+    "c": "Bilim",
+    "q": "İvan Pavlov Nobel Tıp Ödülü'nü hangi yılda aldı?",
+    "a": 1904
+  },
+  {
+    "c": "Bilim",
+    "q": "Robert Koch Nobel Tıp Ödülü'nü hangi yılda aldı?",
+    "a": 1905
+  },
+  {
+    "c": "Bilim",
+    "q": "Ernest Rutherford Nobel Kimya Ödülü'nü hangi yılda aldı?",
+    "a": 1908
+  },
+  {
+    "c": "Bilim",
+    "q": "Radyonun öncüsü Guglielmo Marconi Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1909
+  },
+  {
+    "c": "Bilim",
+    "q": "Max Planck Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1918
+  },
+  {
+    "c": "Bilim",
+    "q": "Niels Bohr Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1922
+  },
+  {
+    "c": "Bilim",
+    "q": "Werner Heisenberg Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1932
+  },
+  {
+    "c": "Bilim",
+    "q": "Erwin Schrödinger Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1933
+  },
+  {
+    "c": "Bilim",
+    "q": "Enrico Fermi Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1938
+  },
+  {
+    "c": "Bilim",
+    "q": "Penisilini bulan Alexander Fleming Nobel Tıp Ödülü'nü hangi yılda aldı?",
+    "a": 1945
+  },
+  {
+    "c": "Bilim",
+    "q": "DNA'nın yapısını bulan Francis Crick Nobel Tıp Ödülü'nü hangi yılda aldı?",
+    "a": 1962
+  },
+  {
+    "c": "Bilim",
+    "q": "Richard Feynman Nobel Fizik Ödülü'nü hangi yılda aldı?",
+    "a": 1965
+  },
+  {
+    "c": "Bilim",
+    "q": "Aziz Sancar Nobel Kimya Ödülü'nü hangi yılda aldı?",
+    "a": 2015
+  },
+  {
+    "c": "Bilim",
+    "q": "İnsülini bulan Frederick Banting Nobel Tıp Ödülü'nü hangi yılda aldı?",
+    "a": 1923
+  },
+  {
+    "c": "Bilim",
+    "q": "Kan gruplarını bulan Karl Landsteiner Nobel Tıp Ödülü'nü hangi yılda aldı?",
+    "a": 1930
+  },
+  {
+    "c": "Bilim",
+    "q": "Otto Hahn Nobel Kimya Ödülü'nü hangi yılda aldı?",
+    "a": 1944
+  },
+  {
+    "c": "Bilim",
+    "q": "Akıl Oyunları filmine konu olan John Nash Nobel Ekonomi Ödülü'nü hangi yılda aldı?",
+    "a": 1994
+  },
+  {
+    "c": "Bilim",
+    "q": "Daniel Kahneman Nobel Ekonomi Ödülü'nü hangi yılda aldı?",
+    "a": 2002
+  },
+  {
+    "c": "Bilim",
+    "q": "Marie Curie ilk Nobel Ödülü'nü hangi yılda aldı?",
+    "a": 1903
+  },
+  {
+    "c": "Bilim",
+    "q": "Marie Curie ikinci Nobel Ödülü'nü hangi yılda aldı?",
+    "a": 1911
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Rudyard Kipling Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1907
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Rabindranath Tagore Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1913
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "George Bernard Shaw Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1925
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Thomas Mann Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1929
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Hermann Hesse Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1946
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Winston Churchill Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1953
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Ernest Hemingway Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1954
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Albert Camus Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1957
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Boris Pasternak Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1958
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "John Steinbeck Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1962
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Samuel Beckett Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1969
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Pablo Neruda Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1971
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Gabriel García Márquez Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1982
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Toni Morrison Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1993
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "José Saramago Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1998
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Günter Grass Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 1999
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Mario Vargas Llosa Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 2010
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Müzisyen Bob Dylan Nobel Edebiyat Ödülü'nü hangi yılda aldı?",
+    "a": 2016
+  },
+  {
+    "c": "Tarih",
+    "q": "Kızılhaç'ın kurucusu Henri Dunant Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1901
+  },
+  {
+    "c": "Tarih",
+    "q": "Theodore Roosevelt Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1906
+  },
+  {
+    "c": "Tarih",
+    "q": "Albert Schweitzer Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1952
+  },
+  {
+    "c": "Tarih",
+    "q": "Martin Luther King Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1964
+  },
+  {
+    "c": "Tarih",
+    "q": "Rahibe Teresa Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1979
+  },
+  {
+    "c": "Tarih",
+    "q": "Lech Wałęsa Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1983
+  },
+  {
+    "c": "Tarih",
+    "q": "Desmond Tutu Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1984
+  },
+  {
+    "c": "Tarih",
+    "q": "Dalay Lama Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1989
+  },
+  {
+    "c": "Tarih",
+    "q": "Mihail Gorbaçov Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1990
+  },
+  {
+    "c": "Tarih",
+    "q": "Nelson Mandela Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1993
+  },
+  {
+    "c": "Tarih",
+    "q": "Yaser Arafat Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 1994
+  },
+  {
+    "c": "Tarih",
+    "q": "Kofi Annan Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 2001
+  },
+  {
+    "c": "Tarih",
+    "q": "Barack Obama Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 2009
+  },
+  {
+    "c": "Tarih",
+    "q": "Malala Yusufzay Nobel Barış Ödülü'nü hangi yılda aldı?",
+    "a": 2014
+  },
+  {
+    "c": "Bilim",
+    "q": "Albert Einstein hangi yılda doğdu?",
+    "a": 1879
+  },
+  {
+    "c": "Bilim",
+    "q": "Marie Curie hangi yılda doğdu?",
+    "a": 1867
+  },
+  {
+    "c": "Tarih",
+    "q": "Nelson Mandela hangi yılda doğdu?",
+    "a": 1918
+  },
+  {
+    "c": "Tarih",
+    "q": "Martin Luther King hangi yılda doğdu?",
+    "a": 1929
+  },
+  {
+    "c": "Tarih",
+    "q": "Winston Churchill hangi yılda doğdu?",
+    "a": 1874
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Orhan Pamuk hangi yılda doğdu?",
+    "a": 1952
+  },
+  {
+    "c": "Bilim",
+    "q": "Aziz Sancar hangi yılda doğdu?",
+    "a": 1946
+  },
+  {
+    "c": "Bilim",
+    "q": "Robert Koch hangi yılda doğdu?",
+    "a": 1843
+  },
+  {
+    "c": "Bilim",
+    "q": "Alexander Fleming hangi yılda doğdu?",
+    "a": 1881
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Ernest Hemingway hangi yılda doğdu?",
+    "a": 1899
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Albert Camus hangi yılda doğdu?",
+    "a": 1913
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Pablo Neruda hangi yılda doğdu?",
+    "a": 1904
+  },
+  {
+    "c": "Bilim",
+    "q": "Niels Bohr hangi yılda doğdu?",
+    "a": 1885
+  },
+  {
+    "c": "Bilim",
+    "q": "Max Planck hangi yılda doğdu?",
+    "a": 1858
+  },
+  {
+    "c": "Tarih",
+    "q": "Rahibe Teresa hangi yılda doğdu?",
+    "a": 1910
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "Bob Dylan hangi yılda doğdu?",
+    "a": 1941
+  },
+  {
+    "c": "Kültür ve Sanat",
+    "q": "John Steinbeck hangi yılda doğdu?",
+    "a": 1902
+  },
+  {
+    "c": "Tarih",
+    "q": "Barack Obama hangi yılda doğdu?",
+    "a": 1961
+  },
+  {
+    "c": "Tarih",
+    "q": "Malala Yusufzay Nobel Barış Ödülü'nü aldığında kaç yaşındaydı?",
+    "a": 17
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Tiberius milattan sonra hangi yılda tahta çıktı?",
+    "a": 14
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Caligula milattan sonra hangi yılda tahta çıktı?",
+    "a": 37
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Claudius milattan sonra hangi yılda tahta çıktı?",
+    "a": 41
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Neron milattan sonra hangi yılda tahta çıktı?",
+    "a": 54
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Vespasianus milattan sonra hangi yılda tahta çıktı?",
+    "a": 69
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Titus milattan sonra hangi yılda tahta çıktı?",
+    "a": 79
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Domitianus milattan sonra hangi yılda tahta çıktı?",
+    "a": 81
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Trajanus milattan sonra hangi yılda tahta çıktı?",
+    "a": 98
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Hadrianus milattan sonra hangi yılda tahta çıktı?",
+    "a": 117
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Marcus Aurelius milattan sonra hangi yılda tahta çıktı?",
+    "a": 161
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Aurelianus milattan sonra hangi yılda tahta çıktı?",
+    "a": 270
+  },
+  {
+    "c": "Tarih",
+    "q": "Roma imparatoru Diocletianus milattan sonra hangi yılda tahta çıktı?",
+    "a": 284
+  },
+  {
+    "c": "Uzay",
+    "q": "Yuri Gagarin hangi yılda doğdu?",
+    "a": 1934
+  },
+  {
+    "c": "Uzay",
+    "q": "Uzaya çıkan ilk kadın Valentina Tereşkova hangi yılda doğdu?",
+    "a": 1937
+  },
+  {
+    "c": "Uzay",
+    "q": "Neil Armstrong hangi yılda doğdu?",
+    "a": 1930
+  },
+  {
+    "c": "Uzay",
+    "q": "Buzz Aldrin hangi yılda doğdu?",
+    "a": 1930
+  },
+  {
+    "c": "Uzay",
+    "q": "Uzayda ilk yürüyen insan Aleksey Leonov hangi yılda doğdu?",
+    "a": 1934
+  },
+  {
+    "c": "Uzay",
+    "q": "Amerikalı astronot John Glenn hangi yılda doğdu?",
+    "a": 1921
+  },
+  {
+    "c": "Uzay",
+    "q": "Sergey Krikalyov kaç kez uzaya çıktı?",
+    "a": 6
+  },
+  {
+    "c": "Uzay",
+    "q": "Story Musgrave kaç kez uzaya çıktı?",
+    "a": 6
+  },
+  {
+    "c": "Uzay",
+    "q": "Apollo 13'ün komutanı Jim Lovell kaç kez uzaya çıktı?",
+    "a": 4
+  },
+  {
+    "c": "Uzay",
+    "q": "Neil Armstrong kaç kez uzaya çıktı?",
+    "a": 2
+  },
+  {
+    "c": "Uzay",
+    "q": "Gennadi Padalka beş görevinde uzayda toplam yaklaşık kaç gün geçirdi?",
+    "a": 878
+  },
+  {
+    "c": "Uzay",
+    "q": "Valentina Tereşkova 1963'teki uçuşunda uzayda yaklaşık kaç saat kaldı?",
+    "a": 71
+  },
+  {
+    "c": "Coğrafya",
+    "q": "İtalya'daki Vezüv Yanardağı yaklaşık kaç metredir?",
+    "a": 1281
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Japonya'daki Fuji Dağı yaklaşık kaç metredir?",
+    "a": 3776
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Rusya'daki Elbruz Dağı yaklaşık kaç metredir?",
+    "a": 5642
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Ekvador'daki Cotopaxi Yanardağı yaklaşık kaç metredir?",
+    "a": 5911
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Meksika'daki Popocatépetl Yanardağı yaklaşık kaç metredir?",
+    "a": 5393
+  },
+  {
+    "c": "Coğrafya",
+    "q": "İzlanda'daki Eyjafjallajökull Yanardağı yaklaşık kaç metredir?",
+    "a": 1651
+  },
+  {
+    "c": "Coğrafya",
+    "q": "İran'daki Demavend Dağı yaklaşık kaç metredir?",
+    "a": 5670
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Hawaii'deki Mauna Loa Yanardağı yaklaşık kaç metredir?",
+    "a": 4170
+  },
+  {
+    "c": "Coğrafya",
+    "q": "ABD'deki Rainier Dağı yaklaşık kaç metredir?",
+    "a": 4392
+  },
+  {
+    "c": "Coğrafya",
+    "q": "ABD'deki St. Helens Yanardağı yaklaşık kaç metredir?",
+    "a": 2549
+  },
+  {
+    "c": "Coğrafya",
+    "q": "İtalya'daki Stromboli Yanardağı yaklaşık kaç metredir?",
+    "a": 924
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Aksaray'daki Hasan Dağı yaklaşık kaç metredir?",
+    "a": 3253
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Bitlis'teki Nemrut Yanardağı yaklaşık kaç metredir?",
+    "a": 2948
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Endonezya'daki Tambora Yanardağı yaklaşık kaç metredir?",
+    "a": 2850
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Filipinler'deki Pinatubo Yanardağı yaklaşık kaç metredir?",
+    "a": 1486
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Antarktika'daki Erebus Yanardağı yaklaşık kaç metredir?",
+    "a": 3794
+  },
+  {
+    "c": "Coğrafya",
+    "q": "İzlanda'daki Hekla Yanardağı yaklaşık kaç metredir?",
+    "a": 1490
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Kongo'daki Nyiragongo Yanardağı yaklaşık kaç metredir?",
+    "a": 3470
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Vezüv Yanardağı 2020 sonuna kadar en son hangi yılda patladı?",
+    "a": 1944
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Avrupa uçuşlarını durduran Eyjafjallajökull Yanardağı 2020 sonuna kadar en son hangi yılda patladı?",
+    "a": 2010
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Kangchenjunga zirvesi yaklaşık kaç metredir?",
+    "a": 8586
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Kangchenjunga zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1955
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Lhotse zirvesi yaklaşık kaç metredir?",
+    "a": 8516
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Lhotse zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1956
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Makalu zirvesi yaklaşık kaç metredir?",
+    "a": 8485
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Makalu zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1955
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Cho Oyu zirvesi yaklaşık kaç metredir?",
+    "a": 8188
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Cho Oyu zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1954
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Dhaulagiri zirvesi yaklaşık kaç metredir?",
+    "a": 8167
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Dhaulagiri zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1960
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Manaslu zirvesi yaklaşık kaç metredir?",
+    "a": 8163
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Manaslu zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1956
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Annapurna zirvesi yaklaşık kaç metredir?",
+    "a": 8091
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Himalayalar'daki Annapurna zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1950
+  },
+  {
+    "c": "Coğrafya",
+    "q": "Everest'in zirvesine ilk kez hangi yılda çıkıldı?",
+    "a": 1953
+  },
+  {
+    "c": "Bilim",
+    "q": "Demir yaklaşık kaç santigrat derecede erir?",
+    "a": 1538
+  },
+  {
+    "c": "Bilim",
+    "q": "Altın yaklaşık kaç santigrat derecede erir?",
+    "a": 1064
+  },
+  {
+    "c": "Bilim",
+    "q": "Gümüş yaklaşık kaç santigrat derecede erir?",
+    "a": 962
+  },
+  {
+    "c": "Bilim",
+    "q": "Bakır yaklaşık kaç santigrat derecede erir?",
+    "a": 1085
+  },
+  {
+    "c": "Bilim",
+    "q": "Alüminyum yaklaşık kaç santigrat derecede erir?",
+    "a": 660
+  },
+  {
+    "c": "Bilim",
+    "q": "Kurşun yaklaşık kaç santigrat derecede erir?",
+    "a": 327
+  },
+  {
+    "c": "Bilim",
+    "q": "Kalay yaklaşık kaç santigrat derecede erir?",
+    "a": 232
+  },
+  {
+    "c": "Bilim",
+    "q": "Çinko yaklaşık kaç santigrat derecede erir?",
+    "a": 420
+  },
+  {
+    "c": "Bilim",
+    "q": "Tungsten yaklaşık kaç santigrat derecede erir?",
+    "a": 3422
+  },
+  {
+    "c": "Bilim",
+    "q": "Titanyum yaklaşık kaç santigrat derecede erir?",
+    "a": 1668
+  },
+  {
+    "c": "Bilim",
+    "q": "Nikel yaklaşık kaç santigrat derecede erir?",
+    "a": 1455
+  },
+  {
+    "c": "Bilim",
+    "q": "Platin yaklaşık kaç santigrat derecede erir?",
+    "a": 1768
+  },
+  {
+    "c": "Bilim",
+    "q": "Magnezyum yaklaşık kaç santigrat derecede erir?",
+    "a": 650
+  },
+  {
+    "c": "Bilim",
+    "q": "Sodyum yaklaşık kaç santigrat derecede erir?",
+    "a": 98
+  },
+  {
+    "c": "Bilim",
+    "q": "Galyum yaklaşık kaç santigrat derecede erir?",
+    "a": 30
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf demir yaklaşık kaç kilogramdır?",
+    "a": 7.9
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf altın yaklaşık kaç kilogramdır?",
+    "a": 19.3
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf gümüş yaklaşık kaç kilogramdır?",
+    "a": 10.5
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf bakır yaklaşık kaç kilogramdır?",
+    "a": 9
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf alüminyum yaklaşık kaç kilogramdır?",
+    "a": 2.7
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf kurşun yaklaşık kaç kilogramdır?",
+    "a": 11.3
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf cıva yaklaşık kaç kilogramdır?",
+    "a": 13.5
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf platin yaklaşık kaç kilogramdır?",
+    "a": 21.4
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf titanyum yaklaşık kaç kilogramdır?",
+    "a": 4.5
+  },
+  {
+    "c": "Bilim",
+    "q": "Bir litre hacmindeki saf uranyum yaklaşık kaç kilogramdır?",
+    "a": 19.1
+  },
+  {
+    "c": "Bilim",
+    "q": "Oksijen elementi hangi yılda keşfedildi?",
+    "a": 1774
+  },
+  {
+    "c": "Bilim",
+    "q": "Hidrojen elementi hangi yılda keşfedildi?",
+    "a": 1766
+  },
+  {
+    "c": "Bilim",
+    "q": "Uranyum elementi hangi yılda keşfedildi?",
+    "a": 1789
+  },
+  {
+    "c": "Bilim",
+    "q": "Azot elementi hangi yılda keşfedildi?",
+    "a": 1772
+  },
+  {
+    "c": "Bilim",
+    "q": "Klor elementi hangi yılda keşfedildi?",
+    "a": 1774
+  },
+  {
+    "c": "Bilim",
+    "q": "Radyum elementi hangi yılda keşfedildi?",
+    "a": 1898
+  },
+  {
+    "c": "Bilim",
+    "q": "Plütonyum elementi hangi yılda keşfedildi?",
+    "a": 1940
+  },
+  {
+    "c": "Bilim",
+    "q": "Nikel elementi hangi yılda keşfedildi?",
+    "a": 1751
+  },
+  {
+    "c": "Bilim",
+    "q": "İyot elementi hangi yılda keşfedildi?",
+    "a": 1811
+  },
+  {
+    "c": "Bilim",
+    "q": "Brom elementi hangi yılda keşfedildi?",
+    "a": 1826
+  },
+  {
+    "c": "Bilim",
+    "q": "Lityum elementi hangi yılda keşfedildi?",
+    "a": 1817
+  },
+  {
+    "c": "Bilim",
+    "q": "Sodyum elementi hangi yılda keşfedildi?",
+    "a": 1807
+  },
+  {
+    "c": "Bilim",
+    "q": "Neon elementi hangi yılda keşfedildi?",
+    "a": 1898
+  },
+  {
+    "c": "Bilim",
+    "q": "Titanyum elementi hangi yılda keşfedildi?",
+    "a": 1791
+  },
+  {
+    "c": "Sinema",
+    "q": "Aslan Kral çizgi filmi hangi yılda gösterime girdi?",
+    "a": 1994
+  },
+  {
+    "c": "Sinema",
+    "q": "Kara Şövalye filmi hangi yılda gösterime girdi?",
+    "a": 2008
+  },
+  {
+    "c": "Sinema",
+    "q": "Dövüş Kulübü filmi hangi yılda gösterime girdi?",
+    "a": 1999
+  },
+  {
+    "c": "Sinema",
+    "q": "Ucuz Roman filmi hangi yılda gösterime girdi?",
+    "a": 1994
+  },
+  {
+    "c": "Sinema",
+    "q": "Esaretin Bedeli filmi hangi yılda gösterime girdi?",
+    "a": 1994
+  },
+  {
+    "c": "Sinema",
+    "q": "Yeşil Yol filmi hangi yılda gösterime girdi?",
+    "a": 1999
+  },
+  {
+    "c": "Sinema",
+    "q": "Schindler'in Listesi filmi hangi yılda gösterime girdi?",
+    "a": 1993
+  },
+  {
+    "c": "Sinema",
+    "q": "Sıkı Dostlar filmi hangi yılda gösterime girdi?",
+    "a": 1990
+  },
+  {
+    "c": "Sinema",
+    "q": "Yaralı Yüz (Al Pacino) filmi hangi yılda gösterime girdi?",
+    "a": 1983
+  },
+  {
+    "c": "Sinema",
+    "q": "Cinnet filmi hangi yılda gösterime girdi?",
+    "a": 1980
+  },
+  {
+    "c": "Sinema",
+    "q": "Yaratık filmi hangi yılda gösterime girdi?",
+    "a": 1979
+  },
+  {
+    "c": "Sinema",
+    "q": "Blade Runner filmi hangi yılda gösterime girdi?",
+    "a": 1982
+  },
+  {
+    "c": "Sinema",
+    "q": "Yağmur Adam filmi hangi yılda gösterime girdi?",
+    "a": 1988
+  },
+  {
+    "c": "Sinema",
+    "q": "Özel Bir Kadın filmi hangi yılda gösterime girdi?",
+    "a": 1990
+  },
+  {
+    "c": "Sinema",
+    "q": "Hayalet filmi hangi yılda gösterime girdi?",
+    "a": 1990
+  },
+  {
+    "c": "Sinema",
+    "q": "Hız Tuzağı filmi hangi yılda gösterime girdi?",
+    "a": 1994
+  },
+  {
+    "c": "Sinema",
+    "q": "Cesur Yürek filmi hangi yılda gösterime girdi?",
+    "a": 1995
+  },
+  {
+    "c": "Sinema",
+    "q": "Görevimiz Tehlike filmi hangi yılda gösterime girdi?",
+    "a": 1996
+  },
+  {
+    "c": "Sinema",
+    "q": "Kurtuluş Günü filmi hangi yılda gösterime girdi?",
+    "a": 1996
+  },
+  {
+    "c": "Sinema",
+    "q": "Siyah Giyen Adamlar filmi hangi yılda gösterime girdi?",
+    "a": 1997
+  },
+  {
+    "c": "Sinema",
+    "q": "Armageddon filmi hangi yılda gösterime girdi?",
+    "a": 1998
+  },
+  {
+    "c": "Sinema",
+    "q": "Altıncı His filmi hangi yılda gösterime girdi?",
+    "a": 1999
+  },
+  {
+    "c": "Sinema",
+    "q": "Zindan Adası filmi hangi yılda gösterime girdi?",
+    "a": 2010
+  },
+  {
+    "c": "Sinema",
+    "q": "Zincirsiz filmi hangi yılda gösterime girdi?",
+    "a": 2012
+  },
+  {
+    "c": "Sinema",
+    "q": "Joker filmi hangi yılda gösterime girdi?",
+    "a": 2019
+  },
+  {
+    "c": "Sinema",
+    "q": "Kara Panter filmi hangi yılda gösterime girdi?",
+    "a": 2018
+  },
+  {
+    "c": "Sinema",
+    "q": "Demir Adam filmi hangi yılda gösterime girdi?",
+    "a": 2008
+  },
+  {
+    "c": "Sinema",
+    "q": "Karlar Ülkesi filmi hangi yılda gösterime girdi?",
+    "a": 2013
+  },
+  {
+    "c": "Sinema",
+    "q": "Yukarı Bak filmi hangi yılda gösterime girdi?",
+    "a": 2009
+  },
+  {
+    "c": "Sinema",
+    "q": "Vol-i filmi hangi yılda gösterime girdi?",
+    "a": 2008
+  },
+  {
+    "c": "Sinema",
+    "q": "Ters Yüz filmi hangi yılda gösterime girdi?",
+    "a": 2015
+  },
+  {
+    "c": "Sinema",
+    "q": "Sevimli Canavarlar filmi hangi yılda gösterime girdi?",
+    "a": 2001
+  },
+  {
+    "c": "Sinema",
+    "q": "İnanılmaz Aile filmi hangi yılda gösterime girdi?",
+    "a": 2004
+  },
+  {
+    "c": "Sinema",
+    "q": "Arabalar filmi hangi yılda gösterime girdi?",
+    "a": 2006
+  },
+  {
+    "c": "Sinema",
+    "q": "Kung Fu Panda filmi hangi yılda gösterime girdi?",
+    "a": 2008
+  },
+  {
+    "c": "Sinema",
+    "q": "Madagaskar filmi hangi yılda gösterime girdi?",
+    "a": 2005
+  },
+  {
+    "c": "Sinema",
+    "q": "Çılgın Hırsız filmi hangi yılda gösterime girdi?",
+    "a": 2010
+  },
+  {
+    "c": "Sinema",
+    "q": "Aladdin çizgi filmi hangi yılda gösterime girdi?",
+    "a": 1992
+  },
+  {
+    "c": "Sinema",
+    "q": "Mulan çizgi filmi hangi yılda gösterime girdi?",
+    "a": 1998
+  },
+  {
+    "c": "Sinema",
+    "q": "Küçük Deniz Kızı çizgi filmi hangi yılda gösterime girdi?",
+    "a": 1989
+  },
+  {
+    "c": "Sinema",
+    "q": "Disney'in Pinokyo çizgi filmi hangi yılda gösterime girdi?",
+    "a": 1940
+  },
+  {
+    "c": "Sinema",
+    "q": "Bambi filmi hangi yılda gösterime girdi?",
+    "a": 1942
+  },
+  {
+    "c": "Sinema",
+    "q": "Dumbo çizgi filmi hangi yılda gösterime girdi?",
+    "a": 1941
+  },
+  {
+    "c": "Sinema",
+    "q": "Tobey Maguire'lı ilk Örümcek Adam filmi hangi yılda gösterime girdi?",
+    "a": 2002
+  },
+  {
+    "c": "Sinema",
+    "q": "Christopher Reeve'li Süpermen filmi hangi yılda gösterime girdi?",
+    "a": 1978
+  },
+  {
+    "c": "Sinema",
+    "q": "Michael Keaton'lı Batman filmi hangi yılda gösterime girdi?",
+    "a": 1989
+  },
+  {
+    "c": "Sinema",
+    "q": "Predator filmi hangi yılda gösterime girdi?",
+    "a": 1987
+  },
+  {
+    "c": "Sinema",
+    "q": "Zor Ölüm filmi hangi yılda gösterime girdi?",
+    "a": 1988
+  },
+  {
+    "c": "Sinema",
+    "q": "Hayalet Avcıları filmi hangi yılda gösterime girdi?",
+    "a": 1984
+  },
+  {
+    "c": "Sinema",
+    "q": "Yerçekimi filmi hangi yılda gösterime girdi?",
+    "a": 2013
+  },
+  {
+    "c": "Sinema",
+    "q": "Marslı filmi hangi yılda gösterime girdi?",
+    "a": 2015
+  },
+  {
+    "c": "Sinema",
+    "q": "Aşıklar Şehri filmi hangi yılda gösterime girdi?",
+    "a": 2016
+  },
+  {
+    "c": "Sinema",
+    "q": "Dunkirk filmi hangi yılda gösterime girdi?",
+    "a": 2017
+  },
+  {
+    "c": "Sinema",
+    "q": "Tenet filmi hangi yılda gösterime girdi?",
+    "a": 2020
+  },
+  {
+    "c": "Sinema",
+    "q": "Terminal filmi hangi yılda gösterime girdi?",
+    "a": 2004
+  },
+  {
+    "c": "Sinema",
+    "q": "Yeni Hayat filmi hangi yılda gösterime girdi?",
+    "a": 2000
+  },
+  {
+    "c": "Sinema",
+    "q": "Sıkıysa Yakala filmi hangi yılda gösterime girdi?",
+    "a": 2002
+  },
+  {
+    "c": "Sinema",
+    "q": "Er Ryan'ı Kurtarmak filmi hangi yılda gösterime girdi?",
+    "a": 1998
+  },
+  {
+    "c": "Sinema",
+    "q": "Truman Show filmi hangi yılda gösterime girdi?",
+    "a": 1998
+  },
+  {
+    "c": "Sinema",
+    "q": "Taksi Şoförü filmi hangi yılda gösterime girdi?",
+    "a": 1976
+  },
+  {
+    "c": "Sinema",
+    "q": "Grease filmi hangi yılda gösterime girdi?",
+    "a": 1978
+  },
+  {
+    "c": "Sinema",
+    "q": "Mary Poppins filmi hangi yılda gösterime girdi?",
+    "a": 1964
+  },
+  {
+    "c": "Sinema",
+    "q": "Charlton Heston'lı Ben-Hur filmi hangi yılda gösterime girdi?",
+    "a": 1959
+  },
+  {
+    "c": "Sinema",
+    "q": "Elizabeth Taylor'lı Kleopatra filmi hangi yılda gösterime girdi?",
+    "a": 1963
+  },
+  {
+    "c": "Sinema",
+    "q": "Hitchcock'un Kuşlar filmi hangi yılda gösterime girdi?",
+    "a": 1963
+  },
+  {
+    "c": "Sinema",
+    "q": "Yurttaş Kane filmi hangi yılda gösterime girdi?",
+    "a": 1941
+  },
+  {
+    "c": "Sinema",
+    "q": "İlk King Kong filmi hangi yılda gösterime girdi?",
+    "a": 1933
+  },
+  {
+    "c": "Sinema",
+    "q": "Şehir Işıkları (Charlie Chaplin) filmi hangi yılda gösterime girdi?",
+    "a": 1931
+  }
 ]

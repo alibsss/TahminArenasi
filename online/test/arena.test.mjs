@@ -184,3 +184,20 @@ test("kulüp: kurma, uygunsuz ad, davet, çıkarma, devir, haftalık yarış bir
   a.sql.exec("UPDATE gun SET g='[]', hep=1"); const once = [A, B, C, D].map((k) => a.me(k).gold); a.sql.exec("UPDATE friend SET st='sil'"); T += 7 * 864e5; const lig = [A, B, C, D].map((k, i) => a.me(k).gold - once[i]); assert.deepEqual(lig, [50, 50, 0, 0]); assert.deepEqual(a.me(B).kb, { r: "mavi", a: "aslan" }); assert.equal(a.me(C).kb, null); assert.equal(a.me(A).kson.gold, 50); a.kulup(A, { act: "gordum" }); assert.equal(a.me(A).kson, null); assert.equal(a.kulup(A).gecen[0].ad, "Aslanlar"); assert.equal(a.kulup(A).yaris.length, 0);
   a.kulup(A, { act: "devret", pid: pid(B) }); assert.ok(a.kulup(B).kulup.kur); a.kulup(B, { act: "cikar", pid: pid(A) }); assert.equal(a.kulup(A).kulup, null); a.kulup(B, { act: "ayril" }); assert.equal(a.q("SELECT count(*) n FROM kulup")[0].n, 1); T += 7 * 864e5; assert.equal(a.me(B).kb, null); T = T0;
 });
+test("özel günler: tarihler, satış, görev ödülü bir kez, birleştirme", async () => {
+  const { ozelAcik, ozelSirada, ozelSatis } = await import("../public/ozel.js"), T0 = T, g = (s) => Date.parse(s + "+03:00"), ad = (s) => ozelAcik(g(s)).map((e) => e.ev);
+  assert.deepEqual(ad("2026-12-26T12:00:00"), ["yilbasi2027"]); assert.deepEqual(ad("2027-02-07T23:59:59"), []); assert.deepEqual(ad("2027-02-08T00:00:00"), ["ramazan2027"]); assert.deepEqual(ad("2027-03-08T23:00:00").sort(), ["ramazan2027", "rb2027"]); assert.deepEqual(ad("2027-05-19T10:00:00").sort(), ["genclik2027", "kb2027"]);
+  assert.deepEqual(ad("2027-08-30T10:00:00").sort(), ["yaz2027", "zafer2027"]); assert.deepEqual(ad("2027-10-29T10:00:00"), ["cumhuriyet2027"]); assert.deepEqual(ad("2028-02-10T10:00:00"), []); assert.equal(ozelSirada(g("2026-12-26T12:00:00"))[0].ev, "ramazan2027"); assert.equal(ozelSatis("fr66", g("2027-06-01T00:00:00")), null);
+  T = g("2027-10-29T10:00:00"); const { a } = make(); a.ensure(A, "A"); a.ensure(B, "B"); a.sql.exec("UPDATE acc SET gold=5000"); assert.ok(a.buy(A, "fr61").error); assert.ok(!a.buy(A, "fr66").error);
+  a.settle("t0", [row(A, { exact: 50, real: false }), row(B, { real: false })]); assert.equal(a.me(A).ozel[0].g[1].v, 0);
+  for (let i = 0; i < 5; i++) a.settle("t" + i + 1, [row(A, { exact: 2 }), row(B)]); const o = a.me(A).ozel[0]; assert.deepEqual(o.g.map((x) => [x.v, x.ok]), [[5, true], [10, true], [0, false]]); a.settle("t41", [row(A, { exact: 2 }), row(B)]);
+  const once = a.me(A).gold; assert.ok(a.ozelOdul(A, o.ev, "hep").error); assert.equal(a.ozelOdul(A, o.ev, "mac").gold, once + 60); assert.ok(a.ozelOdul(A, o.ev, "mac").error); assert.ok(a.ozelOdul(A, "ramazan2027", "mac").error);
+  for (let i = 0; i < 3; i++) a.gunlukBitti(A); a.ozelOdul(A, o.ev, "gun"); a.ozelOdul(A, o.ev, "tam"); assert.equal(a.ozelOdul(A, o.ev, "hep").odul, 100); assert.ok(a.ozelOdul(A, o.ev, "hep").error);
+  a.mergeEk(A, B, a.row(A), a.row(B)); assert.ok(a.ozelDurum(B)[0].hep.al); assert.ok(a.ozelOdul(B, o.ev, "mac").error);
+  T = g("2027-11-05T10:00:00"); assert.ok(a.me(A).owned.includes("fr66")); assert.ok(!a.equip(A, "fr66").error); assert.ok(a.buy(B, "ef66").error); assert.deepEqual(a.me(A).ozel, []); T = T0;
+});
+test("çark ödülleri hesaba bir kez yazılır", () => {
+  const { a } = make(); a.ensure(A, "A"); const g = a.me(A).gold, x = a.xp(A); a.addReward("m1", A, "g250"); a.addReward("m1", A, "g250"); assert.equal(a.me(A).gold, g + 250); a.addReward("m2", A, "xp"); assert.equal(a.xp(A), x + 40);
+  const n = a.me(A).rewards.length, c = a.addReward("m3", A, "cift"); assert.equal(c.cift.length, 2); assert.equal(a.me(A).rewards.length, n + 2); assert.equal(a.addReward("m3", A, "cift"), null); a.addReward("m4", A, "casus"); assert.equal(a.me(A).rewards.length, n + 3);
+  let son; const own = a.me(A).owned.length; for (let i = 0; i < 300; i++) { son = a.addReward("e" + i, A, "esya"); if (son.altin) break; assert.ok(!/^(fr6|av4[123]|fr41|ef4[12]|ef6)/.test(son.esya) || /fr60|ef60/.test(son.esya), son.esya); } assert.equal(son.altin, 100); const o = a.me(A).owned; assert.ok(o.length > own + 20); assert.equal(new Set(o).size, o.length);
+});

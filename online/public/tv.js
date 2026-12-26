@@ -13,7 +13,13 @@
   }
   function bagla() { var b = kutu.querySelectorAll("[data-is]"); for (var i = 0; i < b.length; i++) b[i].onclick = function () { ISLER[this.getAttribute("data-is")](); }; }
   function yolla(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+  // Sesli soru: televizyonda kendiliğinden çalmayı dener; tarayıcı izin vermezse düğmeyle çalınır.
+  var cal = { id: "", n: 0, on: false, a: new Audio(), t: 0 };
+  cal.a.onended = cal.a.onerror = function () { cal.on = false; if (S) ciz(); };
+  function cal_(oto) { var g = S && S.game, a = S && S.phase === "reveal"; if (!g || !g.ses || cal.on || (cal.id === g.qid && cal.n > 1 && !a)) return; if (cal.id !== g.qid) { cal.id = g.qid; cal.n = 0; } cal.a.src = g.ses; cal.on = true; cal.n++; ses.sus(); var p = cal.a.play(); if (p && p["catch"]) p["catch"](function () { cal.on = false; cal.n--; if (S) ciz(); }); ciz(); }
+  function calBak() { var g = S.game, q = S.phase === "question" && g && g.ses ? g.qid : ""; if (cal.son === q + S.phase) return; cal.son = q + S.phase; clearTimeout(cal.t); if (cal.on) { cal.a.pause(); cal.on = false; } if (q) { cal.id = q; cal.n = 0; cal.t = setTimeout(function () { if (cal.id === q && !cal.n) cal_(true); }, S.ses === "ben" ? 1500 + g.q.length * 80 : 900); } }
   var ISLER = {
+    dinle: function () { cal_(); },
     ses: function () { sesIste = S.ses !== "ben"; yolla({ t: "ses", on: sesIste, zorla: true }); if (!sesIste) ses.sus(); },
     tam: function () { var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (f) f.call(e); },
     gir: function () { var v = document.getElementById("k").value.toLocaleUpperCase("tr-TR").replace(/İ/g, "I").replace(/[^A-Z]/g, ""); if (v.length === 4) ac(v); else giris("Kod 4 harftir."); }
@@ -44,7 +50,7 @@
       for (i = 0; i < g.final.length && i < 5; i++) { p = kisi(g.final[i]); if (p) h += "<div>" + (i + 1) + ". " + esc(p.name) + "<i>" + p.score + "</i></div>"; } h += "</div></div>";
     } else {
       var a = S.phase === "reveal" && g.reveal, bas = g.kupa ? kupaAd(g.kupa, g.kupa.tur) + (g.kupa.ek ? ", ek soru" : ", soru " + g.kupa.no + " / 5") : g.tie ? "Eşitlik sorusu" : g.open ? "Soru " + g.round : "Soru " + g.round + " / " + g.total;
-      h += '<div class="orta"><div class="soru kart"><p class="kat">' + esc(g.c) + ", " + bas + (g.final2x ? ", iki kat puan" : "") + (a && g.ad ? ", " + esc(g.ad) : "") + "</p>" + (g.img ? '<img class="resim" alt="" src="' + esc(g.img) + '"' + (a || g.blof && g.blof.sec ? ' style="height:9rem"' : "") + ">" : "") + '<h2 class="' + (g.img && (a || g.blof && g.blof.sec) ? "kisa" : g.img || a ? "resimli" : g.q.length > 85 ? "uzun" : "") + '">' + esc(g.q) + "</h2>";
+      h += '<div class="orta"><div class="soru kart"><p class="kat">' + esc(g.c) + ", " + bas + (g.final2x ? ", iki kat puan" : "") + (a && g.ad ? ", " + esc(g.ad) : "") + "</p>" + (g.img ? '<img class="resim" alt="" src="' + esc(g.img) + '"' + (a || g.blof && g.blof.sec ? ' style="height:9rem"' : "") + ">" : "") + '<h2 class="' + (g.img && (a || g.blof && g.blof.sec) ? "kisa" : g.img || a ? "resimli" : g.q.length > 85 ? "uzun" : "") + '">' + esc(g.q) + "</h2>" + (g.ses ? '<button class="dinle" data-is="dinle">' + (cal.id === g.qid && cal.on ? "Çalıyor…" : cal.id === g.qid && cal.n && !a ? (cal.n > 1 ? "Dinleme bitti" : "Bir daha dinle") : "Sesi dinle") + "</button>" : "");
       if (!a && g.blof && g.blof.sec) { h += '<div class="secn">'; for (i = 0; i < g.blof.sec.length; i++) h += "<b>" + sayi(g.blof.sec[i].v, g.s) + "</b>"; h += "</div>"; }
       if (a) { var c = sayi(a.a, g.s), e = []; h += '<div class="cevap pat ' + (c.length > 11 || g.img ? "uzun" : "") + '">' + c + "</div>"; for (i = 0; i < a.rows.length && i < 3; i++) { p = kisi(a.rows[i].id); if (p && a.rows[i].d !== null) e.push(esc(p.name) + " " + sayi(a.rows[i].g, g.s)); } h += '<p style="font-size:2.5rem">' + (e.length ? "En yakınlar: " + e.join(", ") : "Kimse cevap vermedi") + "</p>"; }
       h += "</div>" + yan() + '</div><div class="alt">' + (g.paused ? "Oyun duraklatıldı" : a ? "Kurucu sıradaki soruyu açacak" : S.settings.order === "sira" && g.now[0] && kisi(g.now[0]) ? "Sıra: " + esc(kisi(g.now[0]).name) : g.now.length + (g.blof && g.blof.sec ? " kişi daha puan koyacak" : " kişi daha cevaplayacak")) + "</div>";
@@ -55,7 +61,7 @@
   function ac(k) {
     kod = k; try { history.replaceState(null, "", "/tv#" + k); } catch (e) {} clearTimeout(saatT); var s = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/rooms/" + k + "/ws"); ws = s;
     s.onopen = function () { s.send(JSON.stringify({ t: "hello", token: token, tv: true })); if (sesIste) s.send(JSON.stringify({ t: "ses", on: true })); };
-    s.onmessage = function (e) { if (s !== ws || e.data === "pong") return; var m = JSON.parse(e.data); if (m.t !== "state") return; dene = 0; net.hidden = true; S = m.s; fark = S.now - Date.now(); if (sesIste && S.ses === "baska") { sesIste = false; ses.sus(); } ciz(); };
+    s.onmessage = function (e) { if (s !== ws || e.data === "pong") return; var m = JSON.parse(e.data); if (m.t !== "state") return; dene = 0; net.hidden = true; S = m.s; fark = S.now - Date.now(); if (sesIste && S.ses === "baska") { sesIste = false; ses.sus(); } calBak(); ciz(); };
     s.onclose = function (e) { if (s !== ws) return; ws = null; if (e.code === 4004) { S = null; return giris("Bu oda kapanmış ya da kod yanlış."); } net.hidden = false; saatT = setTimeout(function () { ac(kod); }, Math.min(8000, 600 * Math.pow(2, dene++))); };
   }
   setInterval(saat, 200); setInterval(function () { if (ws && ws.readyState === 1) ws.send("ping"); }, 15000); ses.degisince(function () { if (S) ciz(); });

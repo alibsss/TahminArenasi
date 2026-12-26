@@ -263,3 +263,9 @@ button.nm{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text
 .hedg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.hedg button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;min-height:126px;padding:10px 6px;border:1px solid var(--line);border-radius:15px;background:var(--card2);color:var(--text);font:600 13.500px/1.2 Rubik,sans-serif}.hedg .pahali{opacity:.5}.hedg .disc.framed{margin:9px}.efbox.mini{width:70px;height:56px;border-radius:12px}h3.sm2h{font-size:17px;margin:4px 0 0}.look:disabled{opacity:.6}
 .dnk{position:relative;display:inline-block}.dnk>img{position:absolute;right:-6px;bottom:0;width:38%;filter:drop-shadow(0 3px 4px #0008)}.champ .dans .disc{margin-left:auto;margin-right:auto}.champ:has(.dans){overflow:visible}.prev .dans{margin:auto}
 .btn.main .coin{color:#0c1130}
+
+/* 3.0: özel günler, sesli sorular */
+.ozk{background:linear-gradient(150deg,#ff9640,#c2185b);box-shadow:0 5px 0 #7d0f3b}.ozb{display:flex;align-items:center;gap:16px;padding:18px;border-radius:18px;color:#fff;background:linear-gradient(140deg,var(--k1),var(--k2));box-shadow:inset 0 1px 0 #ffffff40}.ozb img{width:92px;height:92px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 10px #0006)}.ozb p{margin:4px 0 9px}.ozb .tag{background:#0005;color:#fff}
+.look.ozh{border-color:#ffffff40;color:#fff;background:linear-gradient(120deg,var(--k1),var(--k2))}.look.ozs{cursor:default}.ozg h3{margin-top:4px}
+.qses{margin:14px 0;text-align:center}.qses .btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px}.qses img{width:36px;height:36px}.qses p{margin-top:9px}
+.cikan{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.cikan .jk{font-size:18px}

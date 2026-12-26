@@ -1,5 +1,6 @@
 // Market ürünleri. Sunucu fiyat ve sahipliği, arayüz görünümü buradan okur.
 import { AVATARS } from "./avatars.js";
+import { ozelSatis } from "./ozel.js";
 
 // Çerçeve görselleri /kozmetik/cerceve içinde
 const F = [
@@ -30,6 +31,8 @@ const F = [
   ["fr20", "Ejderha Kralı", 1500],
   ["fr28", "Efsanevi Kraliyet", 1450],
   ["fr41", "Işıklı Çam", 700, 1],
+  // Özel gün ürünleri: yalnızca kendi günlerinde satılır, alanlarda kalır.
+  ["fr61", "Ramazan Kandili", 650, 2], ["fr62", "Bayram Şekeri", 550, 2], ["fr63", "Uçurtma Şenliği", 500, 2], ["fr64", "Gençlik Meşalesi", 600, 2], ["fr65", "Zafer Defnesi", 750, 2], ["fr66", "Cumhuriyet", 800, 2], ["fr67", "Yaz Güneşi", 550, 2],
 ];
 /** Seviye ödülü çerçeveler: satılmaz, sv seviyesine ulaşınca verilir. */
 const LF = [["fr51", "Bronz Yıldız", 10], ["fr52", "Gümüş Kanat", 20], ["fr53", "Altın Defne", 30], ["fr54", "Kristal Taht", 40], ["fr55", "Arena Efsanesi", 50]];
@@ -52,11 +55,20 @@ const EF = [
   ["ef06", "Kozmik Enerji", 1200, { k: "twinkle", c: ["#ffffff", "#ffd6ff", "#b99bff", "#ffca4b"], n: 60, size: 5, shape: "star", bg: "#2b0f63" }],
   ["ef41", "Kar Yağışı", 400, { k: "fall", c: ["#ffffff", "#e6f6ff"], n: 60, size: 5, shape: "snow", bg: "#1f4f8f" }, 1],
   ["ef42", "Havai Fişek", 900, { k: "burst", c: ["#ff4f5e", "#ffd83d", "#5fdc6a", "#3cc4ff", "#d36bff"], n: 70, size: 4, bg: "#1a1450" }, 1],
+  ["ef61", "Yıldızlı Gece", 450, { k: "twinkle", c: ["#ffe08a", "#ffffff", "#b9c4ff"], n: 60, size: 6, shape: "star", bg: "#141247" }, 2],
+  ["ef62", "Şeker Yağmuru", 400, { k: "fall", c: ["#ff6aa8", "#ffd83d", "#5fdc6a", "#3cc4ff", "#ff9640"], n: 60, size: 6, shape: "dot", bg: "#5b2a86" }, 2],
+  ["ef63", "Balon Şenliği", 400, { k: "rainbow", c: ["#ff4f5e", "#ffd83d", "#5fdc6a", "#3cc4ff", "#ff7ac8"], n: 34, size: 8, bg: "#1f5fa8" }, 2],
+  ["ef64", "Meşale", 500, { k: "rise", c: ["#e0162f", "#ff7a2a", "#fff0c0"], n: 110, size: 9, bg: "#4a0a1c" }, 2],
+  ["ef65", "Zafer Kıvılcımı", 600, { k: "twinkle", c: ["#ffca4b", "#ff5a4f", "#ffffff"], n: 64, size: 7, shape: "star", bg: "#5e0c1f" }, 2],
+  ["ef66", "Cumhuriyet Coşkusu", 650, { k: "burst", c: ["#ff2f3f", "#ffffff", "#ff8a8f"], n: 70, size: 4, bg: "#5a0716" }, 2],
+  ["ef67", "Deniz Serinliği", 350, { k: "mist", c: ["#7df3ff", "#d8fbff"], n: 16, size: 72, bg: "#0c6f8f" }, 2],
 ];
 export const EFFECTS = Object.fromEntries(EF.map(([id, , , e]) => [id, e]));
 /** Yılbaşı paketi 15 Ocak gece yarısına kadar satılır; alanlarda kalır. */
 export const NEWYEAR_END = Date.UTC(2027, 0, 15, 21);
-const until = (u) => (u ? { until: NEWYEAR_END } : {});
+const until = (u) => (u === 1 ? { until: NEWYEAR_END } : u === 2 ? { ozel: 1 } : {});
+/** Ürün şu an satılıyor mu? Yılbaşı ve özel gün ürünleri her yıl kendi günlerinde yeniden açılır. */
+export const satista = (i, t = Date.now()) => (!i.until && !i.ozel) || !!ozelSatis(i.id, t) || (!!i.until && t < i.until);
 
 /** Maç tepkileri. t: hazır söz, big: hareketli. Görselleri /kozmetik/tepki içinde. */
 export const REACTIONS = {

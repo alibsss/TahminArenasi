@@ -15,10 +15,10 @@ public partial class MainWindow
     readonly string profilesPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TahminArenasi", "player_profiles.json");
     readonly Dictionary<string, PlayerProfile> profiles = new(StringComparer.OrdinalIgnoreCase);
     Border? activeProfileCard;
-    sealed record MarketItem(string Id, string Name, string Icon, int Price, string Kind, string? Back = null, bool Retired = false, bool NewYear = false, int Level = 0);
+    sealed record MarketItem(string Id, string Name, string Icon, int Price, string Kind, string? Back = null, bool Retired = false, bool NewYear = false, int Level = 0, bool Special = false);
     /// <summary>Yılbaşı paketi 15 Ocak gece yarısına kadar satılır; alanlarda kalır.</summary>
     static readonly DateTime NewYearEnd = new(2027, 1, 15, 21, 0, 0, DateTimeKind.Utc);
-    static bool OnSale(MarketItem x) => !x.Retired && x.Level == 0 && (!x.NewYear || DateTime.UtcNow < NewYearEnd);
+    static bool OnSale(MarketItem x) => !x.Retired && !x.Special && x.Level == 0 && (!x.NewYear || DateTime.UtcNow < NewYearEnd);
     sealed record MarketSet(string Id, string Name, string[] Items);
     const int SetGold = 500;
 
@@ -100,6 +100,21 @@ public partial class MainWindow
         new("fr41", "Işıklı Çam", "🎄", 700, "frame", NewYear: true),
         new("ef41", "Kar Yağışı", "❄", 400, "effect", NewYear: true),
         new("ef42", "Havai Fişek", "✦", 900, "effect", NewYear: true),
+        // Özel gün ürünleri Etkinlikler sayfasından, yalnızca kendi günlerinde alınır; alınanlar burada kullanılır.
+        new("fr61", "Ramazan Kandili", "★", 650, "frame", Special: true),
+        new("fr62", "Bayram Şekeri", "★", 550, "frame", Special: true),
+        new("fr63", "Uçurtma Şenliği", "★", 500, "frame", Special: true),
+        new("fr64", "Gençlik Meşalesi", "★", 600, "frame", Special: true),
+        new("fr65", "Zafer Defnesi", "★", 750, "frame", Special: true),
+        new("fr66", "Cumhuriyet", "★", 800, "frame", Special: true),
+        new("fr67", "Yaz Güneşi", "★", 550, "frame", Special: true),
+        new("ef61", "Yıldızlı Gece", "✦", 450, "effect", Special: true),
+        new("ef62", "Şeker Yağmuru", "✦", 400, "effect", Special: true),
+        new("ef63", "Balon Şenliği", "✦", 400, "effect", Special: true),
+        new("ef64", "Meşale", "✦", 500, "effect", Special: true),
+        new("ef65", "Zafer Kıvılcımı", "✦", 600, "effect", Special: true),
+        new("ef66", "Cumhuriyet Coşkusu", "✦", 650, "effect", Special: true),
+        new("ef67", "Deniz Serinliği", "✦", 350, "effect", Special: true),
         // Seviye ödülleri: satılmaz, ortak hesapta o seviyeye ulaşınca verilir.
         new("fr51", "Bronz Yıldız", "★", 0, "frame", Level: 10),
         new("fr52", "Gümüş Kanat", "★", 0, "frame", Level: 20),

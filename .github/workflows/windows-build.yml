@@ -80,7 +80,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
-          name: TAHMIN-ARENASI-1.8-KURULUM
-          path: installer-output/TAHMIN_ARENASI_1.8.0_KURULUM_x64.exe
+          name: TAHMIN-ARENASI-1.9-KURULUM
+          path: installer-output/TAHMIN_ARENASI_1.9.0_KURULUM_x64.exe
           if-no-files-found: error
           retention-days: 30

@@ -48,3 +48,8 @@ GÜNCELLEME NOTLARI – 26.12.2026 (1.7.0)
 GÜNCELLEME NOTLARI – 26.12.2026 (1.8.0)
 - Giriş ekranında Günün sorusu, Haftalık lig ve Etkinlikler. Telefondakiyle aynı sayfalar pencerenin içinde açılır.
 - Bu sayfalardaki yenilikler sunucudan gelir; her yenilik için uygulamayı yeniden kurmak gerekmez.
+
+GÜNCELLEME NOTLARI – 26.12.2026 (1.9.0)
+- 928 yeni soru: Müzik ve Otomobil konuları, yeni hayvan, tarih, spor ve bilim soruları.
+- Özel günler Etkinlikler sayfasında: süreli görevler ve ürünler. Alınan çerçeve ve efektler Tahmin Market'te kullanılır.
+- Odalarda yenilenen şampiyon çarkı ve isteğe bağlı sesli sorular. Aynı bilgisayarda oynanan maçların çarkı değişmedi.

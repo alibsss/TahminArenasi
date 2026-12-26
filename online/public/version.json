@@ -1,12 +1,17 @@
 {
-  "v": "2.9.0",
+  "v": "3.0.0",
   "t": "26 Aralık 2026",
   "n": [
-    "Kulüpler: 5. seviyeden sonra kulübünü kur, arkadaşlarını davet et, haftalık yarışa katıl",
-    "Hediye: marketten seçtiğin ürünü notunla arkadaşına gönder",
-    "Kazanma dansları: kazanınca avatarın oynar, ikisi ücretsiz sekizi markette"
+    "Şampiyon çarkı yenilendi: altın, sürpriz ürün, seviye puanı, casus ve çift ödül",
+    "Özel günler: yılbaşı, Ramazan, bayramlar, millî günler ve yaz için süreli görev ve ürünler",
+    "Sesli sorular: oda kurarken aç, dinle ve say",
+    "3.117 soru: Müzik ve Otomobil konuları, yeni hayvan, tarih, spor ve bilim soruları"
   ],
   "old": [
+    {
+      "v": "2.9",
+      "n": "Kulüpler, hediye ve kazanma dansları"
+    },
     {
       "v": "2.8",
       "n": "Düello, 4 ve 8 kişilik turnuva, blöf modu"

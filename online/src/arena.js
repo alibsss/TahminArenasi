@@ -1,11 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
-import { ITEMS, FREE, JOKERS, ACHIEVEMENTS, TITLES } from "../public/catalog.js";
+import { ITEMS, satista, FREE, JOKERS, ACHIEVEMENTS, TITLES } from "../public/catalog.js";
 import { REWARDS } from "./engine.js";
 import { LEVEL_GOLD, XP, level, TASKS, TASK_GOLD, ALL_GOLD, LOGIN_GOLD, pickTasks, trDay, trHour, quiet } from "../public/ilerleme.js";
 import { Lig } from "./lig.js";
 import { Paket } from "./paket.js";
 import { Duello } from "./duello.js";
 import { Kulup } from "./kulup.js";
+import { Ozel } from "./ozel.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
 const START_GOLD = 200;
@@ -246,7 +247,7 @@ class Cekirdek extends DurableObject {
     if (!it) return { error: "Ürün bulunamadı." };
     if (it.sv) return { error: `Bu çerçeve satılmaz. ${it.sv}. seviyede kazanılır.` };
     if (!it.price || own.includes(item)) return { error: "Bu ürün zaten senin." };
-    if (it.until && now() > it.until) return { error: "Bu ürünün satışı bitti." };
+    if (!satista(it, now())) return { error: "Bu ürünün satışı bitti." };
     if (a.gold < it.price) return { error: `Altının yetmiyor. ${it.price - a.gold} altın daha gerekli.` };
     own.push(item);
     if (it.kind === "tp" || it.kind === "dn") { this.sql.exec("UPDATE acc SET gold=gold-?, owned=? WHERE k=?", it.price, JSON.stringify(own), k); if (it.kind === "dn") this.dansSec(k, item); }
@@ -448,4 +449,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Kulup(Duello(Paket(Lig(Cekirdek)))) {}
+export class Arena extends Ozel(Kulup(Duello(Paket(Lig(Cekirdek))))) {}

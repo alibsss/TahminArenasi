@@ -1,6 +1,6 @@
 // Oyun kuralları. Ağ, saat ve depolamadan bağımsızdır; bu yüzden tek başına test edilebilir.
 
-import { KUPA_GOLD, KUPA_BEKLE, BLOF_BAS, BLOF_KOY } from "../public/ilerleme.js";
+import { CARK, KUPA_GOLD, KUPA_BEKLE, BLOF_BAS, BLOF_KOY } from "../public/ilerleme.js";
 
 export const MODES = {
   klasik: { name: "Klasik", min: 2 },
@@ -44,7 +44,7 @@ export const REWARDS = {
   soru: { n: "SORU DEĞİŞTİR", d: "Kimse cevaplamadan soruyu değiştirir." },
   sure: { n: "+10 SANİYE", d: "Sıran sendeyken süreni 10 saniye uzatır." },
 };
-export const WHEEL = Object.keys(REWARDS);
+export const WHEEL = CARK.map((c) => c.k);
 REWARDS.casus = { n: "CASUS", d: "Şu ana kadar kilitlenen rakip tahminlerini yalnızca sana gösterir." };   // yalnızca markette
 
 export class GameError extends Error {}
@@ -65,7 +65,7 @@ export function roomTitle(name, code) {
 export function newRoom(code, hostToken) {
   return {
     code, host: hostToken, phase: "lobby", seq: 1,
-    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true, karisik: false },
+    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true, karisik: false, sesli: false },
     hostName: "", players: [], used: [], custom: [], paket: null, ses: null, wheelHist: [], game: null,
   };
 }
@@ -165,6 +165,7 @@ export function setSettings(r, tok, patch, categories) {
   if (Array.isArray(patch.points) && patch.points.length === 10 && patch.points.every((x) => Number.isInteger(x) && x >= 0 && x <= 1000)) s.points = [...patch.points];
   if (typeof patch.hidden === "boolean") s.hidden = patch.hidden;
   if (typeof patch.resim === "boolean") s.resim = patch.resim;
+  if (typeof patch.sesli === "boolean") s.sesli = patch.sesli;
   if (typeof patch.karisik === "boolean") s.karisik = patch.karisik;
   if ([1, 2, 3, 5].includes(patch.lives)) s.lives = patch.lives;
   if (Array.isArray(patch.cats)) s.cats = categories.filter((c) => patch.cats.includes(c));
@@ -215,17 +216,19 @@ export function start(r, tok, bank, seen, now, rng) {
   if (m.max && n > m.max) fail(`${m.name} modu ${m.max} oyuncuyla oynanır.`);
   if (s.mode === "takim" && n % 2) fail("Takım modu için oyuncu sayısı çift olmalı.");
   if (s.mode === "kupa" && n !== 4 && n !== 8) fail("Turnuva 4 ya da 8 oyuncuyla oynanır.");
-  const inCat = bank.filter((q) => !q.img && (!s.cats.length || s.cats.includes(q.c))), pics = bank.filter((q) => q.img);
+  const inCat = bank.filter((q) => !q.img && !q.ses && (!s.cats.length || s.cats.includes(q.c))), pics = bank.filter((q) => q.img);
   const tum = s.mode === "kupa" ? 5 * Math.log2(n) : OPEN.has(s.mode) ? 40 : s.mode === "maraton" ? Math.max(50, s.rounds) : s.rounds;
   // Paket soruları: tek başına oynanıyorsa yalnızca onlar, karışıksa maçın yarısı.
   const pk = r.paket ? shuffle(r.paket.qs, rng).slice(0, s.karisik ? Math.ceil(tum / 2) : tum) : [], want = r.paket ? (s.karisik ? tum - pk.length : 0) : tum;
   const known = new Set([...(r.used ?? []), ...(Array.isArray(seen) ? seen.slice(-2000) : [])]);
   let fresh = inCat.filter((q) => !known.has(q.i)), recycled = false;
-  const np = Math.min(pictureCount(s, want), pics.length), nt = want - np;
+  // Sesli sorular açıksa her dört sorudan biri; kısa maçta 2 soru. Yalnızca kendi sorularıyla oynanırsa karışmaz.
+  const sesler = s.sesli && want && !(s.cats.length && s.cats.every((c) => c === CUSTOM_CAT)) ? bank.filter((q) => q.ses) : [], yeniS = sesler.filter((q) => !known.has(q.i)), ns = sesler.length ? Math.min(sesler.length, want <= 5 ? 2 : Math.ceil(want / 4)) : 0, S2 = shuffle(yeniS.length >= ns ? yeniS : sesler, rng).slice(0, ns);
+  const np = Math.min(pictureCount(s, want - ns), pics.length), nt = want - ns - np;
   const need = Math.min(OPEN.has(s.mode) ? n * 3 : nt, inCat.length);
   if (fresh.length < need) { fresh = inCat; recycled = true; r.used = []; }
   const newPics = pics.filter((q) => !known.has(q.i)), P2 = np ? pickQuestions(newPics.length >= np ? newPics : pics, np, rng) : [], T2 = pickQuestions(fresh, nt, rng);
-  const slots = shuffle([...P2.map(() => 1), ...T2.map(() => 0), ...pk.map(() => 2)], rng), qs = slots.map((x) => (x === 2 ? pk.shift() : x ? P2.shift() : T2.shift()));
+  const slots = shuffle([...P2.map(() => 1), ...T2.map(() => 0), ...pk.map(() => 2), ...S2.map(() => 3)], rng), qs = slots.map((x) => (x === 3 ? S2.shift() : x === 2 ? pk.shift() : x ? P2.shift() : T2.shift()));
   if (!qs.length) fail("Bu kategorilerde soru yok.");
   const order = shuffle(r.players.map((p) => p.id), rng);
   r.game = {
@@ -235,7 +238,7 @@ export function start(r, tok, bank, seen, now, rng) {
     out: [], team: s.mode === "takim" ? Object.fromEntries(order.map((id, i) => [id, i % 2])) : null,
     turn: [], pos: 0, guesses: {}, deadline: null, reveal: null, tie: null, tieCount: 0, winners: null, stats: {},
     x2: {}, hints: {}, debt: {}, speed: {}, notice: null, paused: null, duel: null, br: null,
-    ozel: !!r.paket, bets: Object.fromEntries(r.players.map((p) => [p.id, r.paket || s.mode === "kupa" ? 0 : p.bet ?? 0])), accs: Object.fromEntries(r.players.map((p) => [p.id, p.acc])),
+    ses: Object.fromEntries(qs.filter((q) => q.ses).map((q) => [q.i, q.ses])), ozel: !!r.paket, bets: Object.fromEntries(r.players.map((p) => [p.id, r.paket || s.mode === "kupa" ? 0 : p.bet ?? 0])), accs: Object.fromEntries(r.players.map((p) => [p.id, p.acc])),
   };
   if (s.mode === "birebir") r.game.duel = { ids: [...order], pts: {}, need: 5 };
   if (s.mode === "turnuva") { r.game.br = { left: [...order], next: [], no: 1 }; nextMatch(r); }
@@ -301,7 +304,8 @@ function beginQuestion(r, now) {
 }
 /** Zamana Karşı modunda süre 20 saniyeden başlar, her soruda 1 saniye kısalır, 5'in altına inmez. */
 export function turnSeconds(r) { return r.settings.mode === "zaman" ? Math.max(5, 20 - r.game.round) : r.settings.timer; }
-function startClock(r, now) { const s = turnSeconds(r); r.game.deadline = s ? now + s * 1000 : null; }
+/** Sesli soruda sesin süresi eklenir: dinlerken zaman azalmasın. */
+function startClock(r, now) { const s = turnSeconds(r), g = r.game, ek = g.blof?.sec ? 0 : Math.ceil(g.ses?.[g.qs[g.round]] ?? 0); g.deadline = s ? now + (s + ek) * 1000 : null; }
 
 export function pause(r, tok, now) {
   needHost(r, tok);
@@ -505,8 +509,8 @@ function advance(r, bank, now, rng) {
 function tieQuestion(r, bank, now, rng) { r.game.tieCount++; drawQuestion(r, bank, now, rng); }
 function drawQuestion(r, bank, now, rng, araya) {
   const g = r.game, done = new Set([...g.qs, ...r.used]);
-  const pool = bank.filter((q) => !q.img && !done.has(q.i) && (!r.settings.cats.length || r.settings.cats.includes(q.c)));
-  const any = pool.length ? pool : bank.filter((q) => !q.img && !g.qs.includes(q.i));
+  const pool = bank.filter((q) => !q.img && !q.ses && !done.has(q.i) && (!r.settings.cats.length || r.settings.cats.includes(q.c)));
+  const any = pool.length ? pool : bank.filter((q) => !q.img && !q.ses && !g.qs.includes(q.i));
   const byId = new Map(bank.map((q) => [q.i, q]));
   const [q] = pickQuestions(any, 1, rng, g.qs.slice(0, g.round + 1).map((i) => byId.get(i)));
   if (!q) return finish(r);
@@ -547,13 +551,13 @@ function finish(r, champs) {
 
 /* ---------- şampiyon çarkı ve ödüller ---------- */
 /** Son üç maçta çıkan ödüller geçici olarak çıkmaz. */
-export function spin(r, tok, rng) {
+export function spin(r, tok, rng, gercek = true) {
   const w = r.game?.wheel;
   if (r.phase !== "final" || !w) fail("Şu an çevrilecek çark yok.");
   if (w.prize) fail("Çark zaten çevrildi.");
   if (tok !== null && P(r, w.id)?.owner !== tok) fail("Çarkı yalnızca şampiyon çevirebilir.");
-  const pool = WHEEL.filter((k) => !(r.wheelHist ?? []).includes(k));
-  w.prize = pool[Math.floor(rng() * pool.length)];
+  const l = CARK.filter((c) => !(r.wheelHist ?? []).includes(c.k) && (gercek || !c.t || c.t === "cift")); let x = rng() * l.reduce((n, c) => n + c.a, 0);
+  w.prize = (l.find((c) => (x -= c.a) < 0) ?? l[0]).k;
   r.wheelHist = [...(r.wheelHist ?? []), w.prize].slice(-3);
   return { acc: r.game.accs[w.id], id: w.id, prize: w.prize };
 }
@@ -591,8 +595,8 @@ export function useReward(r, id, k, target, bank, by, now, rng) {
   if (k === "ipucu" || k === "guclu") g.hints[id] = hintRange(by.get(g.qs[g.round]), k === "guclu");
   if (k === "casus") (g.spy ??= {})[id] = Object.entries(g.guesses).filter(([, v]) => v !== null).map(([p, v]) => ({ id: p, v }));
   if (k === "soru") {
-    const done = new Set([...g.qs, ...r.used]), img = !!by.get(g.qs[g.round]).img, pool = bank.filter((q) => !!q.img === img && !done.has(q.i) && (img || !r.settings.cats.length || r.settings.cats.includes(q.c)));
-    const [q] = pickQuestions(pool.length ? pool : bank.filter((q) => !!q.img === img && !g.qs.includes(q.i)), 1, rng, g.qs.slice(Math.max(0, g.round - 6), g.round).map((i) => by.get(i)));
+    const done = new Set([...g.qs, ...r.used]), img = !!by.get(g.qs[g.round]).img, pool = bank.filter((q) => !!q.img === img && !q.ses && !done.has(q.i) && (img || !r.settings.cats.length || r.settings.cats.includes(q.c)));
+    const [q] = pickQuestions(pool.length ? pool : bank.filter((q) => !!q.img === img && !q.ses && !g.qs.includes(q.i)), 1, rng, g.qs.slice(Math.max(0, g.round - 6), g.round).map((i) => by.get(i)));
     if (q) { g.qs[g.round] = q.i; r.used = [...r.used, q.i]; g.hints = {}; startClock(r, now); }
   }
   // Kimin neyi kullandığı söylenmez.
@@ -635,7 +639,7 @@ export function view(r, tok, bankById, online, now, tv = 0) {
       spy: Object.fromEntries(Object.entries(g.spy ?? {}).filter(([id]) => P(r, id)?.owner === tok)),
       hints: Object.fromEntries(Object.entries(g.hints).filter(([id]) => P(r, id)?.owner === tok)), recycled: g.recycled, qid: q.i,
       final2x: s.final2x && !g.tie && !g.duel && !OPEN.has(s.mode) && g.round === g.total - 1,
-      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ad: q.ad, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
+      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ses: q.ses ? `/kozmetik/ses/${q.i}.mp3` : undefined, ad: q.ses ? undefined : q.ad, deadline: g.deadline, turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
     };
     if (r.phase === "reveal") v.game.reveal = g.reveal;
     if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: g.wheel, pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });

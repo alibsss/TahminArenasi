@@ -1,6 +1,6 @@
 import { normText } from "./engine.js";
 import { uygunsuz } from "./uygunsuz.js";
-import { ITEMS } from "../public/catalog.js";
+import { ITEMS, satista } from "../public/catalog.js";
 import { AMBLEM, HEDIYE_GUN, HEDIYE_NOT, HEDIYE_SV, KULUP_FIYAT, KULUP_ODUL, KULUP_SV, KULUP_UYE, RENKLER, level, trDay, trWeek, weekLeft } from "../public/ilerleme.js";
 
 const DAY = 864e5, sade = (s) => s.toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]/gu, "");
@@ -22,7 +22,7 @@ export const Kulup = (B) => class extends B {
   dansSec(k, id) { this.sql.exec("INSERT OR REPLACE INTO dans VALUES(?,?)", k, id); }
 
   /* ---------- hediye ---------- */
-  verilebilir(it) { return !!it && ["av", "fr", "ef", "tp"].includes(it.kind) && it.price > 0 && !it.sv && !(it.until && Date.now() > it.until); }
+  verilebilir(it) { return !!it && ["av", "fr", "ef", "tp"].includes(it.kind) && it.price > 0 && !it.sv && satista(it); }
   dostluk(x, y) { return this.q("SELECT at FROM friend WHERE st='dost' AND ((a=? AND b=?) OR (a=? AND b=?))", x, y, y, x)[0]?.at ?? null; }
   /** Engel varsa kısa nedeni, yoksa null. */
   hediyeEngel(me, o, it) {

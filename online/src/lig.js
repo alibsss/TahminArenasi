@@ -77,7 +77,7 @@ export const Lig = (B) => class extends B {
   /** Herkese aynı 5 soru. Son 90 günde çıkanlar ve bildirilen sorular seçilmez. */
   gunSorulari(day) {
     const r = this.q("SELECT qs FROM gs WHERE day=?", day)[0]; if (r) return JSON.parse(r.qs);
-    const no = new Set([...this.kapali(), ...this.q("SELECT qs FROM gs ORDER BY day DESC LIMIT 90").flatMap((x) => JSON.parse(x.qs))]), l = BANK.filter((q) => !no.has(q.i));
+    const no = new Set([...this.kapali(), ...this.q("SELECT qs FROM gs ORDER BY day DESC LIMIT 90").flatMap((x) => JSON.parse(x.qs))]), l = BANK.filter((q) => !no.has(q.i) && !q.ses);
     const qs = pickQuestions(l.filter((q) => !q.img), GUNLUK_N - 1, rnd), img = pickQuestions(l.filter((q) => q.img), 1, rnd); qs.splice(2, 0, ...img);
     const ids = qs.map((q) => q.i); this.sql.exec("INSERT OR IGNORE INTO gs VALUES(?,?)", day, JSON.stringify(ids)); return ids;
   }
@@ -94,7 +94,7 @@ export const Lig = (B) => class extends B {
           this.sql.exec("INSERT OR REPLACE INTO gsoy VALUES(?,?,?,?,?)", day, k, JSON.stringify(cev), p, son ? 1 : 0);
           if (son) {
             const n = this.seri(k) + 1, ek = n % GUNLUK_SERI === 0 ? GUNLUK_EK : 0; this.sql.exec("INSERT OR REPLACE INTO gseri VALUES(?,?,?)", k, day, n);
-            this.pay(k, GUNLUK_GOLD + ek); this.ligEkle(k, p); got = { gold: GUNLUK_GOLD, ek, p }; this.sql.exec("DELETE FROM gsoy WHERE day<?", trDay(t - 40 * DAY));
+            this.pay(k, GUNLUK_GOLD + ek); this.ligEkle(k, p); this.gunlukBitti?.(k); got = { gold: GUNLUK_GOLD, ek, p }; this.sql.exec("DELETE FROM gsoy WHERE day<?", trDay(t - 40 * DAY));
           }
           r = oku();
         }

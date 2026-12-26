@@ -203,7 +203,7 @@ public partial class MainWindow
         bool owned = Owns(p, x), worn = Wears(p, x); var (rn, rc) = RarityOf(x);
         var card = Plate(worn ? "#FFCA4B" : x.Price > 1000 ? "#8A6BFF" : "#3A4A78", 12); card.Width = 214; card.Margin = new Thickness(0, 0, 12, 12);
         var s = new StackPanel(); card.Child = s; s.Children.Add(Preview(p, x, 150));
-        s.Children.Add(MText(x.Name, 15, "#FFFFFF", true, 9)); s.Children.Add(MText(x.Retired ? "Satıştan kalktı" : x.NewYear ? OnSale(x) ? "15 Ocak'a kadar" : "Yılbaşı 2027" : rn, 12, rc, true, 1));
+        s.Children.Add(MText(x.Name, 15, "#FFFFFF", true, 9)); s.Children.Add(MText(x.Retired ? "Satıştan kalktı" : x.Special ? "Özel gün ürünü" : x.NewYear ? OnSale(x) ? "15 Ocak'a kadar" : "Yılbaşı 2027" : rn, 12, rc, true, 1));
         var act = owned ? MarketButton(worn ? "Kullanılıyor" : "Kullan", worn ? "ok" : "on", x.Name + (worn ? ", kullanılıyor" : ", kullan"))
                         : x.Level > 0 ? MarketButton($"{x.Level}. seviyede açılır", "plain", x.Name + $", {x.Level}. seviyede açılır") : MarketButton(PriceRow(x), "gold", x.Name + ", " + Gold(x.Price) + ", satın al");
         act.Margin = new Thickness(0, 9, 0, 0); act.IsEnabled = !worn && (owned || x.Level == 0); act.Click += (_, _) => { if (owned) Wear(name, x); else if (Buy(name, new[] { x })) Wear(name, x); }; s.Children.Add(act);
