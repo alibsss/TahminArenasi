@@ -2,7 +2,7 @@ name: Windows build, validation and installer
 
 on:
   push:
-    branches: [ main, ultimate-update ]
+    branches: [ main, ultimate-update, 'paket-*' ]
   workflow_dispatch:
 
 permissions:
@@ -80,7 +80,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
-          name: TAHMIN-ARENASI-1.10-KURULUM
-          path: installer-output/TAHMIN_ARENASI_1.10.0_KURULUM_x64.exe
+          name: TAHMIN-ARENASI-1.11-KURULUM
+          path: installer-output/TAHMIN_ARENASI_1.11.0_KURULUM_x64.exe
           if-no-files-found: error
           retention-days: 30

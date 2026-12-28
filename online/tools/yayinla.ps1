@@ -130,6 +130,8 @@ try {
       }
     }
   }
+  # Yayından önce hesapların yedeği alınır. Yedek alınamazsa yayın durmaz.
+  try { & (Join-Path $PSHOME $(if ($PSVersionTable.PSEdition -eq "Core") { "pwsh" } else { "powershell.exe" })) -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "yedek.ps1") -Zorla } catch {}
   Say "3/3  Yayinlaniyor..."
   $out = Join-Path $root ".yayin.json"
   if (Test-Path $out) { Remove-Item $out -Force }

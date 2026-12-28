@@ -57,3 +57,8 @@ GÜNCELLEME NOTLARI – 26.12.2026 (1.9.0)
 GÜNCELLEME NOTLARI – 26.12.2026 (1.10.0)
 - Jokerler artık altınla satılmıyor, şampiyon çarkından kazanılıyor. Çantadaki jokerler duruyor.
 - Odalarda soru açıkken uygulamadan çıkan o soruya cevap veremez.
+
+GÜNCELLEME NOTLARI – 28.12.2026 (1.11.0)
+- Hesabım bölümünde kullanıcı adı ve şifreyle giriş; telefondaki hesapla aynı ad ve şifre kullanılır. Yeni hesap da buradan açılabilir.
+- Bilgisayardaki altın ve eşyalar, girilen hesaba onayınla eklenir.
+- Hesaptan başka cihazdan çıkılırsa oyun yeniden giriş ister.

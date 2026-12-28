@@ -142,6 +142,12 @@ try {
   Click "Günün sorusu"; [void](Find-El "Günün sorusu sayfası"); Painted "günün sorusu"; Shot "24e-gunun-sorusu"; $q = Phone gunluk $tok; Same "günün sorusu bitti" $q.bitti "True"; Click "← Giriş ekranı"; Start-Sleep 4; [void](Find-El "$($q.p) / 50 puan aldın"); Shot "24f-giris"
   Same "günün sorusu altını" (Get-Data "player_wallets.json").ALİ $q.gold
   Click "Haftalık lig"; Painted "haftalık lig"; Shot "24g-lig"; Click "← Giriş ekranı"; Click "Etkinlikler"; Painted "etkinlikler"; Shot "24h-etkinlik"; Click "← Giriş ekranı"
+  # 1.11: kullanıcı adı ve şifreyle giriş; bilgisayardaki altın ve eşya hesaba eklenir, başka cihazdan çıkınca yeniden giriş istenir
+  function Yaz($ad, $v) { (Find-El $ad 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v) }
+  $once = (Get-Data "player_wallets.json").ALİ; $u = Phone uye; Click "Hesabım"; Shot "24i-giris-yap"; Yaz "Kullanıcı adı" "telefoncu"; Yaz "Şifre" "yanlis99"; Click "Giriş yap"; [void](Find-El "Kullanıcı adı ya da şifre yanlış."); Same "yanlış şifrede kimlik değişmedi" (Get-Data "player_profiles.json").ALİ.Token $tok
+  Yaz "Şifre" "arena2026"; Click "Giriş yap"; Shot "24j-ekle"; Click "Ekle ve gir"; Start-Sleep 4; Shot "24k-girildi"; Click "Kapat"; Same "telefondaki hesaba girildi" (Get-Data "player_profiles.json").ALİ.Token $u.token; Same "altınlar eklendi" (Get-Data "player_wallets.json").ALİ ($once + $u.gold - 200)
+  $y = Phone kapat $u.token; if (-not $y.token) { throw "Diğer cihazlardan çıkılamadı: $($y.error)" }; Click "Oyuncu OKTAY"; Click "Oyuncu ALİ"; Start-Sleep 4; [void](Find-El "Yeniden giriş yap"); $kal = (Get-Data "player_wallets.json").ALİ; Click "Hesabım"; Shot "24l-cikis"
+  Yaz "Kullanıcı adı" "TELEFONCU"; Yaz "Şifre" "arena2026"; Click "Giriş yap"; Start-Sleep 4; Click "Kapat"; Same "yeniden girildi" (Get-Data "player_profiles.json").ALİ.Token $y.token; Same "altın aynen duruyor" (Get-Data "player_wallets.json").ALİ $kal
   Click "Ayarlar"; Shot "25-ayarlar"; Click "← ANA MENÜ"; Start-Sleep 1; Shot "26-giris-son"
   $log = Join-Path $env:LOCALAPPDATA "TahminArenasi\startup-error.log"; if (Test-Path $log) { Get-Content $log; throw "Oyun hata kaydı yazdı" }
   $proc.Refresh(); Write-Host ("Bellek: {0:N0} MB" -f ($proc.WorkingSet64 / 1MB)); Write-Host "Bütün denemeler geçti."

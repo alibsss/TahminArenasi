@@ -287,3 +287,13 @@ html,body{overscroll-behavior-y:contain}
 .ghata{color:#ffb3bf;background:#ff6b8122;border:1px solid #ff6b8166;border-radius:12px;padding:10px 12px;font-weight:700}[data-theme=light] .ghata{color:#a3142b}
 .eldeki{cursor:default}.eldeki .mute{display:block}.kodkutu{border:2px solid var(--teal);border-radius:16px;padding:14px;display:grid;gap:8px}.kodkutu p{margin:0}.kodkutu .num{font-size:24px;letter-spacing:.12em}
 a.btn{text-decoration:none;color:inherit}a.btn.main{color:var(--ink)}
+
+/* 3.5: büyük turnuva, sezon yolu, oyuncu soruları */
+.look.geceh{--k1:#c9861a;--k2:#5a1fb8;border-color:#ffd34d88}.look.geceh .tag:not(.go){color:#ffe9a8;border-color:#ffe9a888;background:#0003}.look.geceh .sm,.look.sezonh .sm{display:block}.look.geceh.canli{animation:canli 1.6s ease-in-out infinite}@keyframes canli{50%{border-color:#fff}}.look.sezonh{--k1:#1467b8;--k2:#1b9aa8}
+.gecebas .ver{line-height:1.15;margin:4px 0 10px;font-variant-numeric:tabular-nums}.gecebar{height:10px;border-radius:6px;background:#ffffff1f;overflow:hidden;margin:12px 0}.gecebar i{display:block;height:100%;background:linear-gradient(90deg,#ffca4b,#2ee6d0);transform-origin:left;transition:transform .2s linear}[data-theme=light] .gecebar{background:#2a2f6e22}
+.nokta:has(i:nth-child(9)) i{width:auto;flex:1;max-width:38px}.nokta:has(i:nth-child(9)){gap:5px}
+.days img{width:24px;height:24px;margin-top:2px}
+.yolust{gap:6px}.yolust .row{gap:34px;padding-left:22px}.yolust .disc.big{margin:30px 0 24px}.yolust p{margin:6px 0 0}.yb{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 10px;border-radius:14px;position:relative}.yb+.yb{margin-top:4px}.yb i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 15px/1 Paytone,sans-serif;background:#ffffff1c}.yb .ikon{width:38px;height:38px}.yb .disc{margin:8px}.yb.al{opacity:.65}.yb.al i{background:var(--teal);color:#06231f}.yb.hazir{background:#ffca4b26}.yb.hazir i{background:var(--gold);color:#2a1a02}.yb.buyuk{background:#ffffff12}[data-theme=light] .yb i{background:#2a2f6e1c}[data-theme=light] .yb.buyuk{background:#2a2f6e12}
+select.field{font-family:inherit;color:var(--text);appearance:auto}.onay{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}.onay input{width:22px;height:22px;accent-color:#2ee6d0}.gson.stack{gap:10px}
+@media (prefers-reduced-motion:reduce){.look.geceh.canli{animation:none}.gecebar i{transition:none}}
+@media (max-width:899px){.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}}.res:first-child,.row+.res{margin-top:0}.row+.res{border-top:0}

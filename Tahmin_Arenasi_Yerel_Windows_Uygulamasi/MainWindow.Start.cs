@@ -85,7 +85,7 @@ public partial class MainWindow
         if (name == null) { RenderFirstPlayer(body); Mount(body, "giris"); return; }
 
         var me = new StackPanel { Orientation = Orientation.Horizontal }; me.Children.Add(Portrait(EnsureProfile(name), 50));
-        var mt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) }; mt.Children.Add(NameLevel(name, EnsureProfile(name).Level)); if (TitleText(EnsureProfile(name).Title, 11) is { } un) mt.Children.Add(un); mt.Children.Add(MText(IsLinked(name) ? serverUp == false ? "Ortak hesap, çevrimdışı" : "Ortak hesap" : "Hesabım", 12, IsLinked(name) && serverUp != false ? "#7DF0DC" : "#C6D2F2")); me.Children.Add(mt);
+        var mt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) }; mt.Children.Add(NameLevel(name, EnsureProfile(name).Level)); if (TitleText(EnsureProfile(name).Title, 11) is { } un) mt.Children.Add(un); mt.Children.Add(MText(IsLinked(name) ? EnsureProfile(name).SignedOut ? "Yeniden giriş yap" : serverUp == false ? "Ortak hesap, çevrimdışı" : accounts.TryGetValue(name, out var ak) && ak.Giris is { } gi ? gi.Ad : "Giriş yap ya da hesap aç" : "Giriş yap ya da hesap aç", 12, IsLinked(name) && serverUp != false ? "#7DF0DC" : "#C6D2F2")); me.Children.Add(mt);
         var acc = MarketButton(me, "plain", "Hesabım"); acc.Padding = new Thickness(8, 2, 14, 2); acc.Margin = new Thickness(12, 0, 0, 0); acc.Click += (_, _) => ShowAccount(name); DockPanel.SetDock(acc, Dock.Right); top.Children.Add(acc);
         var purse = Purse(name); DockPanel.SetDock(purse, Dock.Right); top.Children.Add(purse);
 

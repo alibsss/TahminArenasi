@@ -654,7 +654,7 @@ export function view(r, tok, bankById, online, now, tv = 0) {
       spy: Object.fromEntries(Object.entries(g.spy ?? {}).filter(([id]) => P(r, id)?.owner === tok)),
       hints: Object.fromEntries(Object.entries(g.hints).filter(([id]) => P(r, id)?.owner === tok)), recycled: g.recycled, qid: q.i,
       final2x: s.final2x && !g.tie && !g.duel && !OPEN.has(s.mode) && g.round === g.total - 1,
-      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ses: q.ses ? `/kozmetik/ses/${q.i}.mp3` : undefined, ad: q.ses ? undefined : q.ad, deadline: g.deadline, gecen: Math.max(0, now - (g.bas ?? now)), kacti: Object.keys(g.kacti ?? {}), turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
+      q: q.q, c: q.c, s: q.s, img: q.img ? `/kozmetik/resim/${q.i}.webp` : undefined, ses: q.ses ? `/kozmetik/ses/${q.i}.mp3` : undefined, ad: q.ses ? undefined : q.ad, yz: q.yz, deadline: g.deadline, gecen: Math.max(0, now - (g.bas ?? now)), kacti: Object.keys(g.kacti ?? {}), turn: g.turn, now: currentIds(r), locked: Object.keys(g.blof?.sec ? g.blof.koy : g.guesses),
     };
     if (r.phase === "reveal") v.game.reveal = g.reveal;
     if (r.phase === "final") Object.assign(v.game, { winners: g.winners, final: g.final, teamScore: g.teamScore, stats: g.stats, wheel: carklar(g)[0] ?? null, wheels: carklar(g), pay: g.pay, settled: !!g.settled, got: Object.fromEntries(Object.entries(g.got ?? {}).filter(([id]) => P(r, id)?.owner === tok)), aborted: !!g.aborted });

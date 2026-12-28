@@ -1,5 +1,5 @@
 ﻿# Yeni sürümleri kendiliğinden yayınlar. OTOMATIK-YAYIN-KUR.bat ile kurulur, OTOMATIK-YAYIN-KALDIR.bat ile kaldırılır.
-# Yaptığı tek iş: bu klasördeki yayin-surumu.txt değişince yayinla.ps1'i çalıştırmak.
+# Yaptığı iki iş: yayin-surumu.txt değişince yayinla.ps1'i, günde bir kez de yedek.ps1'i çalıştırmak.
 param([switch]$Kur, [switch]$Kaldir, [int]$Tur = 0, [int]$Ara = 30)
 $root = Split-Path -Parent $PSScriptRoot
 $ver = Join-Path $root "yayin-surumu.txt"; $done = Join-Path $root ".yayinlanan.txt"; $log = Join-Path $root ".otomatik-yayin.log"
@@ -28,7 +28,7 @@ if ($Kur -or $Kaldir) {
 Set-Content $pid1 $PID -Encoding ASCII
 try { $Host.UI.RawUI.WindowTitle = "Tahmin Arenasi - Otomatik yayin (kapatma)" } catch {}
 Write-Host "Tahmin Arenasi otomatik yayin calisiyor. Bu pencere simge durumunda kalabilir."
-$last = ""; $fail = 0; $i = 0
+$last = ""; $fail = 0; $i = 0; $yedekAt = Get-Date
 while ($Tur -eq 0 -or $i -lt $Tur) {
   $i++
   $v = if (Test-Path $ver) { "$(Get-Content $ver -TotalCount 1)".Trim() } else { "" }
@@ -41,6 +41,11 @@ while ($Tur -eq 0 -or $i -lt $Tur) {
     $ok = $LASTEXITCODE -eq 0
     if (-not $ok) { $fail++ }
     Add-Content $log "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $v $(if ($ok) { 'yayinlandi' } else { "hata $fail" })" -Encoding ASCII
+  }
+  # Günde bir yedek. İnternet yoksa yarım saat sonra yeniden dener.
+  if ((Get-Date) -ge $yedekAt) {
+    & (Join-Path $PSHOME $(if ($PSVersionTable.PSEdition -eq "Core") { "pwsh" } else { "powershell.exe" })) -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "yedek.ps1")
+    $yedekAt = (Get-Date).AddMinutes(30)
   }
   Start-Sleep -Seconds $Ara
 }

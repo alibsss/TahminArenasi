@@ -3,6 +3,7 @@ import BANK from "./questions.json";
 import * as E from "./engine.js";
 import { REACTIONS } from "../public/catalog.js";
 import { trDay, carkOdul } from "../public/ilerleme.js";
+import { yedekAkis } from "./yedek.js";
 export { Arena } from "./arena.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
@@ -37,12 +38,14 @@ export default {
       return new Response(Uint8Array.from(atob(x[2]), (c) => c.charCodeAt(0)), { headers: { "content-type": x[1], "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
     }
     if (url.pathname === "/api/anahtar") return json({ key: await arena.pushKey(url.origin.replace(/^http:/, "https:")) });
-    if (url.pathname === "/api/sahip") {
+    if (url.pathname === "/api/sahip" || url.pathname === "/api/sahip/yedek") {
       // Anahtar yayın sırasında sahibin bilgisayarında üretilir; kaynak kodda yoktur.
       const key = req.headers.get("x-sahip") ?? ""; if (!env.SAHIP || key.length !== env.SAHIP.length || !crypto.subtle.timingSafeEqual(new TextEncoder().encode(key), new TextEncoder().encode(env.SAHIP))) return json({ error: "Bu sayfa yalnızca oyunun sahibine açık." }, 403);
+      if (url.pathname.endsWith("/yedek")) return new Response(yedekAkis(arena), { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
       const b = req.method === "POST" ? (await req.json().catch(() => null)) ?? {} : {}, ben = req.headers.get("x-arena") ?? "";
       const h = await arena.sahipHesap(b, TOKEN.test(ben) ? ben : "");
-      return json(h.error ? h : { ...(await arena.sahip(b)), hesap: h }, h.error ? 400 : 200);
+      const ge = h.error ? h : await arena.sahipGece(b), on = ge.error ? ge : await arena.sahipOneri(b, CATS);
+      return json(on.error ? on : { ...(await arena.sahip(b)), hesap: h, gece: ge, oneri: on }, on.error ? 400 : 200);
     }
     if (url.pathname === "/api/odalar") return json({ rooms: await arena.rooms() });
     if (url.pathname === "/api/liderlik") return json(await arena.board());
@@ -77,6 +80,9 @@ export default {
       else if (act === "/hediye") out = await arena.hediye(accKey(tok, ""), b);
       else if (act === "/kulup") out = await arena.kulup(accKey(tok, ""), b);
       else if (act === "/ozel") out = await arena.ozelOdul(accKey(tok, ""), String(b.ev), String(b.ne));
+      else if (act === "/gece") out = await arena.gece(accKey(tok, ""), b);
+      else if (act === "/sezon") out = await arena.sezonAl(accKey(tok, ""));
+      else if (act === "/oneri") out = await arena.oneri(accKey(tok, ""), b, CATS);
       else if (act === "/abone") out = await arena.abone(accKey(tok, ""), b.sub ?? null, b.sil ?? null);
       else if (act === "/bildirim") out = await arena.bildir(accKey(tok, ""), b);
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
@@ -109,10 +115,10 @@ export class Room extends DurableObject {
   }
   /** Hesap sunucusu beklenirken başka mesaj araya girmesin diye işler sırayla yürür. */
   serial(fn) { const p = this.queue.then(fn); this.queue = p.catch(() => {}); return p; }
-  bank() { const r = this.r, x = [...(r?.custom ?? []), ...(r?.paket?.qs ?? [])]; return x.length ? [...BANK, ...x] : BANK; }
+  bank() { const r = this.r, x = [...(r?.custom ?? []), ...(r?.paket?.qs ?? []), ...(r?.oyuncu ?? [])]; return x.length ? [...BANK, ...x] : BANK; }
   /** Yeni soru seçilecek havuz: bildirildiği için kapatılan sorular çıkmaz. */
-  havuz() { const no = new Set(this.r?.gizli ?? []); const l = this.r?.custom?.length ? [...BANK, ...this.r.custom] : BANK; return no.size ? l.filter((q) => !no.has(q.i)) : l; }
-  by() { return this.r?.custom?.length || this.r?.paket ? new Map(this.bank().map((q) => [q.i, q])) : BY_ID; }
+  havuz() { const no = new Set(this.r?.gizli ?? []); const e = [...(this.r?.custom ?? []), ...(this.r?.oyuncu ?? [])], l = e.length ? [...BANK, ...e] : BANK; return no.size ? l.filter((q) => !no.has(q.i)) : l; }
+  by() { return this.r?.custom?.length || this.r?.paket || this.r?.oyuncu?.length ? new Map(this.bank().map((q) => [q.i, q])) : BY_ID; }
   cats() { return this.r?.custom?.length ? [...CATS, E.CUSTOM_CAT] : CATS; }
 
   async create(code, token) {
@@ -240,7 +246,7 @@ export class Room extends DurableObject {
       const b = new Set(await this.arena.paketBilen(r.paket.kok, r.players.filter((p) => !p.local).map((p) => p.acc))), l = r.players.filter((p) => !p.local && b.has(p.acc));
       if (l.length) throw new E.GameError(`${l.map((p) => p.name).join(", ")} bu paketin cevaplarını biliyor, bu maçta yalnızca izleyebilir.`);
     }
-    r.gizli = await this.arena.kapali();
+    r.gizli = await this.arena.kapali(); r.oyuncu = await this.arena.oyuncuSorulari(r.players.map((p) => p.acc));
     E.start(r, tok, this.havuz(), seen, now, rng);
     const g = r.game; g.gid = crypto.randomUUID();
     if (g.ozel) return;                                                          // paket maçında altın, bahis ve ceza yoktur

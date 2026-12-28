@@ -1,13 +1,18 @@
 {
-  "v": "3.4.0",
+  "v": "3.5.0",
   "t": "28 Aralık 2026",
   "n": [
-    "Kullanıcı adı ve şifreyle kalıcı hesap",
-    "Uygulama silinse ya da telefon değişse de hesabın geri gelir",
-    "Altının, eşyaların ve arkadaşların açacağın hesaba bağlanır",
-    "Şifreni unutursan kayıtlı numarana sıfırlama kodu gelir"
+    "Yılbaşı Gecesi Turnuvası: 31 Aralık 21.00, herkes aynı anda oynuyor",
+    "Sezon yolu: 1 Ocak’ta başlıyor, 30 basamak, 30 ödül",
+    "Kendi sorunu yaz, onaylanınca herkes oynasın",
+    "7 gün üst üste gelene sürpriz hediye",
+    "Hesabından diğer cihazlarda tek dokunuşla çık"
   ],
   "old": [
+    {
+      "v": "3.4",
+      "n": "Kullanıcı adı ve şifreyle kalıcı hesap"
+    },
     {
       "v": "3.3",
       "n": "İlk üç çark çeviriyor, arkadaş ekleme ana sayfada"

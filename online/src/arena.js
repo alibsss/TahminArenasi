@@ -8,6 +8,9 @@ import { Duello } from "./duello.js";
 import { Kulup } from "./kulup.js";
 import { Ozel } from "./ozel.js";
 import { Giris } from "./giris.js";
+import { Gece } from "./gece.js";
+import { Sezon } from "./sezon.js";
+import { Yedek } from "./yedek.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
 const START_GOLD = 200;
@@ -127,10 +130,11 @@ class Cekirdek extends DurableObject {
   odul(k, ne) {
     return this.ctx.storage.transactionSync(() => {
       this.ensure(k); const r = this.gunRow(k), no = { ...this.me(k), got: [], tekrar: true };
-      let gold = 0;
+      let gold = 0, hediye = null;
       if (ne === "giris") {
         const g = this.gun(k).giris; if (g.al) return no;
         gold = g.gold; this.sql.exec("UPDATE gun SET seri=?, son=? WHERE k=?", g.gun, r.day, k);
+        if (g.gun === LOGIN_GOLD.length) hediye = this.addReward(`giris:${k}:${r.day}`, k, "esya");      // 7. günün sürpriz hediyesi
       } else if (ne === "hep") {
         if (r.hep) return no; if (!r.g.every((x) => x.ok)) return { error: "Önce üç görevi de tamamla." };
         gold = ALL_GOLD; this.sql.exec("UPDATE gun SET hep=1 WHERE k=?", k);
@@ -139,7 +143,7 @@ class Cekirdek extends DurableObject {
         x.al = 1; gold = TASK_GOLD[TASKS.find((t) => t.id === ne).z]; this.sql.exec("UPDATE gun SET g=? WHERE k=?", JSON.stringify(r.g), k);
       }
       this.pay(k, gold);
-      return { ...this.me(k), got: [], odul: gold };
+      return { ...this.me(k), got: [], odul: gold, hediye };
     });
   }
 
@@ -240,6 +244,7 @@ class Cekirdek extends DurableObject {
     const it = ITEMS.find((x) => x.id === item), a = this.ensure(k), own = parse(a.owned);
     if (!it) return { error: "Ürün bulunamadı." };
     if (it.sv) return { error: `Bu çerçeve satılmaz. ${it.sv}. seviyede kazanılır.` };
+    if (it.odul && !own.includes(item)) return { error: `Bu çerçeve satılmaz. ${it.odul}.` };
     if (!it.price || own.includes(item)) return { error: "Bu ürün zaten senin." };
     if (!satista(it, now())) return { error: "Bu ürünün satışı bitti." };
     if (a.gold < it.price) return { error: `Altının yetmiyor. ${it.price - a.gold} altın daha gerekli.` };
@@ -252,7 +257,7 @@ class Cekirdek extends DurableObject {
   }
   equip(k, item) {
     const it = ITEMS.find((x) => x.id === item), a = this.ensure(k);
-    if (!it || it.kind === "tp" || ((it.price || it.sv) && !parse(a.owned).includes(item))) return { error: it?.sv ? `Bu çerçeve ${it.sv}. seviyede açılır.` : "Önce bu ürünü almalısın." };
+    if (!it || it.kind === "tp" || ((it.price || it.sv || it.odul) && !parse(a.owned).includes(item))) return { error: it?.sv ? `Bu çerçeve ${it.sv}. seviyede açılır.` : "Önce bu ürünü almalısın." };
     if (it.kind === "dn") this.dansSec(k, item); else this.sql.exec(`UPDATE acc SET ${it.kind}=?${it.kind === "av" ? ", photo=NULL" : ""} WHERE k=?`, item, k);
     return this.me(k);
   }
@@ -417,7 +422,7 @@ class Cekirdek extends DurableObject {
       this.sql.exec(`UPDATE acc SET gold=gold+?, owned=?, cats=?, ach=?, rewards=?, games=games+?, wins=wins+?, points=points+?, exact=exact+?, earned=earned+?, high=max(high,?), best=max(best,?) WHERE k=?`,
         a.gold - Math.min(START_GOLD, a.gold, b.gold), u("owned"), u("cats"), u("ach"), JSON.stringify([...parse(b.rewards), ...parse(a.rewards)].slice(-60)), a.games, a.wins, a.points, a.exact, a.earned, a.high, a.best, to);
       // Hedefte ücretsiz görünüm varsa satın alınmış olan korunur.
-      const price = (x) => { const i = ITEMS.find((i) => i.id === x); return i?.price || i?.sv || 0; };
+      const price = (x) => { const i = ITEMS.find((i) => i.id === x); return i?.price || i?.sv || (i?.odul ? 1 : 0); };
       for (const c of ["av", "fr", "ef"]) if (!price(b[c]) && price(a[c])) this.sql.exec(`UPDATE acc SET ${c}=? WHERE k=?`, a[c], to);
       this.sql.exec("UPDATE acc SET gold=0, owned='[]', cats='[]', rewards='[]', games=0, wins=0, points=0, exact=0, earned=0, high=0, best=0, streak=0, name='', av=?, fr='fr00', ef='ef00', photo=NULL WHERE k=?", FREE.av[0], from);
       // Seviye puanları toplanır. Günün ödülü iki hesapta ayrı ayrı alınamasın diye daha ilerideki gün kaydı kalır.
@@ -443,4 +448,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek)))))) {}
+export class Arena extends Yedek(Gece(Sezon(Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek))))))))) {}

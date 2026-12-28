@@ -121,6 +121,9 @@ public partial class MainWindow
         new("fr53", "Altın Defne", "★", 0, "frame", Level: 30),
         new("fr54", "Kristal Taht", "★", 0, "frame", Level: 40),
         new("fr55", "Arena Efsanesi", "★", 0, "frame", Level: 50),
+        // Yalnızca kazanılan çerçeveler: alanlarda görünür, satılmaz.
+        new("fr71", "Gece Şampiyonu", "★", 1500, "frame", Special: true),
+        new("fr72", "Kış Yıldızı", "★", 1500, "frame", Special: true),
         new("tp01", "Eğlence Paketi", "🤪", 200, "react"),
         new("tp02", "Ateşli Paket", "🔥", 300, "react"),
         new("tp03", "Hazır Sözler", "💬", 350, "react"),
@@ -310,6 +313,7 @@ public partial class MainWindow
         public string AvatarIcon { get; set; } = "🙂";
         public string? CustomAvatarPath { get; set; }
         public string? Token { get; set; }                 // ortak hesabın kimliği; yalnızca bu bilgisayarda durur
+        public bool SignedOut { get; set; }                // hesap başka cihazdan kapatıldı, yeniden giriş bekleniyor
         public List<SyncOp> Ops { get; set; } = new();      // sunucuya henüz gitmemiş işlemler
         public string? SrvAv { get; set; }
         public string? SrvFr { get; set; }

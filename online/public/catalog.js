@@ -36,6 +36,8 @@ const F = [
 ];
 /** Seviye ödülü çerçeveler: satılmaz, sv seviyesine ulaşınca verilir. */
 const LF = [["fr51", "Bronz Yıldız", 10], ["fr52", "Gümüş Kanat", 20], ["fr53", "Altın Defne", 30], ["fr54", "Kristal Taht", 40], ["fr55", "Arena Efsanesi", 50]];
+/** Yalnızca kazanılan çerçeveler. odul: nasıl kazanıldığı. */
+const OF = [["fr71", "Gece Şampiyonu", "Büyük gece turnuvasını kazanan alır"], ["fr72", "Kış Yıldızı", "Kış Sezonu yolunun son basamağında kazanılır"]];
 const EF = [
   ["ef00", "Efekt Yok", 0, null],
   ["ef01", "Alev", 500, { k: "rise", c: ["#ff4d1f", "#ff9a32", "#ffd34d"], n: 110, size: 9, bg: "#4a1006" }],
@@ -86,6 +88,7 @@ const TP = [["tp01", "Eğlence Paketi", 200], ["tp02", "Ateşli Paket", 300], ["
 export const TITLES = [
   { id: "firtina", n: "FIRTINA", d: "Üst üste 3 maç kazan", c: "#5fd0ff" }, { id: "yenilmez", n: "YENİLMEZ", d: "Üst üste 5 maç kazan", c: "#ff9a4a" }, { id: "efsane", n: "EFSANE", d: "Üst üste 10 maç kazan", c: "#ffca4b" },
   { id: "kahin", n: "KÂHİN", d: "Aynı maçta 3 soruyu tam bil", c: "#c39bff" }, { id: "zihin", n: "ZİHİN OKUYUCU", d: "Aynı maçta 5 soruyu tam bil", c: "#ff8be0" }, { id: "yilbasi", n: "YILBAŞI YILDIZI", d: "Yılbaşı koleksiyonunu tamamla", c: "#8dffb0" },
+  { id: "y2027", n: "2027 ŞAMPİYONU", d: "Yılbaşı Gecesi Turnuvası’nı kazan", c: "#ffd34d" }, { id: "gecesamp", n: "GECE ŞAMPİYONU", d: "Büyük gece turnuvası kazan", c: "#ff9ad0" }, { id: "geceyildiz", n: "GECE YILDIZI", d: "Büyük gece turnuvasında ikinci ya da üçüncü ol", c: "#8fe8ff" },
 ];
 
 export const ITEMS = [
@@ -94,7 +97,7 @@ export const ITEMS = [
   ...EF.map(([id, name, price, , u]) => ({ id, kind: "ef", name, price, ...until(u) })),
   ...TP.map(([id, name, price]) => ({ id, kind: "tp", name, price })),
   ...DN.map(([id, name, price]) => ({ id, kind: "dn", name, price })),
-].sort((a, b) => a.price - b.price).concat(LF.map(([id, name, sv]) => ({ id, kind: "fr", name, price: 0, sv })));
+].sort((a, b) => a.price - b.price).concat(LF.map(([id, name, sv]) => ({ id, kind: "fr", name, price: 0, sv })), OF.map(([id, name, odul]) => ({ id, kind: "fr", name, price: 0, odul })));
 export const FREE = { av: AVATARS.filter((a) => !a.price).map((a) => a.id) };
 
 export const rarity = (p) => (p <= 0 ? ["Ücretsiz", 0] : p <= 250 ? ["Yaygın", 1] : p <= 450 ? ["Alışılmadık", 2] : p <= 700 ? ["Nadir", 3] : p <= 1000 ? ["Destansı", 4] : ["Efsanevi", 5]);

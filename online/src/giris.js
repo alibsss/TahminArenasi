@@ -14,6 +14,8 @@ const esit = (a, b) => { if (a.length !== b.length) return false; let f = 0; for
 const YANLIS = "Kullanıcı adı ya da şifre yanlış.", COK = "Çok fazla deneme yapıldı. 15 dakika sonra yeniden dene.";
 const ISTEK = "Bilgiler doğruysa isteğin oyunun sahibine iletildi. Kod, kayıtlı numarana WhatsApp ya da SMS ile gelecek.";
 
+/** Hesap kimliğini taşıyan tablolar. Yeni tablo eklenince buraya da yazılır; denemesi bunu denetler. */
+export const KIMLIK = ["acc", "pc", "ek", "sev", "gun", "abone", "bild", "move", "lig", "ligodul", "gsoy", "gseri", "paket", "dans", "ozelg", "giris", "sahipk", "gecek", "gecebil", "sezon", "oneri"];
 /** Kullanıcı adı ve şifreyle giriş. Hesabın kendisi acc tablosundadır; burada yalnızca o hesaba açılan kapı durur. */
 export const Giris = (B) => class extends B {
   constructor(ctx, env) {
@@ -21,12 +23,35 @@ export const Giris = (B) => class extends B {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS giris(u TEXT PRIMARY KEY, ad TEXT, k TEXT UNIQUE, tuz TEXT, ozet TEXT, tur INTEGER, tel TEXT, at INTEGER, son INTEGER);
       CREATE TABLE IF NOT EXISTS deneme(a TEXT PRIMARY KEY, n INTEGER, bit INTEGER);
       CREATE TABLE IF NOT EXISTS sifir(u TEXT PRIMARY KEY, at INTEGER, tuz TEXT, ozet TEXT, bit INTEGER, n INTEGER DEFAULT 0);
-      CREATE TABLE IF NOT EXISTS sahipk(id INTEGER PRIMARY KEY, k TEXT);`);
+      CREATE TABLE IF NOT EXISTS sahipk(id INTEGER PRIMARY KEY, k TEXT);
+      CREATE TABLE IF NOT EXISTS tasindi(k TEXT PRIMARY KEY, y TEXT, at INTEGER);`);
   }
   girisK(k) { return this.q("SELECT * FROM giris WHERE k=?", k)[0] ?? null; }
   girisli(k) { return !!this.girisK(k); }
   girisU(ad) { return this.q("SELECT * FROM giris WHERE u=?", adAnahtar(ad))[0] ?? null; }
-  meEk(k, a) { const g = k.includes("|") ? null : this.girisK(k); return { ...super.meEk(k, a), giris: g ? { ad: g.ad, tel: telGizli(g.tel) } : null }; }
+  meEk(k, a) { const g = k.includes("|") ? null : this.girisK(k); return { ...super.meEk(k, a), giris: g ? { ad: g.ad, tel: telGizli(g.tel) } : null, ...(!g && this.yeniK(k) !== k ? { cikti: true } : {}) }; }
+  /** Başka cihazdan kapatılan hesabın bilgisayar oyunu eski kimlikle yeni bir hesap doldurmasın. */
+  pcSync(k, name, ops) { return this.yeniK(k) !== k ? { error: "Bu hesaptan başka bir cihazdan çıkış yapıldı. Hesabım bölümünden yeniden giriş yap.", cikis: true } : super.pcSync(k, name, ops); }
+
+  /* ---------- diğer cihazlardan çıkış ---------- */
+  /** Hesaba yeni kimlik verir. Eski kimliği taşıyan bütün cihazlar hesabın dışında kalır; hesaptaki hiçbir şey değişmez. */
+  kimlikYenile(k) {
+    const y = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    this.ctx.storage.transactionSync(() => {
+      for (const t of KIMLIK) this.sql.exec(`UPDATE ${t} SET k=?||substr(k,?) WHERE k=? OR substr(k,1,?)=?`, y, k.length + 1, k, k.length + 1, k + "|");
+      this.sql.exec("DELETE FROM abone WHERE k=?", y); this.sql.exec("DELETE FROM move WHERE k=?", y);      // eski cihazlara bildirim gitmesin, bekleyen bağlama kodu geçmesin
+      this.sql.exec("DELETE FROM tasindi WHERE at<?", now() - 400 * 24 * SAAT); this.sql.exec("UPDATE tasindi SET y=? WHERE y=?", y, k); this.sql.exec("INSERT OR REPLACE INTO tasindi VALUES(?,?,?)", k, y, now());
+    });
+    return y;
+  }
+  /** Süren maç eski kimlikle başlamışsa kazancı yeni kimliğe yazılır. Yalnızca hesaba ekleme yapan yerlerde kullanılır. */
+  yeniK(k) { const i = k.indexOf("|"), a = i < 0 ? k : k.slice(0, i), y = this.q("SELECT y FROM tasindi WHERE k=?", a)[0]?.y; return y ? y + (i < 0 ? "" : k.slice(i)) : k; }
+  settle(g, rows) {
+    const m = new Map(rows.map((x) => [x.k, this.yeniK(x.k)])), got = super.settle(g, rows.map((x) => ({ ...x, k: m.get(x.k) })));
+    if (got) for (const [e, y] of m) if (e !== y && got[y]) got[e] = got[y]; return got;
+  }
+  addReward(g, k, j) { return super.addReward(g, this.yeniK(k), j); }
+  carkKopya(g, k, j, ek) { return super.carkKopya(g, k && this.yeniK(k), j, ek); }
 
   /* ---------- deneme sınırı ---------- */
   dolu(a, en) { const r = this.q("SELECT * FROM deneme WHERE a=? AND bit>?", a, now())[0]; return !!r && r.n >= en; }
@@ -75,13 +100,15 @@ export const Giris = (B) => class extends B {
       if (this.girisK(e)) return { error: "O hesabın kendi adı ve şifresi var." };
       this.merge(e, k); return this.me(k);
     }
-    if (act === "/sifre" || act === "/tel") {
+    if (act === "/sifre" || act === "/tel" || act === "/cikhepsi") {
       const g = this.girisK(k); if (!g) return { error: "Önce hesabına giriş yap." };
       const tel = act === "/tel" ? telTemiz(b.tel) : null, yeni = String(b.yeni ?? "").slice(0, 200);
       if (act === "/tel" && !tel) return { error: "Telefon numaranı kontrol et. Örnek: 0532 123 45 67" };
       const h = act === "/sifre" ? sifreHata(yeni, g.ad) : ""; if (h) return { error: h };
       const d = await this.dogru(g, g.u, sifre, ip); if (d.error) return { error: d.error === YANLIS ? "Şimdiki şifren yanlış." : d.error };
-      if (tel) { this.sql.exec("UPDATE giris SET tel=? WHERE u=?", tel, g.u); this.sql.exec("DELETE FROM sifir WHERE u=?", g.u); } else await this.sifreYaz(g.u, yeni);
+      if (tel) { this.sql.exec("UPDATE giris SET tel=? WHERE u=?", tel, g.u); this.sql.exec("DELETE FROM sifir WHERE u=?", g.u); } else if (act === "/sifre") await this.sifreYaz(g.u, yeni);
+      // Şifre değişince ya da istenince diğer bütün cihazlar çıkar; bu cihaz yeni kimlikle devam eder.
+      if (!tel && this.girisK(k)) return { token: this.kimlikYenile(k), ad: g.ad };
       return this.me(k);
     }
     if (act === "/unuttum") {
@@ -103,7 +130,7 @@ export const Giris = (B) => class extends B {
       if (!esit(await ozetle(kod, r.tuz, TUR), r.ozet)) return kotu;
       if (!this.q("SELECT 1 FROM sifir WHERE u=? AND ozet=?", u, r.ozet).length) return kotu;      // aynı kod aynı anda iki kez kullanılamaz
       this.sql.exec("DELETE FROM sifir WHERE u=?", u); await this.sifreYaz(u, sifre);
-      const g = this.girisU(ad); return { token: g.k, ad: g.ad, isim: this.row(g.k)?.name || normName(g.ad), yerel: this.yerel(g.k), misafir: null };
+      const g = this.girisU(ad); g.k = this.kimlikYenile(g.k); return { token: g.k, ad: g.ad, isim: this.row(g.k)?.name || normName(g.ad), yerel: this.yerel(g.k), misafir: null };
     }
     return { error: "Bulunamadı." };
   }

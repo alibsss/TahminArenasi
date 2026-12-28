@@ -52,7 +52,7 @@ test("şifre sıfırlama: kod yalnızca kayıtlı numaraya hazırlanır, bir kez
   const sif = (kod, sifre = "yeniSifre1", ip = "5") => a.giris("/sifirla", B, { ad: "Işık", kod, sifre }, ip); assert.ok((await sif("000000")).error, "kod verilmeden sıfırlanmaz");
   let k = (await a.sahipHesap({ act: "kodver", u: "isik" }, D)).kod; assert.equal(k.tel, "905321234567"); assert.match(k.kod, /^\d{6}$/); assert.ok(!JSON.stringify(a.q("SELECT * FROM sifir")).includes(k.kod));
   const kotu = k.kod === "111111" ? "222222" : "111111"; for (let i = 0; i < 5; i++) assert.ok((await sif(kotu)).error); assert.match((await sif(k.kod)).error, /Yeni kod/);
-  k = (await a.sahipHesap({ act: "kodver", u: "isik" }, D)).kod; const r = await Promise.all([sif(k.kod), sif(k.kod)]); assert.equal(r.filter((x) => x.token === A).length, 1);
+  k = (await a.sahipHesap({ act: "kodver", u: "isik" }, D)).kod; const r = await Promise.all([sif(k.kod), sif(k.kod)]); const yk = r.filter((x) => x.token); assert.equal(yk.length, 1); assert.notEqual(yk[0].token, A, "eski cihazların kimliği geçersiz olur"); assert.equal(a.row(A), null);
   assert.ok((await a.giris("/gir", C, { ad: "Işık", sifre: "arena2026" }, "6")).error, "eski şifre geçmez"); assert.ok((await a.giris("/gir", C, { ad: "Işık", sifre: "yeniSifre1" }, "6")).token);
   k = (await a.sahipHesap({ act: "kodver", u: "isik" }, D)).kod; T += 25 * 36e5; assert.ok((await sif(k.kod, "baskaSifre1", "7")).error, "süresi dolan kod geçmez");
 });
@@ -63,6 +63,6 @@ test("sahip kaybolan eski hesabı bulur ve bağlar", async () => {
   assert.ok((await a.sahipHesap({ act: "bagla", u: "isik", pid: a.row(A).pid }, "")).error);
 });
 test("şifre ve numara değiştirmek şimdiki şifreyi ister", async () => {
-  const a = make(); await ac(a, A); assert.match((await a.giris("/sifre", A, { sifre: "yanlis1", yeni: "yeniSifre1" }, "1")).error, /yanlış/); assert.ok((await a.giris("/sifre", A, { sifre: "arena2026", yeni: "yeniSifre1" }, "1")).giris);
-  assert.ok((await a.giris("/tel", A, { sifre: "arena2026", tel: "05551112233" }, "1")).error); assert.equal((await a.giris("/tel", A, { sifre: "yeniSifre1", tel: "05551112233" }, "1")).giris.tel, "0555 *** ** 33"); assert.ok((await a.giris("/sifre", B, { sifre: "x", yeni: "yeniSifre1" }, "1")).error);
+  const a = make(); await ac(a, A); assert.match((await a.giris("/sifre", A, { sifre: "yanlis1", yeni: "yeniSifre1" }, "1")).error, /yanlış/); const Y = (await a.giris("/sifre", A, { sifre: "arena2026", yeni: "yeniSifre1" }, "1")).token; assert.ok(a.girisli(Y) && !a.girisli(A));
+  assert.ok((await a.giris("/tel", Y, { sifre: "arena2026", tel: "05551112233" }, "1")).error); assert.equal((await a.giris("/tel", Y, { sifre: "yeniSifre1", tel: "05551112233" }, "1")).giris.tel, "0555 *** ** 33"); assert.ok((await a.giris("/sifre", B, { sifre: "x", yeni: "yeniSifre1" }, "1")).error);
 });

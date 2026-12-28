@@ -37,6 +37,7 @@ export function girisBolum(X) {
   async function kapi() {
     ciz("load");
     try { const r = await fetch("/api/hesap", { headers: { "x-arena": X.token } }); if (!r.ok) throw 0; eldeki = await r.json(); } catch { return ciz("yok"); }
+    if (eldeki.cikti) { store.set("token", yeniKimlik()); store.set("hesap", null); store.set("cikti", true); try { sessionStorage.setItem("arena_mesaj", "Bu cihazdan çıkış yapıldı. Şifrenle yeniden gir."); } catch {} return location.reload(); }
     if (eldeki.giris) return tamam({ token: X.token, ad: eldeki.giris.ad });
     ciz(store.get("cikti", false) ? "gir" : "ac");
   }
@@ -48,6 +49,8 @@ export function girisBolum(X) {
     if (store.get("token") !== d.token) return hata("Bu tarayıcı bilgi saklamıyor. Gizli sekmeden çıkıp yeniden dene.");
     location.reload();
   }
+  /** Hesaba yeni kimlik verildi: saklanır, sayfa yeniden açılınca bildirim kaydı da yenilenir. */
+  function yenile(d, m) { store.set("pushAt", 0); try { sessionStorage.setItem("arena_mesaj", m); } catch {} tamam(d); }
   async function gonder(f, is) {
     const b = $("[type=submit]", f), t = b.textContent; hata(""); b.disabled = true; b.textContent = "Bekle…";
     try { await is(); } catch (e) { if (b.isConnected) { b.disabled = false; b.textContent = t; } hata(e.message); }
@@ -56,7 +59,7 @@ export function girisBolum(X) {
   function girdi(d) { if (d.misafir) { bekle = d; return ciz("misafir"); } tamam(d); }
 
   /* ---------- profildeki kart ---------- */
-  const kart = (m) => (m?.giris ? `<section class="card stack"><h3>Hesabım</h3><dl class="bill"><div><dt>Kullanıcı adı</dt><dd>${esc(m.giris.ad)}</dd></div><div><dt>Telefon</dt><dd>${esc(m.giris.tel)}</dd></div></dl><p class="mute sm">Uygulamayı silsen ya da telefon değiştirsen de bu ad ve şifrenle girince her şeyin geri gelir.</p><div class="row wrap"><button class="btn" data-do="gsifre">Şifreyi değiştir</button><button class="btn" data-do="gtel">Numarayı değiştir</button><button class="btn" data-do="gcik">Çıkış yap</button></div></section>` : "");
+  const kart = (m) => (m?.giris ? `<section class="card stack"><h3>Hesabım</h3><dl class="bill"><div><dt>Kullanıcı adı</dt><dd>${esc(m.giris.ad)}</dd></div><div><dt>Telefon</dt><dd>${esc(m.giris.tel)}</dd></div></dl><p class="mute sm">Uygulamayı silsen ya da telefon değiştirsen de bu ad ve şifrenle girince her şeyin geri gelir.</p><div class="row wrap"><button class="btn" data-do="gsifre">Şifreyi değiştir</button><button class="btn" data-do="gtel">Numarayı değiştir</button><button class="btn" data-do="ghepsi">Diğer cihazlardan çık</button><button class="btn" data-do="gcik">Çıkış yap</button></div></section>` : "");
   const kutu = (baslik, form, ic, dugme) => { open(`<form class="stack" data-form="${form}"><h3>${baslik}</h3><input type="text" autocomplete="username" value="${esc(store.get("hesap", ""))}" hidden>${sifreAlan("es", "Şimdiki şifren", "current-password")}${ic}${hataYeri}<button class="btn main full" type="submit">${dugme}</button><button class="btn ghost full" type="button" data-do="close">Vazgeç</button></form>`); $("#es").focus(); };
 
   /* ---------- sahibin sayfası ---------- */
@@ -74,17 +77,19 @@ export function girisBolum(X) {
   }
 
   return {
-    kapi, kart, sahipHtml, get acik() { return !store.get("hesap"); }, get yaziliyor() { return !!ekran && [...app.querySelectorAll("input")].some((i) => i.value && i.value !== i.defaultValue); },
+    kapi, kart, sahipHtml, /** Bilgisayar oyununun 1.10 ve önceki sürümleri kimliği kendisi verir ve girişi bilmez; orada kapı açılmaz. */
+    get acik() { return !store.get("hesap") && !(window.chrome?.webview && !window.arenaPC); }, get yaziliyor() { return !!ekran && [...app.querySelectorAll("input")].some((i) => i.value && i.value !== i.defaultValue); },
     /** Sunucu bu kimliğe bağlı ad olup olmadığını söyler; cihazdaki kayıt ona uyar. */
-    denetle(m) { if (m.giris) { if (store.get("hesap") !== m.giris.ad) store.set("hesap", m.giris.ad); } else if (m.giris === null && store.get("hesap")) { store.set("hesap", null); if (!X.code) location.reload(); } },
+    denetle(m) { if (m.giris) { if (store.get("hesap") !== m.giris.ad) store.set("hesap", m.giris.ad); } else if (m.giris === null && store.get("hesap")) { store.set("hesap", null); if (!X.code && this.acik) location.reload(); } },
     pages: {},
     do: {
       goster(b) { const i = $("#" + b.dataset.i), g = i.type === "password"; i.type = g ? "text" : "password"; b.textContent = g ? "Gizle" : "Göster"; b.setAttribute("aria-pressed", g); },
       gsekme: (b) => ciz(b.dataset.e), gyeniden: () => kapi(),
       async gekle(b) { b.disabled = true; try { await cagir("/birlestir", { eski: X.token }, bekle.token); tamam(bekle); } catch (e) { b.disabled = false; hata(e.message); } },
       gekleme() { store.set("onceki", X.token); tamam(bekle); },
-      gsifre: () => kutu("Şifreyi değiştir", "gsifre", sifreAlan("ys", "Yeni şifre", "new-password", "En az 6 karakter."), "Şifreyi değiştir"),
+      gsifre: () => kutu("Şifreyi değiştir", "gsifre", sifreAlan("ys", "Yeni şifre", "new-password", "En az 6 karakter. Şifre değişince diğer telefonlardan ve bilgisayar oyunundan çıkılır."), "Şifreyi değiştir"),
       gtel: () => kutu("Numarayı değiştir", "gtel", telAlan("Sıfırlama kodu artık bu numaraya gelir."), "Numarayı kaydet"),
+      ghepsi: () => kutu("Diğer cihazlardan çık", "ghepsi", '<p class="mute sm">Bu telefon açık kalır. Diğer telefonlar ve bilgisayar oyunu hesabından çıkar; yeniden girmek için şifren gerekir. Altının ve eşyaların aynen kalır.</p>', "Hepsinden çık"),
       gcik: () => X.confirmBox("Çıkış yap", "Hesabın silinmez. Bu telefonda yeniden kullanmak için kullanıcı adın ve şifren gerekir.", "Çıkış yap", async () => {
         try { const s = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription(); if (s) { await X.api("/abone", { sil: s.endpoint }); await s.unsubscribe(); } } catch {}
         store.set("token", store.get("onceki", null) || yeniKimlik()); for (const k of ["onceki", "hesap", "name", "locals", "last", "watch"]) store.set(k, null); store.set("push", false); store.set("cikti", true); location.href = "/";
@@ -98,7 +103,8 @@ export function girisBolum(X) {
       ggir: (f) => gonder(f, async () => { const ad = $("#ga").value, sifre = $("#gs").value; if (!ad.trim() || !sifre) sor("Kullanıcı adını ve şifreni yaz."); girdi(await cagir("/gir", { ad, sifre })); }),
       gunut: (f) => gonder(f, async () => { const ad = $("#ga").value, tel = $("#gt").value; if (!ad.trim()) sor("Kullanıcı adını yaz."); if (!telTemiz(tel)) sor("Telefon numaranı kontrol et. Örnek: 0532 123 45 67"); meta = (await cagir("/unuttum", { ad, tel })).msg + " Kod gelince buraya yaz."; ciz("kod"); }),
       gkod: (f) => gonder(f, async () => { const ad = $("#ga").value, kod = $("#gk").value.replace(/\D/g, ""), sifre = $("#gs").value; if (!ad.trim()) sor("Kullanıcı adını yaz."); if (kod.length !== 6) sor("Kod 6 rakamdan oluşur."); sor(sifreHata(sifre, ad)); girdi(await cagir("/sifirla", { ad, kod, sifre })); }),
-      gsifre: (f) => gonder(f, async () => { const yeni = $("#ys").value; sor(sifreHata(yeni, store.get("hesap", ""))); X.me = await cagir("/sifre", { sifre: $("#es").value, yeni }); X.close(); toast("Şifren değişti."); }),
+      gsifre: (f) => gonder(f, async () => { const yeni = $("#ys").value; sor(sifreHata(yeni, store.get("hesap", ""))); yenile(await cagir("/sifre", { sifre: $("#es").value, yeni }), "Şifren değişti. Diğer cihazlardan çıkıldı."); }),
+      ghepsi: (f) => gonder(f, async () => { yenile(await cagir("/cikhepsi", { sifre: $("#es").value }), "Diğer cihazlardan çıkıldı."); }),
       gtel: (f) => gonder(f, async () => { const tel = $("#gt").value; if (!telTemiz(tel)) sor("Telefon numaranı kontrol et. Örnek: 0532 123 45 67"); X.me = await cagir("/tel", { sifre: $("#es").value, tel }); X.close(); if (X.page === "profil") X.drawPage(); toast("Numaran değişti."); }),
       sara: () => { const v = $("#sq").value.trim(); if (v.length < 2) return toast("En az 2 harf yaz."); X.sahipCall({ ara: v }); },
       sbagla: async (f) => { const v = adTemiz($("#su").value); if (!v) return toast("Üyenin kullanıcı adını yaz."); const { adAnahtar } = await import("/girisKural.js"); $("[type=submit]", f).disabled = true; await X.sahipCall({ act: "bagla", pid: f.dataset.p, u: adAnahtar(v), ara: $("#sq")?.value }); X.close(); },

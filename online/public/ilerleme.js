@@ -75,3 +75,32 @@ export const CARK3 = [
 /** Bitiriş sırasına göre çark: CARKLAR[1] birincinin. Aynı anahtar her çarkta aynı ödüldür. */
 export const CARKLAR = { 1: CARK, 2: CARK2, 3: CARK3 };
 export const carkOdul = (k) => [...CARK, ...CARK2, ...CARK3].find((c) => c.k === k);
+
+/* ---------- büyük gece turnuvası ---------- */
+/** Herkes aynı anda oynar. Süreler ms: soru, sonuç ekranı ve ağ gecikmesi payı. */
+export const GECE_SORU = 20_000, GECE_PAY = 1500, GECE_CEVAP = 9000, GECE_TUR = GECE_SORU + GECE_PAY + GECE_CEVAP, GECE_N = 12, GECE_GOLD = [1000, 500, 250], GECE_KATIL = 100, GECE_EN_AZ = 3;
+export const YILBASI_GECE = { id: "yb2027", ad: "Yılbaşı Gecesi Turnuvası", bas: Date.parse("2026-12-31T21:00:00+03:00"), n: GECE_N };
+/** t anında turnuva nerede: bekle, soru, topla (cevaplar toplanıyor), cevap, bitti. kalan: bu bölümün bitmesine kalan süre. */
+export function geceAn(g, t) {
+  const d = t - g.bas; if (d < 0) return { faz: "bekle", i: -1, kalan: -d };
+  const i = Math.floor(d / GECE_TUR), x = d % GECE_TUR; if (i >= g.n) return { faz: "bitti", i: g.n, kalan: 0 };
+  return x < GECE_SORU ? { faz: "soru", i, kalan: GECE_SORU - x } : x < GECE_SORU + GECE_PAY ? { faz: "topla", i, kalan: GECE_SORU + GECE_PAY - x } : { faz: "cevap", i, kalan: GECE_TUR - x };
+}
+export const geceSon = (g) => g.bas + g.n * GECE_TUR;
+
+/* ---------- sezon yolu ---------- */
+export const YOL_ADIM = 100, YOL_GUNLUK = 40, SEZON_ILK = "2027-01";
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+export const trAy = (t = Date.now()) => trDay(t).slice(0, 7);
+export const sezonAdi = (ay) => (ay === "2027-01" ? "Kış Sezonu" : `${AYLAR[Number(ay.slice(5)) - 1]} Sezonu`);
+/** Sezonun bitişi: ayın son gününün gece yarısı, Türkiye saatiyle. */
+export const sezonSon = (ay) => { const [y, m] = ay.split("-").map(Number); return Date.UTC(y, m, 1) - 3 * 36e5; };
+/** 30 basamağın ödülleri. t: altin, joker, esya ya da cerceve. Son basamak o sezona özeldir. */
+export const yol = (ay) => Array.from({ length: 30 }, (_, i) => {
+  const n = i + 1; if (n === 30) return ay === "2027-01" ? { t: "cerceve", v: "fr72" } : { t: "altin", v: 1000 };
+  if (n % 10 === 0) return { t: "esya" }; if (n % 5 === 0) return { t: "altin", v: 100 + n * 6 };
+  return n % 3 === 0 ? { t: "joker", v: ["ipucu", "x2", "guclu", "casus", "soru"][Math.floor(n / 3) % 5] } : { t: "altin", v: 20 + n * 2 };
+});
+
+/* ---------- oyuncu soruları ---------- */
+export const ONERI_BEKLE = 5, ONERI_GOLD = 75;

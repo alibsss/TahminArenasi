@@ -51,10 +51,12 @@ public partial class MainWindow
     sealed class Rejected { public string Id { get; set; } = ""; public string Error { get; set; } = ""; }
     sealed class Account
     {
-        public string? Error { get; set; } public string? Token { get; set; } public string? Code { get; set; }
+        public string? Error { get; set; } public string? Token { get; set; } public string? Code { get; set; } public bool Cikis { get; set; } public string? Ad { get; set; } public LoginInfo? Giris { get; set; } public GuestInfo? Misafir { get; set; }
         public string Pid { get; set; } = ""; public int Gold { get; set; } public string Av { get; set; } = ""; public string Fr { get; set; } = ""; public string Ef { get; set; } = ""; public string? Photo { get; set; } public string? Un { get; set; } public int Sv { get; set; } public LevelInfo? Puan { get; set; } public WeekInfo? Lig { get; set; } public QuizInfo? Gunluk { get; set; } public Daily? Gun { get; set; } public int Odul { get; set; }
         public List<string> Rewards { get; set; } = new(); public List<string> Owned { get; set; } = new(); public List<string> Ach { get; set; } = new(); public List<Rejected> No { get; set; } = new();
     }
+    sealed class LoginInfo { public string Ad { get; set; } = ""; public string Tel { get; set; } = ""; }
+    sealed class GuestInfo { public int Gold { get; set; } public int Games { get; set; } }
     sealed class WeekInfo { public int P { get; set; } }
     sealed class QuizInfo { public int I { get; set; } public bool Bitti { get; set; } public int P { get; set; } }
     sealed class LevelInfo { public int L { get; set; } public int Cur { get; set; } public int Need { get; set; } }
@@ -69,7 +71,7 @@ public partial class MainWindow
     sealed class RoomList { public List<OpenRoom> Rooms { get; set; } = new(); }
     sealed class Friend { public string Pid { get; set; } = ""; public int Sv { get; set; } public string Name { get; set; } = ""; public string? Un { get; set; } public string Av { get; set; } = "av07"; public string Fr { get; set; } = "fr00"; public bool On { get; set; } public string? Room { get; set; } }
     sealed class FriendList { public string? Error { get; set; } public string? Msg { get; set; } public string Code { get; set; } = ""; public List<Friend> List { get; set; } = new(); public List<Friend> Gelen { get; set; } = new(); public List<Friend> Davet { get; set; } = new(); }
-    static readonly Dictionary<string, (string Name, string Color)> Titles = new() { ["firtina"] = ("FIRTINA", "#5FD0FF"), ["yenilmez"] = ("YENİLMEZ", "#FF9A4A"), ["efsane"] = ("EFSANE", "#FFCA4B"), ["kahin"] = ("KÂHİN", "#C39BFF"), ["zihin"] = ("ZİHİN OKUYUCU", "#FF8BE0"), ["yilbasi"] = ("YILBAŞI YILDIZI", "#8DFFB0") };
+    static readonly Dictionary<string, (string Name, string Color)> Titles = new() { ["firtina"] = ("FIRTINA", "#5FD0FF"), ["yenilmez"] = ("YENİLMEZ", "#FF9A4A"), ["efsane"] = ("EFSANE", "#FFCA4B"), ["kahin"] = ("KÂHİN", "#C39BFF"), ["zihin"] = ("ZİHİN OKUYUCU", "#FF8BE0"), ["yilbasi"] = ("YILBAŞI YILDIZI", "#8DFFB0"), ["y2027"] = ("2027 ŞAMPİYONU", "#FFD34D"), ["gecesamp"] = ("GECE ŞAMPİYONU", "#FF9AD0"), ["geceyildiz"] = ("GECE YILDIZI", "#8FE8FF") };
     TextBlock? TitleText(string? id, double size = 12) => id != null && Titles.TryGetValue(id, out var t) ? MText(t.Name, size, t.Color, true) : null;
     static Task<FriendList> Friends(string token, object body) => Call<FriendList>("api/hesap/arkadas", token, body);
     sealed class RoomInfo { public bool Ok { get; set; } public string? Code { get; set; } public string? Error { get; set; } }
@@ -115,8 +117,12 @@ public partial class MainWindow
             {
                 var sent = p.Ops.Take(200).ToList(); var token = p.Token;
                 a = await Call<Account>("api/hesap/esitle", token, new { name, ops = sent });
-                if (a.Error != null) { serverUp = true; return false; }
                 if (token != p.Token) return false;                       // bu arada başka hesaba bağlandı
+                if (a.Error != null)
+                {
+                    serverUp = true; if (a.Cikis && !p.SignedOut) { p.SignedOut = true; SaveProfiles(); Toast(a.Error); RefreshView(); }
+                    return false;
+                }
                 foreach (var no in a.No) rejected.Add((FindItem(sent.FirstOrDefault(o => o.Id == no.Id)?.Item)?.Name is { } n ? n + ": " : "") + no.Error);
                 p.Ops.RemoveAll(sent.Contains);
             } while (p.Ops.Count > 0);
@@ -182,41 +188,80 @@ public partial class MainWindow
         var s = new StackPanel { Margin = new Thickness(26, 20, 26, 24) }; w.Content = s;
         var head = new StackPanel { Orientation = Orientation.Horizontal }; head.Children.Add(Portrait(EnsureProfile(name), 104));
         var t = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; t.Children.Add(Head(name, 26)); t.Children.Add(MText(Gold(GoldOf(name)), 16, "#FFDD85", true, 2)); if (TitleText(EnsureProfile(name).Title, 14) is { } tt) t.Children.Add(tt); head.Children.Add(t); s.Children.Add(head); if (LevelBar(name) is { } bar) s.Children.Add(bar);
-        var note = MText(IsLinked(name) ? "Bu oyuncunun altını ve eşyaları ortak hesapta. Çok oyunculu odalarda da aynıları kullanılır." : "Bu oyuncu şu an yalnızca bu bilgisayarda. Çok oyunculuya ilk girişte ortak hesabı kendiliğinden açılır.", 14, "#D6DEF6", false, 12); s.Children.Add(note);
+        var p0 = EnsureProfile(name); var login = accounts.TryGetValue(name, out var known) ? known.Giris : null;
+        s.Children.Add(MText(p0.SignedOut ? "Bu hesaptan başka bir cihazdan çıkış yapıldı. Aşağıdan yeniden giriş yap; buradaki bekleyen işlemler o zaman eklenir."
+            : login != null ? $"Kullanıcı adın: {login.Ad}   Telefon: {login.Tel}\nAynı ad ve şifreyle telefondan da girebilirsin. Şifre ve numara, telefondaki Profil sayfasından değişir."
+            : "Kullanıcı adı ve şifre belirle. Bilgisayar değişse ya da oyun silinse de altının ve eşyaların geri gelir.", 14, p0.SignedOut ? "#FFD08A" : "#D6DEF6", false, 12));
 
-        s.Children.Add(MText("Telefondaki hesabı bağla", 17, "#FFFFFF", true, 20));
-        s.Children.Add(MText("Telefonda Profil sayfasından Kod oluştur düğmesine bas, çıkan 8 harfli kodu buraya yaz. İki taraftaki altın ve eşyalar tek hesapta birleşir.", 13, "#C6D2F2", false, 3));
-        var row = new DockPanel { Margin = new Thickness(0, 10, 0, 0) }; s.Children.Add(row);
-        var bind = MarketButton("Bağla", "on", "Hesabı bağla"); bind.MinWidth = 110; bind.MinHeight = 46; bind.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(bind, Dock.Right); row.Children.Add(bind);
-        var code = CodeBox(8, 22, "Taşıma kodu"); row.Children.Add(code);
-        s.Children.Add(MText("Ya da bu hesabı telefona taşı", 17, "#FFFFFF", true, 20));
-        var make = MarketButton("Telefon için kod oluştur", "plain"); make.MinHeight = 44; make.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(make);
-        var state = MText("", 14, "#7DF0DC", true, 14); s.Children.Add(state);
+        s.Children.Add(MText(login != null && !p0.SignedOut ? "Başka bir hesaba geç" : "Hesabına gir ya da yeni hesap aç", 17, "#FFFFFF", true, 16));
+        var user = Line("Kullanıcı adı", 16); var pass = new PasswordBox { MaxLength = 72, Height = 42, FontSize = 17, Padding = new Thickness(10, 6, 10, 6), VerticalContentAlignment = VerticalAlignment.Center, Background = BrushFrom("#0B1230"), Foreground = System.Windows.Media.Brushes.White, CaretBrush = System.Windows.Media.Brushes.White, BorderBrush = BrushFrom("#5B6AA0") };
+        System.Windows.Automation.AutomationProperties.SetName(pass, "Şifre"); s.Children.Add(MText("Şifre, en az 6 karakter", 13, "#C6D2F2", false, 8)); s.Children.Add(pass);
+        var tel = Line("Telefon numarası, yalnızca yeni hesap açarken", 20, "Telefon numarası");
+        TextBox Line(string label, int max, string? id = null)
+        {
+            s.Children.Add(MText(label, 13, "#C6D2F2", false, 8));
+            var b = new TextBox { MaxLength = max, Height = 42, FontSize = 17, Padding = new Thickness(10, 6, 10, 6), VerticalContentAlignment = VerticalAlignment.Center, Background = BrushFrom("#0B1230"), Foreground = System.Windows.Media.Brushes.White, CaretBrush = System.Windows.Media.Brushes.White, BorderBrush = BrushFrom("#5B6AA0") };
+            System.Windows.Automation.AutomationProperties.SetName(b, id ?? label); s.Children.Add(b); return b;
+        }
+        var two = new Grid { Margin = new Thickness(0, 12, 0, 0) }; two.ColumnDefinitions.Add(new ColumnDefinition()); two.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) }); two.ColumnDefinitions.Add(new ColumnDefinition()); s.Children.Add(two);
+        var enter = MarketButton("Giriş yap", "on"); enter.MinHeight = 46; two.Children.Add(enter); var open = MarketButton("Yeni hesap aç", "plain"); open.MinHeight = 46; Grid.SetColumn(open, 2); two.Children.Add(open);
+
+        s.Children.Add(MText("Ya da telefondaki kodla bağla", 15, "#FFFFFF", true, 16));
+        var row = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; s.Children.Add(row);
+        var bind = MarketButton("Bağla", "plain", "Hesabı bağla"); bind.MinWidth = 110; bind.MinHeight = 44; bind.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(bind, Dock.Right); row.Children.Add(bind);
+        var code = CodeBox(8, 20, "Taşıma kodu"); row.Children.Add(code);
+        var state = MText("", 14, "#7DF0DC", true, 12); s.Children.Add(state);
+        void Lock(bool on) => bind.IsEnabled = enter.IsEnabled = open.IsEnabled = !on;
         async Task<bool> Ready()
         {
-            state.Text = "Sunucuya bağlanılıyor…"; bind.IsEnabled = make.IsEnabled = false; Link(name);
+            state.Text = "Sunucuya bağlanılıyor…"; if (EnsureProfile(name).SignedOut) return true; Link(name);
             for (int i = 0; i < 40 && syncing.Contains(NormalizePlayerName(name)); i++) await Task.Delay(150);
-            bool ok = await Sync(name); if (!ok) state.Text = "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."; return ok;
+            bool ok = await Sync(name) || EnsureProfile(name).SignedOut; if (!ok) state.Text = "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."; return ok;
         }
-        bind.Click += async (_, _) =>
+        bool Taken(string token) { if (!profiles.Any(x => x.Value != EnsureProfile(name) && x.Value.Token == token)) return false; state.Text = "Bu hesap bu bilgisayarda başka bir oyuncuya bağlı."; return true; }
+        async Task Use(string token, string done)
+        {
+            var p = EnsureProfile(name); p.Token = token; p.SignedOut = false; p.SrvAv = p.SrvFr = p.SrvEf = null; SaveProfiles();
+            state.Text = await Sync(name) ? $"{done} Bakiyen {Gold(GoldOf(name))}." : "Hesap bağlandı, son durum birazdan alınacak.";
+        }
+        async void Try(Func<Task> work)
+        {
+            Lock(true);
+            try { await work(); }
+            catch (Exception ex) when (NetFail(ex)) { state.Text = "Sunucuya ulaşılamadı. Biraz sonra yeniden dene."; }
+            finally { Lock(false); }
+        }
+        enter.Click += (_, _) => Try(async () =>
+        {
+            if (user.Text.Trim().Length == 0 || pass.Password.Length == 0) { state.Text = "Kullanıcı adını ve şifreni yaz."; return; }
+            if (!await Ready()) return; var old = EnsureProfile(name).Token!; bool dead = EnsureProfile(name).SignedOut;
+            var a = await Call<Account>("api/giris/gir", old, new { ad = user.Text, sifre = pass.Password });
+            if (a.Token == null) { state.Text = a.Error ?? "Giriş yapılamadı."; return; }
+            if (Taken(a.Token)) return;
+            if (a.Misafir is { } m && !dead)
+            {
+                // Buradaki altın ve eşya kaybolmasın: eklenmeden hesap değiştirilmez.
+                if (!Dialog($"{name} oyuncusunun bu bilgisayarda {Gold(m.Gold)} altını ve kendi eşyaları var. Hepsi {a.Ad} hesabına eklenecek ve geri ayrılamaz.", "Hesaba ekle", "Ekle ve gir")) { state.Text = "Vazgeçildi, bir şey değişmedi."; return; }
+                var r = await Call<Account>("api/giris/birlestir", a.Token, new { eski = old }); if (r.Error != null) { state.Text = r.Error; return; }
+            }
+            pass.Clear(); await Use(a.Token, "Giriş yapıldı.");
+        });
+        open.Click += (_, _) => Try(async () =>
+        {
+            if (EnsureProfile(name).SignedOut) { state.Text = "Önce kapatılan hesabına giriş yap."; return; }
+            if (user.Text.Trim().Length == 0 || pass.Password.Length == 0 || tel.Text.Trim().Length == 0) { state.Text = "Kullanıcı adı, şifre ve telefon numarası yaz."; return; }
+            if (!await Ready()) return;
+            var a = await Call<Account>("api/giris/ac", EnsureProfile(name).Token, new { ad = user.Text, sifre = pass.Password, tel = tel.Text });
+            if (a.Token == null) { state.Text = a.Error ?? "Hesap açılamadı."; return; }
+            pass.Clear(); await Use(a.Token, $"Hesabın hazır: {a.Ad}.");
+        });
+        bind.Click += (_, _) => Try(async () =>
         {
             if (code.Text.Length != 8) { state.Text = "Kod 8 harf ve rakamdan oluşur."; return; }
-            try
-            {
-                if (!await Ready()) return; var p = EnsureProfile(name); var a = await Call<Account>("api/hesap/getir", p.Token, new { code = code.Text });
-                if (a.Token == null) { state.Text = a.Error ?? "Kod kabul edilmedi."; return; }
-                if (profiles.Any(x => x.Value != p && x.Value.Token == a.Token)) { state.Text = "Bu hesap bu bilgisayarda başka bir oyuncuya bağlı."; return; }
-                p.Token = a.Token; p.SrvAv = p.SrvFr = p.SrvEf = null; SaveProfiles(); await Sync(name); state.Text = $"Hesaplar birleşti. Yeni bakiyen {Gold(GoldOf(name))}.";
-            }
-            catch (Exception ex) when (NetFail(ex)) { state.Text = "Sunucuya ulaşılamadı. Biraz sonra yeniden dene."; }
-            finally { bind.IsEnabled = make.IsEnabled = true; }
-        };
-        make.Click += async (_, _) =>
-        {
-            try { if (!await Ready()) return; var a = await Call<Account>("api/hesap/tasi", EnsureProfile(name).Token, new { }); state.Text = a.Code == null ? a.Error ?? "Kod oluşturulamadı." : $"Kodun: {a.Code}\nTelefonda Profil, Kod gir yolunu izle. 15 dakika geçerli, kimseyle paylaşma."; }
-            catch (Exception ex) when (NetFail(ex)) { state.Text = "Sunucuya ulaşılamadı. Biraz sonra yeniden dene."; }
-            finally { bind.IsEnabled = make.IsEnabled = true; }
-        };
+            if (!await Ready()) return; var a = await Call<Account>("api/hesap/getir", EnsureProfile(name).Token, new { code = code.Text });
+            if (a.Token == null) { state.Text = a.Error ?? "Kod kabul edilmedi."; return; }
+            if (!Taken(a.Token)) await Use(a.Token, "Hesaplar birleşti.");
+        });
         var edit = MarketButton("Fotoğraf ve görünümü düzenle", "plain"); edit.MinHeight = 44; edit.Margin = new Thickness(0, 14, 0, 0); edit.Click += (_, _) => { w.Close(); ShowPlayerProfile(name); }; s.Children.Add(edit);
         var close = MarketButton("Kapat", "plain"); close.IsCancel = true; close.MinHeight = 44; close.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(close);
         w.ShowDialog(); RefreshView();
