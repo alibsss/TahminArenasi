@@ -65,7 +65,7 @@ export function roomTitle(name, code) {
 export function newRoom(code, hostToken) {
   return {
     code, host: hostToken, phase: "lobby", seq: 1,
-    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true, karisik: false, sesli: false },
+    settings: { mode: "klasik", rounds: 10, timer: 30, order: "sira", cats: [], final2x: true, points: [...RANK], lives: MAX_LIVES, hidden: false, resim: true, karisik: false, sesli: false, konus: false },
     hostName: "", players: [], used: [], custom: [], paket: null, ses: null, wheelHist: [], game: null,
   };
 }
@@ -166,6 +166,7 @@ export function setSettings(r, tok, patch, categories) {
   if (typeof patch.hidden === "boolean") s.hidden = patch.hidden;
   if (typeof patch.resim === "boolean") s.resim = patch.resim;
   if (typeof patch.sesli === "boolean") s.sesli = patch.sesli;
+  if (typeof patch.konus === "boolean") s.konus = patch.konus;
   if (typeof patch.karisik === "boolean") s.karisik = patch.karisik;
   if ([1, 2, 3, 5].includes(patch.lives)) s.lives = patch.lives;
   if (Array.isArray(patch.cats)) s.cats = categories.filter((c) => patch.cats.includes(c));

@@ -11,6 +11,7 @@ const CATS = [...new Set(BANK.filter((q) => !q.img && !q.ses).map((q) => q.c))].
 const ABC = "ABCDEFGHJKLMNPRSTUVYZ";                  // karışan harfler (I, O, Q, W, X) yok
 const ROOM_TTL = 6 * 60 * 60 * 1000;                 // 6 saat boş kalan oda silinir
 const GRACE = 1200;                                  // ağ gecikmesi payı
+const KONUS_EN = 8;                                  // sesli sohbette en çok kişi: her telefon diğerlerine ayrı ayrı bağlanır
 const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
 
 const accKey = (tok, local) => (local ? `${tok}|${local}` : tok);
@@ -195,6 +196,23 @@ export class Room extends DurableObject {
     this.listed = key;
     this.ctx.waitUntil(this.arena.listRoom(r.code, info).catch(() => { this.listed = null; }));
   }
+  /** Sesli sohbette olanlar. Sunucu sesi taşımaz, yalnızca konuşanları birbirine tanıtır. */
+  konusanlar(except) { return this.ctx.getWebSockets().filter((w) => w !== except && w.readyState === WebSocket.OPEN && w.deserializeAttachment()?.v); }
+  konusYay(except) {
+    const l = this.r?.settings.konus ? this.konusanlar(except).map((w) => { const a = w.deserializeAttachment(); return { s: a.v, id: this.r.players.find((p) => p.owner === a.t && !p.local)?.id ?? null, k: a.k ? 1 : 0 }; }) : [];
+    for (const w of this.ctx.getWebSockets()) { const a = w !== except && w.deserializeAttachment(); if (a?.t && !a.tv) this.send(w, { t: "konus", l, ben: l.some((x) => x.s === a.v) ? a.v : null }); }
+  }
+  konusMesaj(ws, m) {
+    const a = ws.deserializeAttachment(); if (!this.r.settings.konus) return;
+    if (m.t === "konus") {
+      if (m.on && !a.v && this.konusanlar().length >= KONUS_EN) return this.send(ws, { t: "err", m: `Sesli sohbette en çok ${KONUS_EN} kişi olabilir.` });
+      ws.serializeAttachment({ ...a, v: m.on ? a.v || crypto.randomUUID().slice(0, 12) : undefined, k: m.on && m.k ? 1 : 0 }); return this.konusYay();
+    }
+    // Tanıştırma mesajı yalnızca ikisi de sesteyken ve sınırlı sayıda iletilir.
+    const to = this.konusanlar().find((w) => w !== ws && w.deserializeAttachment().v === m.to), dk = Math.floor(Date.now() / 60_000); if (!a.v || !to || !m.d || typeof m.d !== "object") return;
+    this.rtc ??= new Map(); const n = this.rtc.get(a.v); if (n?.dk === dk && n.n >= 600) return; this.rtc.set(a.v, { dk, n: n?.dk === dk ? n.n + 1 : 1 }); if (this.rtc.size > 200) this.rtc.clear();
+    this.send(to, { t: "rtc", from: a.v, d: { s: m.d.s, c: m.d.c } });
+  }
   broadcast(except) {
     if (!this.r) return;
     this.list(this.online(except));
@@ -267,7 +285,7 @@ export class Room extends DurableObject {
     if (m.t === "hello") {
       if (!TOKEN.test(m.token ?? "")) return ws.close(4001, "Geçersiz");
       ws.serializeAttachment({ t: m.token, tv: m.tv ? 1 : 0 });
-      this.kupaTazele();
+      this.kupaTazele(); if (this.r.settings.konus) { this.broadcast(); return this.konusYay(); }
       return this.broadcast();
     }
     const tok = ws.deserializeAttachment()?.t;
@@ -278,6 +296,7 @@ export class Room extends DurableObject {
       await this.save(); return this.broadcast();
     }
     if (ws.deserializeAttachment().tv) return;                                   // televizyon yalnızca gösterir
+    if (m.t === "konus" || m.t === "rtc") return this.konusMesaj(ws, m);
     if (m.t === "tepki") {
       // Tepkiler kaydedilmez, yalnızca odadakilere iletilir. Paket sahibi olmayan gönderemez; 3 saniyede bir.
       const x = Object.hasOwn(REACTIONS, m.k) ? REACTIONS[m.k] : null, p = r.players.find((p) => p.owner === tok && !p.local), at = Date.now(); this.tepki ??= new Map();
@@ -299,7 +318,11 @@ export class Room extends DurableObject {
         case "paket": await this.paketSec(tok, m.id); break;
         case "custom": E.setCustom(r, tok, m.list); break;
         case "remove": E.removePlayer(r, tok, m.id, now, by); break;
-        case "settings": E.setSettings(r, tok, m.s ?? {}, this.cats()); break;
+        case "settings": {
+          const once = r.settings.konus; E.setSettings(r, tok, m.s ?? {}, this.cats());
+          if (once && !r.settings.konus) for (const w of this.konusanlar()) w.serializeAttachment({ ...w.deserializeAttachment(), v: undefined, k: 0 });
+          break;
+        }
         case "start": await this.start(tok, m.seen, now); break;
         case "ayril": if (m.qid !== cur || !E.ayrildi(r, tok, now, by)) return; break;
         case "guess": E.guess(r, tok, m.id, m.v, now, by); break;
@@ -333,8 +356,9 @@ export class Room extends DurableObject {
     await this.save();
     this.broadcast();
   }
-  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch {} this.kupaTazele(ws); this.broadcast(ws); }
-  webSocketError(ws) { this.kupaTazele(ws); this.broadcast(ws); }
+  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch {} this.koptu(ws); }
+  webSocketError(ws) { this.koptu(ws); }
+  koptu(ws) { this.kupaTazele(ws); this.broadcast(ws); if (ws.deserializeAttachment()?.v) this.konusYay(ws); }
 }
 
 /** Eski sürümde açılmış odaları yeni alanlarla tamamlar; yarım kalmış eski maç beklemeye döner. */

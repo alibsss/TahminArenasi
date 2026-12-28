@@ -21,10 +21,10 @@ export const Gece = (B) => class extends B {
     for (const g of this.q("SELECT * FROM gece WHERE st=0")) if (t >= geceSon(g)) this.ctx.storage.transactionSync(() => {
       const l = this.geceSira(g.id), odul = l.length >= GECE_EN_AZ;
       l.forEach((r, i) => {
-        const gold = (odul ? GECE_GOLD[i] ?? 0 : 0) + (Object.keys(JSON.parse(r.c)).length * 2 >= g.n ? GECE_KATIL : 0);
+        const gold = (odul && r.p ? GECE_GOLD[i] ?? 0 : 0) + (Object.keys(JSON.parse(r.c)).length * 2 >= g.n ? GECE_KATIL : 0);
         this.sql.exec("UPDATE gecek SET s=?, gold=? WHERE id=? AND k=?", i + 1, gold, g.id, r.k); if (gold) this.pay(r.k, gold);
-        if (odul && i < 3) this.grant(r.k, [i ? "geceyildiz" : g.id === YILBASI_GECE.id ? "y2027" : "gecesamp"]);
-        if (odul && !i) { const own = JSON.parse(this.row(r.k).owned); if (!own.includes("fr71")) this.sql.exec("UPDATE acc SET owned=? WHERE k=?", JSON.stringify([...own, "fr71"]), r.k); }
+        if (odul && r.p && i < 3) this.grant(r.k, [i ? "geceyildiz" : g.id === YILBASI_GECE.id ? "y2027" : "gecesamp"]);
+        if (odul && r.p && !i) { const own = JSON.parse(this.row(r.k).owned); if (!own.includes("fr71")) this.sql.exec("UPDATE acc SET owned=? WHERE k=?", JSON.stringify([...own, "fr71"]), r.k); }
       });
       this.sql.exec("UPDATE gece SET st=1 WHERE id=?", g.id); this.sql.exec("DELETE FROM gecebil WHERE id=?", g.id);
     });

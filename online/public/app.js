@@ -15,6 +15,7 @@ import { kartPaylas } from "/kart.js";
 import { girisBolum } from "/giris.js";
 import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
+import { konusBolum } from "/konus.js";
 
 const VERSION = "3.5.0";
 
@@ -113,13 +114,15 @@ function connect() {
   if (!code || gone) return;
   const old = ws; ws = null; old?.close();
   const sock = ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/rooms/${code}/ws`);
-  sock.onopen = () => { if (sock !== ws) return; lastSeen = Date.now(); sentCustom = false; sock.send(JSON.stringify({ t: "hello", token })); };
+  sock.onopen = () => { if (sock !== ws) return; lastSeen = Date.now(); sentCustom = false; sock.send(JSON.stringify({ t: "hello", token })); BOLUM.konus.yeniden(); };
   sock.onmessage = (e) => {
     if (sock !== ws) return;
     lastSeen = Date.now();
     if (e.data === "pong") return;
     const m = JSON.parse(e.data);
     if (m.t === "tepki") return showReact(m);
+    if (m.t === "konus") return BOLUM.konus.durum(m);
+    if (m.t === "rtc") return BOLUM.konus.gelen(m);
     if (m.t === "err") { pending = null; toast(m.m); return S && render(); }
     if (m.t === "state") { tries = 0; $("#net").hidden = true; onState(m.s); }
   };
@@ -151,7 +154,7 @@ function enter(c) {
   app.className = ""; screen = "load"; app.innerHTML = `<p class="center mute" style="margin:auto">Odaya bağlanıyor…</p>`;
   connect();
 }
-function leaveLocal() { BOLUM.paket.ayril(); const w = ws; code = null; S = null; ws = null; stopFx(); w?.close(); clearTimeout(retryT); $("#net").hidden = true; history.replaceState(null, "", "/"); keepAwake(false); home(); }
+function leaveLocal() { BOLUM.konus.cik(); BOLUM.paket.ayril(); const w = ws; code = null; S = null; ws = null; stopFx(); w?.close(); clearTimeout(retryT); $("#net").hidden = true; history.replaceState(null, "", "/"); keepAwake(false); home(); }
 
 /* ---------- durum ---------- */
 let geldi = 0, autoJoin = false, watching = false, handed = null, prev = {}, pending = null, screen = "";
@@ -176,7 +179,7 @@ function onState(s) {
   prev = { phase: s.phase, qid: g?.qid, mine, koy: !!g?.blof?.sec, notice: g?.notice?.n, settled: g?.settled };
   keepAwake(s.phase !== "lobby");
   if (code) store.set("last", { code, title: s.title, at: Date.now() });
-  render(); BOLUM.paket.durum(s);
+  render(); BOLUM.konus.oda(); BOLUM.paket.durum(s);
 }
 const pl = (id) => S.players.find((p) => p.id === id);
 const me = () => S.players.find((p) => p.mine && !p.local);
@@ -254,7 +257,7 @@ setInterval(loadRooms, 5000);
 /* ---------- sayfalar: market, profil, liderlik, ayarlar, güncelleme ---------- */
 const pageHead = (t, extra = "") => `<header class="row between"><div class="row"><button class="icon" data-do="back" aria-label="Geri dön">${I.back}</button><h2 class="ptitle">${t}</h2></div>${extra}</header>`;
 function openPage(n) { ust = page && PAGES[page]?.ust && page !== n ? page : null; page = n; screen = ""; tab = { market: "vi", liderlik: "gold" }[n] ?? ""; if (n === "guncelle" && !code) history.replaceState(null, "", "/guncelle"); drawPage(); if (n === "market" || n === "profil") loadMe(); if (n === "liderlik") loadBoard(); if (n === "arkadas") friendsCall({}); if (n === "guncelle") checkUpdate(true); if (n === "ayarlar") loadBild(); PAGES[n]?.open?.(); }
-function closePage() { if (ust) return openPage(ust); page = null; screen = ""; local = ""; if (S) { if (S.host && S.phase === "lobby" && !sentCustom) { sentCustom = true; send({ t: "custom", list: store.get("own", []) }); } render(); } else if (code) connect(); else home(); }
+function closePage() { if (ust) return openPage(ust); page = null; screen = ""; local = ""; if (S) { if (S.host && S.phase === "lobby" && !sentCustom) { sentCustom = true; send({ t: "custom", list: store.get("own", []) }); } render(); BOLUM.konus.ciz(); } else if (code) connect(); else home(); }
 let tab = "", BOARD = null, upd = { state: "", info: null };
 function drawPage() {
   const y = scrollY, same = screen === "page:" + page; screen = "page:" + page; app.className = "wide"; stopFx();
@@ -620,6 +623,7 @@ function lobby() {
     ${BOLUM.paket.oda()}
     ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Sesli sorular</label>${seg("sesli", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.sesli ? "Kısa maçta 2, uzun maçta dört sorudan biri dinlenerek cevaplanır. Telefonun sesini aç." : "Kaç kez çaldı, kaç saniye sürdü gibi sesli sorular gelmez."}</p></div><div class="set"><label class="lbl">Resimli sorular</label>${seg("resim", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.resim ? "5 soruluk maçın tamamı, daha uzunların yarısı resimli olur." : "Yalnızca yazılı sorular gelir."}</p></div>`}
     <div class="set"><label class="lbl">Oda</label>${seg("hidden", [[false, "Ana sayfada görünsün"], [true, "Gizli"]])}</div>
+    <div class="set"><label class="lbl">Sesli sohbet</label>${seg("konus", [[true, "Açık"], [false, "Kapalı"]])}<p class="mute sm" style="margin-top:9px">${s.konus ? (s.hidden ? "İsteyen oyuncu “Sese katıl” düğmesiyle konuşur." : "Oda ana sayfada görünüyor, tanımadığın kişiler de girebilir. Arkadaş arasında konuşmak için odayı gizle.") : "Açarsan oyuncular oynarken birbirini duyabilir."}</p></div>
     ${S.paket && !s.karisik ? "" : `<div class="set"><label class="lbl">Kategoriler</label><div class="seg"><button data-do="cat" data-c="" aria-pressed="${!s.cats.length}" ${h ? "" : "disabled"}>Hepsi</button>${CATS.map((c) => `<button data-do="cat" data-c="${esc(c)}" aria-pressed="${s.cats.includes(c)}" ${h ? "" : "disabled"}>${esc(c)}</button>`).join("")}</div></div>`}`);
   put("#foot", foot(h ? `<button class="btn main full" data-do="start" ${n < 2 || (s.mode === "kupa" && n !== 4 && n !== 8) ? "disabled" : ""}>${n < 2 ? "En az 2 oyuncu gerekli" : s.mode === "kupa" && n !== 4 && n !== 8 ? `Turnuva için ${n < 4 ? 4 - n : 8 - n} oyuncu daha` : "Oyunu başlat"}</button>` : `<p class="center mute">Kurucunun oyunu başlatması bekleniyor.</p>`));
 }
@@ -926,10 +930,10 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
 /* ---------- ayrı dosyalardaki bölümler ---------- */
 const X = {
   $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, yeniSayfa() { drawPage.temiz = true; drawPage(); }, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, grid, runFx, setFx, stopFx, paintEf, efNote,
-  sahipCall: (b) => BOLUM.lig.sahipCall(b), sahipHesap: (l) => BOLUM.giris.sahipHtml(l.hesap) + BOLUM.gece.sahipHtml(l.gece) + BOLUM.sezon.sahipHtml(l.oneri), get meAt() { return meAt; }, pushOn,
+  sahipCall: (b) => BOLUM.lig.sahipCall(b), sahipHesap: (l) => BOLUM.giris.sahipHtml(l.hesap) + BOLUM.gece.sahipHtml(l.gece) + BOLUM.sezon.sahipHtml(l.oneri), get meAt() { return meAt; }, pushOn, sessiz,
   close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
-for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum, giris: girisBolum, gece: geceBolum, sezon: sezonBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum, giris: girisBolum, gece: geceBolum, sezon: sezonBolum, konus: konusBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
 const AYRIL = ayrilBolum({ store, toast, sessiz, lig: BOLUM.lig, duello: BOLUM.duello, get S() { return S; }, get code() { return code; }, get token() { return token; }, get geldi() { return geldi; } });
 PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
