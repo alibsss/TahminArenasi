@@ -40,10 +40,19 @@ export default {
     if (url.pathname === "/api/sahip") {
       // Anahtar yayın sırasında sahibin bilgisayarında üretilir; kaynak kodda yoktur.
       const key = req.headers.get("x-sahip") ?? ""; if (!env.SAHIP || key.length !== env.SAHIP.length || !crypto.subtle.timingSafeEqual(new TextEncoder().encode(key), new TextEncoder().encode(env.SAHIP))) return json({ error: "Bu sayfa yalnızca oyunun sahibine açık." }, 403);
-      return json(await arena.sahip(req.method === "POST" ? await req.json().catch(() => ({})) : {}));
+      const b = req.method === "POST" ? (await req.json().catch(() => null)) ?? {} : {}, ben = req.headers.get("x-arena") ?? "";
+      const h = await arena.sahipHesap(b, TOKEN.test(ben) ? ben : "");
+      return json(h.error ? h : { ...(await arena.sahip(b)), hesap: h }, h.error ? 400 : 200);
     }
     if (url.pathname === "/api/odalar") return json({ rooms: await arena.rooms() });
     if (url.pathname === "/api/liderlik") return json(await arena.board());
+    if (url.pathname.startsWith("/api/giris/")) {
+      const tok = req.headers.get("x-arena"); if (req.method !== "POST" || !TOKEN.test(tok ?? "")) return json({ error: "Geçersiz istek." }, 400);
+      const raw = await req.text(); if (raw.length > 4000) return json({ error: "Geçersiz istek." }, 413);
+      let b; try { b = JSON.parse(raw); } catch {} if (!b || typeof b !== "object") return json({ error: "Geçersiz istek." }, 400);
+      const out = await arena.giris(url.pathname.slice(10), accKey(tok, ""), b, req.headers.get("cf-connecting-ip") ?? "");
+      return json(out, out.error ? 400 : 200);
+    }
     if (url.pathname.startsWith("/api/hesap")) {
       const tok = req.headers.get("x-arena"), local = E.normName(decodeURIComponent(req.headers.get("x-yerel") ?? ""));
       if (!TOKEN.test(tok ?? "")) return json({ error: "Geçersiz istek." }, 400);
@@ -73,6 +82,7 @@ export default {
       else if (act === "/foto") out = await arena.setPhoto(k, b.data ?? null);
       else if (act === "/esitle") out = await arena.pcSync(k, E.normName(b.name ?? ""), Array.isArray(b.ops) ? b.ops.slice(0, 200) : []);
       else if (act === "/tasi") out = { code: await arena.moveCode(accKey(tok, "")) };
+      else if (act === "/getir" && await arena.girisli(accKey(tok, ""))) out = { error: "Bu cihazda adı ve şifresi olan bir hesap açık. Önce çıkış yap, sonra diğer hesaba giriş yap." };
       else if (act === "/getir") { const t = await arena.redeem(String(b.code ?? "").toUpperCase()); if (t) await arena.merge(accKey(tok, ""), t); out = t ? { token: t } : { error: "Kod yanlış ya da süresi dolmuş." }; }
       else return json({ error: "Bulunamadı." }, 404);
       return json(out, out.error ? 400 : 200);

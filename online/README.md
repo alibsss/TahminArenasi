@@ -22,6 +22,7 @@ Node.js kurulu değilse yalnızca bu klasöre taşınabilir bir kopyası (nodejs
 | `src/questions.json` | Online soru havuzu, elle düzenlenmez |
 | `tools/build-questions.py` | Havuzu `web/questions.json` dosyasından üretir |
 | `tools/extra-questions.py`, `extra-countries.json` | Kaynağı yazılı ek sorular |
+| `src/giris.js`, `public/giris.js`, `public/girisKural.js` | Kullanıcı adı ve şifreyle giriş, şifre sıfırlama, eski hesabı bağlama |
 | `src/arena.js` | Kalıcı hesaplar: altın, envanter, başarı, liderlik, açık odalar |
 | `public/catalog.js`, `avatars.js`, `fx.js` | Market ürünleri, koleksiyonlar, efektler |
 | `public/kozmetik/avatar`, `public/kozmetik/cerceve` | HD görseller (büyük ve `-k` küçük boy) |
@@ -35,5 +36,7 @@ Yerelde çalıştırma: `npm install`, `npm run dev`. Test: `npm test`.
 
 - Doğru cevap ve diğer oyuncuların tahminleri açıklanana kadar telefonlara gönderilmez.
 - 6 saat işlem yapılmayan oda silinir. Oyuncu hesapları (altın, eşyalar, istatistik) kalıcıdır ve güncellemede silinmez.
+- Şifreler geri çevrilemeyen özet olarak saklanır. Telefon numarası yalnızca sıfırlama kodu göndermek içindir; tam hâlini yalnızca sahip sayfası görür.
+- Sıfırlama kodunu sahip, `/s/sahip` sayfasından WhatsApp ya da SMS ile kayıtlı numaraya gönderir. Otomatik SMS servisi yoktur.
 - Yeni sürümde `public/app.js` içindeki `VERSION`, `public/version.json` ve en son `yayin-surumu.txt` birlikte değiştirilir.
 - `public/qrcode.mjs`: qrcode-generator (MIT, Kazuhiko Arase). `public/fonts`: Rubik ve Paytone One (SIL OFL 1.1). Karakterler ve logo bu proje için çizildi.

@@ -64,18 +64,18 @@ export function ligBolum(X) {
 
   /* ---------- sahibin sayfası ---------- */
   async function sahipCall(b) {
-    const key = X.store.get("sahip", ""); try { const r = await fetch("/api/sahip", { method: b ? "POST" : "GET", headers: { "x-sahip": key, "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined }), d = await r.json(); SAHIP = r.ok ? d : { error: d.error }; } catch { SAHIP = { error: "Bağlantı yok, yeniden dene." }; }
+    const key = X.store.get("sahip", ""); try { const r = await fetch("/api/sahip", { method: b ? "POST" : "GET", headers: { "x-sahip": key, "x-arena": X.token, "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined }), d = await r.json(); if (!r.ok && b && SAHIP && !SAHIP.error) toast(d.error); else SAHIP = r.ok ? d : { error: d.error }; if (d.hesap?.oldu) toast(d.hesap.oldu); } catch { if (b && SAHIP && !SAHIP.error) toast("Bağlantı yok, yeniden dene."); else SAHIP = { error: "Bağlantı yok, yeniden dene." }; }
     if (X.page === "sahip") X.drawPage();
   }
   function sahipHtml() {
-    const l = SAHIP; if (!l) return `${pageHead("Bildirilen sorular")}<p class="mute center">Yükleniyor…</p>`; if (l.error) return `${pageHead("Bildirilen sorular")}<section class="card"><p>${esc(l.error)}</p></section>`;
+    const l = SAHIP; if (!l) return `${pageHead("Sahip sayfası")}<p class="mute center">Yükleniyor…</p>`; if (l.error) return `${pageHead("Sahip sayfası")}<section class="card"><p>${esc(l.error)}</p></section>`;
     const kart = (s) => `<div class="gson"><div class="row between"><b>${esc(s.q)}${s.ad ? ` (${esc(s.ad)})` : ""}</b><span class="tag ${s.st === "acik" ? "go" : s.st ? "no" : ""}">${{ bekle: "Durduruldu", kapali: "Kapalı", acik: "Açık" }[s.st] ?? "Soruluyor"}</span></div><p>Kayıtlı cevap <b>${fmt(s.a, s.s)}</b></p><p class="mute sm">${s.tur.map((t) => `${t.t}: ${t.n}`).join(", ")}${s.kaynak ? `. Kaynak: ${esc(s.kaynak)}` : ""}</p><div class="row wrap">${s.st !== "acik" || s.yeni ? `<button class="btn" data-do="sahipis" data-q="${s.i}" data-a="ac">Doğru, sorulsun</button>` : ""}${s.st !== "kapali" ? `<button class="btn" data-do="sahipis" data-q="${s.i}" data-a="kapat">Kapat</button>` : ""}<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(s.q + (s.ad ? " " + s.ad : ""))}">Kontrol et</a></div></div>`;
     const y = l.list.filter((s) => s.yeni), e = l.list.filter((s) => !s.yeni);
-    return `${pageHead("Bildirilen sorular")}<section class="card stack"><h3>İnceleme bekleyenler <span class="mute sm">${y.length}</span></h3>${y.map(kart).join("") || '<p class="mute">Bekleyen bildirim yok.</p>'}</section>${e.length ? `<section class="card stack"><h3>İncelenenler</h3>${e.map(kart).join("")}</section>` : ""}`;
+    return `${pageHead("Sahip sayfası")}${X.sahipHesap(l.hesap)}<section class="card stack"><h3>Bildirilen sorular, inceleme bekleyenler <span class="mute sm">${y.length}</span></h3>${y.map(kart).join("") || '<p class="mute">Bekleyen bildirim yok.</p>'}</section>${e.length ? `<section class="card stack"><h3>İncelenenler</h3>${e.map(kart).join("")}</section>` : ""}`;
   }
 
   return {
-    acik, tazele,
+    acik, tazele, sahipCall,
     hub: [
       { p: "gunluk", ikon: "gunluk", renk: "gunk", ad: "Günün sorusu", ne: (m) => (m?.gunluk?.bitti ? `${m.gunluk.p} / 50 puan aldın` : "Herkese aynı 5 soru, 20 altın") },
       { p: "lig", ikon: "kupa", renk: "ligk", ad: "Haftalık lig", ne: (m) => (m?.lig ? `Bu hafta ${m.lig.p} puanın var` : "Arkadaşların ve herkes") },

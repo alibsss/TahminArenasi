@@ -12,8 +12,9 @@ import { ayrilBolum, UYARI } from "/ayril.js";
 import { ozelSatis, ozelAdi } from "/ozel.js";
 import { CARKLAR, carkOdul } from "/ilerleme.js";
 import { kartPaylas } from "/kart.js";
+import { girisBolum } from "/giris.js";
 
-const VERSION = "3.3.0";
+const VERSION = "3.4.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -184,7 +185,7 @@ async function api(act = "", body) {
   const r = await fetch("/api/hesap" + act, { method: body ? "POST" : "GET", headers: { "x-arena": token, ...(local ? { "x-yerel": encodeURIComponent(local) } : {}), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d;
 }
-async function loadMe() { try { ME = await api(); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); put("#duel", BOLUM.etkinlik.ana() + BOLUM.duello.ana() + BOLUM.kulup.ana()); BOLUM.lig.ligson(ME); BOLUM.kulup.kutla(); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
+async function loadMe() { try { const y = local, d = await api(); if (y !== local) return; ME = d; if (!local) BOLUM.giris.denetle(ME); } catch { return; } const g = $("#mygold"); if (g) g.innerHTML = coin(ME.gold); { const h = $(".me"); if (h) put(".me", meBtn()); } put("#gun", dailyHtml()); put("#iki", BOLUM.lig.anaKart()); put("#duel", BOLUM.etkinlik.ana() + BOLUM.duello.ana() + BOLUM.kulup.ana()); BOLUM.lig.ligson(ME); BOLUM.kulup.kutla(); if (page === "market" || page === "profil" || page === "etkinlik") drawPage(); reactBar(); }
 async function act(path, body) {
   try { const d = await api(path, body); if (d.gold !== undefined) ME = d; if (S) send({ t: "sync" }); for (const id of path === "/al" ? [] : (d.got ?? []).filter((x) => !x.startsWith("unvan:"))) { const a = ACHIEVEMENTS.find((x) => x.id === id); if (a) toast(`Başarı: ${a.n}. +${a.gold} altın`); } return d; }
   catch (e) { toast(/fetch|JSON/i.test(e.message) ? "Bağlantı yok, yeniden dene." : e.message); return null; }
@@ -351,12 +352,13 @@ function profileHtml() {
   ${locals.length ? `<div class="tabs"><button data-do="who" data-n="" aria-pressed="${!local}">${esc(store.get("name", "") || "Ben")}</button>${locals.map((n) => `<button data-do="who" data-n="${esc(n)}" aria-pressed="${local === n}">${esc(n)}</button>`).join("")}</div>` : ""}
   <div class="cols"><div class="stack"><section class="card stack center">${disc(m, "huge")}<h3>${esc(local || store.get("name", "") || m.name || "İsimsiz oyuncu")}</h3>${unvan(m.un)}${levelBox(m)}
     <div class="row wrap" style="justify-content:center"><button class="btn" data-do="photo">Fotoğraf yükle</button>${m.photo ? '<button class="btn" data-do="nophoto">Fotoğrafı kaldır</button>' : ""}<button class="btn" data-do="page" data-p="market">Market</button></div><input type="file" id="pfile" accept="image/*" hidden></section>
+    ${local ? "" : BOLUM.giris.kart(m)}
     <section class="card"><h3>İstatistik</h3><dl class="stats">${[["Maç", m.games], ["Galibiyet", m.wins], ["Mağlubiyet", lose], ["Toplam puan", m.points], ["En yüksek skor", m.high], ["Tam isabet", m.exact], ["En uzun seri", m.best], ["Kazanılan altın", m.earned]].map(([n, v]) => `<div><dt>${n}</dt><dd>${Number(v).toLocaleString("tr-TR")}</dd></div>`).join("")}</dl></section>
     <section class="card stack"><h3>Unvanlar <span class="mute sm">${m.titles.length} / ${TITLES.length}</span></h3>${TITLES.map((t) => { const ok = m.titles.includes(t.id); return `<div class="row between"><div>${unvan(t.id, !ok)}<p class="mute sm">${t.d}${t.id === "firtina" && !ok && m.seri ? `. Serin: ${m.seri}` : ""}</p></div>${ok ? `<button class="btn" data-do="title" data-t="${m.un === t.id ? "" : t.id}">${m.un === t.id ? "Çıkar" : "Kullan"}</button>` : ""}</div>`; }).join("")}<p class="mute sm">Unvanlar en az 2 kişilik, en az 5 soruluk oda maçlarında kazanılır.</p></section>
     <section class="card stack"><h3>Çantam</h3>${bag.length ? bag.map(([k, n]) => `<div class="row between"><div><b>${REW[k][0]}</b><p class="mute sm">${REW[k][1]}</p></div><span class="num">${n}</span></div>`).join("") : '<p class="mute">Çarktan kazandığın ödüller ve jokerler burada birikir.</p>'}</section></div>
   <div class="stack">${["av", "fr", "ef", "dn"].map((k) => `<section class="card stack"><h3>${KIND[k]} <span class="mute sm">${m.owned.filter((x) => x.startsWith(k)).length} / ${ITEMS.filter((i) => i.kind === k).length}</span></h3><div class="mini">${ITEMS.filter((i) => i.kind === k && has(i.id)).map((i) => `<button data-do="equip" data-id="${i.id}" aria-pressed="${m[k] === i.id}" aria-label="${esc(i.name)}">${k === "ef" ? `<span class="efbox" data-ef="${i.id}" style="${efNote(i.id)}"></span>` : k === "dn" ? view1(i, "") : disc(k === "av" ? { av: i.id } : { ...m, fr: i.id })}<span>${esc(i.name)}</span></button>`).join("")}</div></section>`).join("")}
     <section class="card stack"><h3>Başarılar <span class="mute sm">${m.ach.length} / ${ACHIEVEMENTS.length}</span></h3>${ACHIEVEMENTS.map((a) => { const v = Math.min(a.goal, a.v(m)), ok = m.ach.includes(a.id); return `<div class="ach ${ok ? "ok" : ""}"><div class="grow"><b>${a.n}</b><p class="mute sm">${a.d}</p>${ok ? "" : `<div class="bar"><i style="transform:scaleX(${v / a.goal})"></i></div>`}</div>${ok ? '<span class="tag">Tamam</span>' : coin(a.gold)}</div>`; }).join("")}</section>
-    ${local ? "" : `<section class="card stack"><h3>Başka cihaza ya da bilgisayara bağla</h3><p class="mute sm">Altınların bu cihazda saklı hesaba bağlıdır. iPhone’da ana ekrandaki uygulama Safari’den ayrı sayılır; hesabını oraya da kodla taşıyabilirsin.</p><div class="row wrap"><button class="btn" data-do="movecode">Kod oluştur</button><button class="btn" data-do="moveget">Kod gir</button></div></section>`}</div></div>`;
+    ${local ? "" : `<section class="card stack"><h3>Bilgisayar oyununa bağla</h3><p class="mute sm">Kod oluştur, bilgisayar oyununda Hesabım, Telefondaki hesabı bağla bölümüne yaz. Başka bir telefonda koda gerek yok; kullanıcı adın ve şifrenle gir.</p><button class="btn" data-do="movecode">Kod oluştur</button></section>`}</div></div>`;
 }
 async function loadBoard() { try { BOARD = await fetch("/api/liderlik").then((r) => r.json()); if (page === "liderlik") drawPage(); } catch { toast("Liderlik yüklenemedi."); } }
 function boardHtml() {
@@ -517,7 +519,7 @@ async function checkUpdate(manual) {
 }
 /** Maç ortasında yenilemez: ana sayfada ya da bekleme odasında kendiliğinden kurar. */
 function autoUpdate() {
-  if (!newer || store.get("noauto", false) || dlg.open) return;
+  if (!newer || store.get("noauto", false) || dlg.open || BOLUM.giris.yaziliyor) return;
   let tried; try { tried = sessionStorage.getItem("arena_upd"); } catch {}
   if (tried === newer || (S && S.phase !== "lobby") || document.activeElement?.matches("input")) return;
   applyUpdate();
@@ -837,7 +839,7 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
   who(b) { local = b.dataset.n; ME = null; drawPage(); loadMe(); },
   photo: () => $("#pfile").click(),
   async nophoto() { if (await act("/foto", { data: null })) drawPage(); },
-  async movecode() { const d = await act("/tasi", {}); if (d) open(`<div class="stack center"><h3>Taşıma kodun</h3><div class="ver">${d.code}</div><p class="mute sm">Telefonda Profil, Kod gir yolunu izle. Bilgisayar oyununda Hesabım, Telefondaki hesabı bağla düğmesine bas. Kod 15 dakika geçerlidir ve bir kez kullanılır. Kimseyle paylaşma.</p><button class="btn full" data-do="close">Tamam</button></div>`); },
+  async movecode() { const d = await act("/tasi", {}); if (d) open(`<div class="stack center"><h3>Taşıma kodun</h3><div class="ver">${d.code}</div><p class="mute sm">Bilgisayar oyununda Hesabım, Telefondaki hesabı bağla düğmesine bas. Kod 15 dakika geçerlidir ve bir kez kullanılır. Kimseyle paylaşma.</p><button class="btn full" data-do="close">Tamam</button></div>`); },
   moveget() { open(`<form class="stack" data-form="move"><h3>Taşıma kodunu gir</h3><p class="mute sm">Bu cihaz kodun hesabına bağlanır. Buradaki altın ve eşyaların da o hesaba eklenir.</p><input class="field codein" id="mv" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="Kod"><button class="btn main full" type="submit">Hesabı getir</button><button class="btn ghost full" type="button" data-do="close">Vazgeç</button></form>`); $("#mv").focus(); },
   toggle(b) { const k = b.dataset.k; if (k === "muted") { muted = !muted; store.set("muted", muted); } else store.set(k, !store.get(k, false)); drawPage(); },
   theme(b) { setTheme(b.dataset.v); drawPage(); },
@@ -920,9 +922,10 @@ page(b) { if (dlg.open) dlg.close(); openPage(b.dataset.p); },
 /* ---------- ayrı dosyalardaki bölümler ---------- */
 const X = {
   $, app, esc, store, disc, lv, nm, unvan, coin, I, toast, open, put, play, chime, goldFly, fmt, parseNum, pageHead, goldBtn, drawPage, yeniSayfa() { drawPage.temiz = true; drawPage(); }, openPage, closePage, confirmBox, api, act, qimg, loadMe, send, enter, friendsCall, ITEMS, grid, runFx, setFx, stopFx, paintEf, efNote,
+  sahipCall: (b) => BOLUM.lig.sahipCall(b), sahipHesap: (h) => BOLUM.giris.sahipHtml(h),
   close: () => dlg.open && dlg.close(), render: () => S && render(), get dlgOpen() { return dlg.open; }, get me() { return ME; }, set me(v) { ME = v; }, get S() { return S; }, get page() { return page; }, get screen() { return screen; }, get code() { return code; }, get FR() { return FR; }, get token() { return token; }, get muted() { return muted; },
 };
-for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
+for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum, giris: girisBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
 const AYRIL = ayrilBolum({ store, toast, sessiz, lig: BOLUM.lig, duello: BOLUM.duello, get S() { return S; }, get code() { return code; }, get token() { return token; }, get geldi() { return geldi; } });
 PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
@@ -964,22 +967,23 @@ setTheme(theme);
 /* ---------- açılış ---------- */
 const m = location.pathname.match(/^\/o\/([a-z]{4})\/?$/i), ekle = location.pathname.match(/^\/ekle\/([a-z0-9]{6})\/?$/i);
 const pkt = location.pathname.match(/^\/p\/([a-z0-9]{8})\/?$/i);
-if (m) enter(m[1].toUpperCase()); else if (pkt) { home(); BOLUM.paket.al(pkt[1]); } else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else if (PAGES[location.pathname.match(/^\/s\/([a-z]+)\/?$/)?.[1]]) openPage(location.pathname.split("/")[2]); else if (/^\/arkadas\/?$/.test(location.pathname)) { home(); openPage("arkadas"); } else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
+const kapali = BOLUM.giris.acik;                              // giriş yapılmadan oyun açılmaz; girişten sonra aynı adres yeniden yüklenir
+if (kapali) BOLUM.giris.kapi(); else if (m) enter(m[1].toUpperCase()); else if (pkt) { home(); BOLUM.paket.al(pkt[1]); } else if (ekle) { home(); friendsCall({ act: "ekle", code: ekle[1] }).then((d) => { openPage("arkadas"); if (d?.msg) toast(d.msg); }); } else if (/^\/guncelle\/?$/.test(location.pathname)) openPage("guncelle"); else if (PAGES[location.pathname.match(/^\/s\/([a-z]+)\/?$/)?.[1]]) openPage(location.pathname.split("/")[2]); else if (/^\/arkadas\/?$/.test(location.pathname)) { home(); openPage("arkadas"); } else { if (location.pathname !== "/") history.replaceState(null, "", "/"); home(); }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Bildirime dokununca açık olan uygulama doğru yere gider; uygulama önündeyken gelen davet pencereyle gösterilir.
   navigator.serviceWorker.addEventListener("message", (e) => {
-    const u = e.data?.git; if (e.data?.push) return void friendsCall({});
+    const u = e.data?.git; if (kapali) return; if (e.data?.push) return void friendsCall({});
     const o = String(u ?? "").match(/^\/o\/([A-Z]{4})$/); if (!u) return;
     const go = () => { if (dlg.open) dlg.close(); friendsCall({ act: "gordu" }); if (code) ws?.close(); enter(o[1]); };
     if (o && o[1] !== code) return S && S.phase !== "lobby" && me() ? confirmBox("Davete git", "Süren maçından ayrılıp arkadaşının odasına geçersin.", "Odaya geç", go) : go();
     if (/^\/s\/[a-z]+$/.test(u) && PAGES[u.slice(3)] && !(S && S.phase !== "lobby")) { if (dlg.open) dlg.close(); return openPage(u.slice(3)); }
     if (u === "/arkadas" && !(S && S.phase !== "lobby")) openPage("arkadas");
   });
-  if (pushOn() && Date.now() - store.get("pushAt", 0) > 864e5) pushJoin().catch(() => {});
+  if (!kapali && pushOn() && Date.now() - store.get("pushAt", 0) > 864e5) pushJoin().catch(() => {});
 }
 
 try { if (sessionStorage.getItem("arena_done")) { sessionStorage.removeItem("arena_done"); toast(`Uygulama güncel: ${VERSION}`); } } catch {}
-loadMe(); checkUpdate(false); friendsCall({});
+if (!kapali) { loadMe(); friendsCall({}); } checkUpdate(false);
 setInterval(() => checkUpdate(false), 5 * 60_000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(false); });

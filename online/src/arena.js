@@ -7,6 +7,7 @@ import { Paket } from "./paket.js";
 import { Duello } from "./duello.js";
 import { Kulup } from "./kulup.js";
 import { Ozel } from "./ozel.js";
+import { Giris } from "./giris.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
 const START_GOLD = 200;
@@ -442,4 +443,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Ozel(Kulup(Duello(Paket(Lig(Cekirdek))))) {}
+export class Arena extends Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek)))))) {}

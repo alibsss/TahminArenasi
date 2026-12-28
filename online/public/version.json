@@ -1,16 +1,17 @@
 {
-  "v": "3.3.0",
-  "t": "26 Aralık 2026",
+  "v": "3.4.0",
+  "t": "28 Aralık 2026",
   "n": [
-    "İkinci ve üçüncü de ödül çarkı çeviriyor",
-    "Birinci, ikinci ve üçüncünün kazandığını da alıyor",
-    "Soru açıkken uygulamadan çıkan o soruya cevap veremez",
-    "Jokerler artık altınla satılmıyor, çarktan kazanılıyor",
-    "Arkadaş ekleme ana sayfanın başında",
-    "Odada ve maç sonunda oyuncunun yanından tek dokunuşla ekle",
-    "Gelen isteği ana sayfadan kabul et"
+    "Kullanıcı adı ve şifreyle kalıcı hesap",
+    "Uygulama silinse ya da telefon değişse de hesabın geri gelir",
+    "Altının, eşyaların ve arkadaşların açacağın hesaba bağlanır",
+    "Şifreni unutursan kayıtlı numarana sıfırlama kodu gelir"
   ],
   "old": [
+    {
+      "v": "3.3",
+      "n": "İlk üç çark çeviriyor, arkadaş ekleme ana sayfada"
+    },
     {
       "v": "3.0",
       "n": "Yeni şampiyon çarkı, özel günler, sesli sorular ve 3.117 soru"
