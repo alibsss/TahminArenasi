@@ -1,14 +1,18 @@
 {
-  "v": "3.7.0",
+  "v": "3.8.0",
   "t": "29 Aralık 2026",
   "n": [
-    "Kızma Birader'de sesli sohbet, arkadaş çağırma ve 8-16 kişilik turnuva",
-    "15 dakikalık maç, seviye ve oyuncu kartı",
-    "Kırma anı yakın çekim, videosunu paylaş",
-    "Kahvehane, Semizkumlar sahili ve yılbaşı masası",
-    "Tüp ve çay bardağı piyonu, zümrüt zar, üç yeni sürpriz kare"
+    "Kızma Birader marketi büyüdü: her türden 28-30 çeşit",
+    "30 piyon: simit, kedi, robot, ejderha, anka ve daha fazlası",
+    "Sıradan, Nadir, Destansı ve parıldayan Efsane ürünler",
+    "Masada her özel piyondan bir tane olur, odada piyonunu seçersin",
+    "Uzay istasyonu, yanardağ ve orman masaları"
   ],
   "old": [
+    {
+      "v": "3.7",
+      "n": "Kızma Birader'de sesli sohbet, turnuva, seviye, kırma anı videosu ve yeni masalar"
+    },
     {
       "v": "3.6",
       "n": "Kızma Birader geldi: 2-4 kişi, klasik ya da sürprizli"

@@ -76,17 +76,7 @@ function botPick(S){const p=S.players[S.turn];
 export { abs, SAFE, newGame, mate, legal, roll, move, targets, choose, botTarget, botPick, tries, kapat };
 
 /* ---------- market ve görevler ---------- */
-export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Masa"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"]];
-/** Ürünler yalnızca görünümü değiştirir. [kod, ad, TL] */
-export const ITEM = {
-  tas: [["klasik", "Klasik", 0], ["cay", "Çay bardağı", 70], ["tekerlek", "Tekerlek", 80], ["damacana", "Damacana", 120], ["tup", "Tüp", 120], ["kurt", "Kurt", 200], ["aslan", "Aslan", 250], ["tac", "Şampiyon tacı", null, "Turnuva kazanana"]],
-  iz: [["yok", "İz yok", 0], ["duman", "Duman", 60], ["buz", "Buz", 90], ["alev", "Alev", 120], ["gokkusagi", "Gökkuşağı", 150]],
-  zar: [["fildisi", "Fildişi", 0], ["buz", "Buz zar", 90], ["zumrut", "Zümrüt zar", 140], ["altin", "Altın zar", 180]],
-  tahta: [["kraliyet", "Kraliyet", 0], ["ahsap", "Ahşap", 100], ["mermer", "Mermer", 150], ["abanoz", "Abanoz", 150], ["kahve", "Kahvehane", 220], ["sahil", "Semizkumlar sahili", 220], ["yilbasi", "Yılbaşı masası", 220]],
-  kir: [["kivilcim", "Kıvılcım", 0], ["yildirim", "Yıldırım", 130]],
-  kazan: [["altin", "Altın yağmuru", 0], ["havai", "Havai fişek", 130]],
-};
-export const urun = (c, k) => ITEM[c]?.find((x) => x[0] === k) ?? null;
+export { CAT, ITEM, NADIR, nadir, urun } from "./urun.js";
 /** Günlük görevler: [ad, kaç kez, TL] */
 export const TASK = { kir: ["Rakip piyon kır", 3, 60], hedef: ["Hedefe piyon sok", 3, 50], oyna: ["Maç bitir", 1, 40], kazan: ["Maç kazan", 1, 80], alti: ["6 at", 5, 30], buz: ["Sürprizli maçta piyon dondur", 2, 50], sandik: ["Sürprizli maçta sandık aç", 2, 40] };
 export const gorevler = (day) => { const n = Math.floor(Date.parse(day + "T00:00:00Z") / 864e5), k = Object.keys(TASK); return [k[n % 7], k[(n + 2) % 7], k[(n + 5) % 7]]; };

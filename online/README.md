@@ -51,5 +51,7 @@ Yerelde çalıştırma: `npm install`, `npm run dev`. Test: `npm test`.
 | `src/kizma.js` | Oda sunucusu: zarı atar, hamleyi denetler, süreyi, botları ve kopan oyuncuyu yönetir |
 | `src/kizmaHesap.js` | TL, ürünler, görevler, haftalık sıralama, açık odalar |
 | `src/kizTurnuva.js` | 8 ve 16 kişilik eleme turnuvası: eşleştirir, maç odalarını açar, ödülü verir |
+| `public/kizma/urun.js` | Marketteki bütün ürünler, fiyatları ve efekt tarifleri |
+| `public/kizma/model.js` | Yeni piyonların üç boyutlu tarifleri |
 | `public/kizma/sahne.js` | Üç boyutlu tahta ve animasyonlar (three.js r128, MIT) |
 | `public/kizma/oyun.js` | Ekranlar ve bağlantı |

@@ -17,7 +17,7 @@ import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
 import { konusBolum } from "/konus.js";
 
-const VERSION = "3.7.0";
+const VERSION = "3.8.0";
 const KIZMA = `<a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="900" height="360"><span><b>Kızma Birader</b><small>Yeni oyun: arkadaşlarınla ya da botlarla oyna</small></span></a>`;
 
 /* ---------- yardımcılar ---------- */

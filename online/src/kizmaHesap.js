@@ -21,7 +21,7 @@ export const KizmaHesap = (B) => class extends B {
     return { ad: a.name || "Oyuncu", pid: a.pid, tl: r.tl, own: JSON.parse(r.own), eq: JSON.parse(r.eq), mac: r.mac, kazandi: r.tkaz, sev: seviye(r.xp), kir: r.tkir, kupa: r.kupa, gorev: gorevler(r.day).map((g) => ({ g, n: Math.min(TASK[g][1], p[g] ?? 0), al: got.includes(g) })) };
   }
   /** Odaya giren oyuncunun adı ve görünümü. */
-  kizGiren(k) { const { ad, pid, eq, sev } = this.kizMe(k); return { ad, pid, eq, sev: sev.i }; }
+  kizGiren(k) { const { ad, pid, eq, sev, own } = this.kizMe(k); return { ad, pid, eq, sev: sev.i, taslar: ["klasik", ...own.filter((x) => x.startsWith("tas/")).map((x) => x.slice(4))] }; }
   /** Başka oyuncuların gördüğü kart: para ve görevler görünmez. */
   kizKart(pid) {
     const a = this.q("SELECT k, name FROM acc WHERE pid=?", String(pid))[0]; if (!a) return { error: "Oyuncu bulunamadı." }; const r = this.q("SELECT * FROM kizma WHERE k=?", a.k)[0]; if (!r) return { error: "Bu oyuncu henüz Kızma Birader oynamadı." };

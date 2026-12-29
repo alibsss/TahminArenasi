@@ -97,3 +97,15 @@ test("turnuva: 8 kişilik eleme, iki gerçek oyuncu finalde buluşur, ödül bir
   for (let tur = 0; tur < 3; tur++) { const [m, n] = [p.x().macim, q.x().macim]; assert.ok(m && n); eq(m === n, tur === 2, "yalnız finalde karşılaşırlar"); for (const c of new Set([m, n])) { const o = odalar.get(c); await t.macBitti(o.tur, o.i, o.oy.findIndex((u) => u.k === A) >= 0 ? o.oy.findIndex((u) => u.k === A) : o.oy.findIndex((u) => u.k === B)); await t.macBitti(o.tur, o.i, 1); } if (tur < 2) { assert.ok(t.r.sonraki); t.r.sonraki = 1; await t.alarm(); } }
   eq(p.x().faz, "bitti"); eq(p.x().oy[p.x().sampiyon].ad, a.kizMe(A).ad); eq([p.x().odul, q.x().odul], [{ tl: 200, tac: true }, { tl: 100, tac: false }]); assert.ok(a.kizMe(A).own.includes("tas/tac")); eq(a.kizTurnuva(t.r.gid, [{ k: A, sira: 0 }], 2), null);
 });
+const U = await import("../public/kizma/urun.js");
+test("ürünler: her türden 28-30 çeşit, fiyat nadirlikle artar", () => {
+  for (const [c] of U.CAT) { const l = U.ITEM[c]; assert.ok(l.length >= 28 && l.length <= 30, `${c}: ${l.length}`); eq(new Set(l.map((x) => x[0])).size, l.length); eq(new Set(l.map((x) => x[1])).size, l.length, c + " adları"); for (const n of [0, 1, 2, 3]) assert.ok(l.filter((x) => U.nadir(x) === n).length >= 4, c + n); eq(l[0][2], 0); }
+});
+test("aynı piyondan masada bir tane olur: çekiliş eşit, seçilen piyon kapılmaz", async () => {
+  Date.now = gercek; const say = [0, 0, 0, 0], K = [A, B, C, "d".repeat(24)];
+  for (let g = 0; g < 400; g++) { const x = await oda(); for (const k of K) { x.a.ensure(k, k[0]); x.a.kizMe(k); x.a.sql.exec("UPDATE kizma SET own='[\"tas/tekerlek\"]', eq='{\"tas\":\"tekerlek\"}' WHERE k=?", k); } const w = []; for (const k of K) w.push(await x.gir(k)); const t = w[0].son.oy.map((u) => u.eq.tas); eq(t.filter((y) => y === "tekerlek").length, 1); eq(t.filter((y) => y === "klasik").length, 3); say[t.indexOf("tekerlek")]++; if (!g) assert.ok(w.some((y) => y.l.some((m) => m.t === "piyon" && m.ist === "tekerlek"))); }
+  assert.ok(say.every((n) => n > 60 && n < 145), say.join());
+  const x = await oda(); for (const [k, own, tas] of [[A, ["tas/kurt", "tas/simit"], "kurt"], [B, ["tas/kurt", "tas/aslan", "tas/simit"], "simit"]]) { x.a.ensure(k, k[0]); x.a.kizMe(k); x.a.sql.exec("UPDATE kizma SET own=?, eq=? WHERE k=?", JSON.stringify(own), JSON.stringify({ tas }), k); }
+  const a = await x.gir(A), b = await x.gir(B), T_ = () => b.son.oy.map((u) => u.eq.tas); eq(T_(), ["kurt", "simit"]); await x.de(b, { t: "tas", x: "kurt" }); eq(T_(), ["kurt", "simit"], "kapılan piyon alınamaz"); assert.ok(b.l.at(-1).m.includes("başka birini")); await x.de(b, { t: "tas", x: "aslan" }); eq(T_(), ["kurt", "aslan"]); await x.de(b, { t: "tas", x: "anka" }); eq(T_()[1], "aslan", "sahip olunmayan seçilemez"); eq([a.son.taslar.length, b.son.taslar.length, "taslar" in a.son.oy[1]], [3, 4, false]);
+  x.a.kizma(A, { act: "kus", c: "tas", u: "simit" }); await x.de(a, { t: "yenile" }); eq(T_(), ["simit", "aslan"]); await x.de(a, { t: "basla" }); eq(a.son.oy.map((u) => u.eq.tas), ["simit", "aslan"]);
+});
