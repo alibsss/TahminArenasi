@@ -98,7 +98,7 @@ public partial class MainWindow
         cards.Children.Add(ModeCard("Çok oyunculu", "Oda kur ya da kodla gir. Arkadaşların telefondan veya bilgisayardan katılır.", "Çok oyunculu oyna", "ef11",
             Pair(("av11", "fr20", 160, new Thickness(-240, 22, 0, 0)), ("av21", "fr30", 160, new Thickness(240, 22, 0, 0)), ("av24", "fr02", 190, new Thickness(0))), () => ShowMulti(null)));
 
-        body.Children.Add(PageCards(name)); body.Children.Add(DailyCard(name));
+        body.Children.Add(KizmaCard(name)); body.Children.Add(PageCards(name)); body.Children.Add(DailyCard(name));
         var nav = new UniformGrid { Columns = 3, Margin = new Thickness(-6, 18, -6, 0) }; body.Children.Add(nav);
         foreach (var (t, go) in new (string, Action)[] { ("Tahmin Market", ShowMarket), ("Liderlik", ShowLeaderboard), ("Ayarlar", ShowSettings) })
         { var b = MarketButton(t, "plain"); b.MinHeight = 54; b.FontSize = 16; b.Margin = new Thickness(6, 0, 6, 0); b.Click += (_, _) => go(); nav.Children.Add(b); }
@@ -107,6 +107,17 @@ public partial class MainWindow
         if (previousPlayerNames.Count > 1) foreach (var n in previousPlayerNames.OrderByDescending(GoldOf).ThenBy(x => x)) who.Children.Add(PlayerChip(n, n == name, () => { SetPlayer(n); ShowStart(); }));
         var add = MarketButton("+ Oyuncu ekle", "plain"); add.Margin = new Thickness(0, 0, 8, 8); add.Click += (_, _) => { if (AskNewPlayer() is { } n) { SetPlayer(n); ShowStart(); } }; who.Children.Add(add);
         Mount(body, "giris"); if (DateTime.UtcNow < NewYearEnd) Root.Children.Add(new EffectLayer("ef41") { Corner = 0, Opacity = .55 });
+    }
+    /// <summary>Kızma Birader ayrı bir oyundur; kendi sayfası bu pencerenin içinde, aynı hesapla açılır.</summary>
+    Button KizmaCard(string name)
+    {
+        var g = new Grid { Height = 156 }; var im = Kozmetik("kizma");
+        var art = new Border { CornerRadius = new CornerRadius(20), BorderBrush = BrushFrom("#F0C25A"), BorderThickness = new Thickness(2), Background = im == null ? BrushFrom("#10194D") : new ImageBrush(im) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Center } }; RenderOptions.SetBitmapScalingMode(art, BitmapScalingMode.HighQuality); g.Children.Add(art);
+        g.Children.Add(new Border { CornerRadius = new CornerRadius(20), Background = new LinearGradientBrush(new GradientStopCollection { new(ColorFrom("#F0070A1C"), 0), new(ColorFrom("#C8070A1C"), .42), new(ColorFrom("#10070A1C"), .78) }, 0) });
+        var row = new DockPanel { Margin = new Thickness(30, 0, 30, 0), VerticalAlignment = VerticalAlignment.Center, LastChildFill = true };
+        var cta = new Border { Background = BrushFrom("#FFCA4B"), CornerRadius = new CornerRadius(12), Padding = new Thickness(26, 10, 26, 10), VerticalAlignment = VerticalAlignment.Center, Child = MText("Oyna", 17, "#2A1A02", true) }; DockPanel.SetDock(cta, Dock.Right); row.Children.Add(cta);
+        var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; t.Children.Add(Head("Kızma Birader", 32, "#FFE6A6")); t.Children.Add(MText("Arkadaşlarınla ya da botlarla oyna. 2 ile 4 kişi, klasik ya da sürprizli.", 15, "#EEF2FF", false, 4)); row.Children.Add(t); g.Children.Add(row);
+        var b = MarketButton(g, "plain", "Kızma Birader oyna"); b.Background = Brushes.Transparent; b.Padding = new Thickness(0); b.BorderThickness = new Thickness(0); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Margin = new Thickness(0, 20, 0, 0); b.Click += (_, _) => OpenPage(name, "kizma", "Kızma Birader"); return b;
     }
     /// <summary>Telefondaki sayfaları açan üç kart. Yeni etkinlikler sunucudan gelir, uygulamayı güncellemek gerekmez.</summary>
     UniformGrid PageCards(string name)

@@ -152,7 +152,8 @@ document.addEventListener("submit", (e) => { e.preventDefault(); const c = $("#k
 yanda.addEventListener("change", () => ekran === "mac" && yerles()); new ResizeObserver(() => ekran === "mac" && yerles()).observe($("#alt"));
 
 /* ---------- açılış ---------- */
-if (!token || !store.get("hesap", null)) { try { sessionStorage.setItem("kizma_don", location.pathname + location.search); } catch {} location.replace("/"); }
+// Windows programı hesabı kendisi verir; orada kullanıcı adı alınmamış olsa da oynanır.
+if (!token || (!store.get("hesap", null) && !window.chrome?.webview)) { try { sessionStorage.setItem("kizma_don", location.pathname + location.search); } catch {} location.replace("/"); }
 else {
   sesAyar(store.get("kizses", true)); const o = new URLSearchParams(location.search).get("o")?.toUpperCase();
   try { V.baslat($("#c")); $("#yukle").remove(); } catch (e) { console.error(e); $("#yukle").textContent = "3 boyutlu tahta bu cihazda açılamadı. Tarayıcını güncelle ya da başka bir tarayıcı dene."; throw e; }

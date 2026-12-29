@@ -17,7 +17,8 @@ import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
 import { konusBolum } from "/konus.js";
 
-const VERSION = "3.6.2";
+const VERSION = "3.6.3";
+const KIZMA = `<a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="900" height="360"><span><b>Kızma Birader</b><small>Yeni oyun: arkadaşlarınla ya da botlarla oyna</small></span></a>`;
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -223,7 +224,7 @@ function home() {
   <div class="stack">
     ${fresh ? `<button class="btn full" data-do="rejoin" data-code="${esc(l.code)}">${esc(l.title ?? l.code)}: geri dön</button>` : ""}
     <button class="btn main full" data-do="create">Oda kur</button>
-    <a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="800" height="360"><span><b>Kızma Birader</b><small>Yeni oyun: arkadaşlarınla ya da botlarla oyna</small></span></a>
+    ${KIZMA}
     <div class="stack" id="ark">${arkAna()}</div>
     <div class="stack" id="duel">${BOLUM.gece.ana() + BOLUM.duello.ana() + BOLUM.kulup.ana() + BOLUM.sezon.ana() + BOLUM.etkinlik.ana()}</div>
     <div class="iki" id="iki">${BOLUM.lig.anaKart()}</div>
@@ -936,7 +937,7 @@ const X = {
 };
 for (const [k, f] of Object.entries({ lig: ligBolum, paket: paketBolum, duello: duelloBolum, kulup: kulupBolum, etkinlik: etkinlikBolum, giris: girisBolum, gece: geceBolum, sezon: sezonBolum, konus: konusBolum })) { const b = f(X); BOLUM[k] = b; Object.assign(PAGES, b.pages); Object.assign(DO, b.do); Object.assign(FORMS, b.forms); HUB.push(...(b.hub ?? [])); }
 const AYRIL = ayrilBolum({ store, toast, sessiz, lig: BOLUM.lig, duello: BOLUM.duello, get S() { return S; }, get code() { return code; }, get token() { return token; }, get geldi() { return geldi; } });
-PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
+PAGES.etkinlik = { ust: true, html: () => `${pageHead("Etkinlikler", goldBtn())}${KIZMA}<div class="hub">${HUB.map((h) => `<button class="kart2 ${h.renk}" data-do="${h.d ?? "page"}" data-p="${h.p ?? ""}"><img class="ikon" src="/kozmetik/ikon/${h.ikon}.webp" alt=""><span><b>${h.ad}</b><small>${h.ne(ME)}</small></span></button>`).join("")}</div>`, open: loadMe };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); });
 document.addEventListener("submit", (e) => {
   e.preventDefault(); const f = e.target; FORMS[f.dataset.form]?.(f);

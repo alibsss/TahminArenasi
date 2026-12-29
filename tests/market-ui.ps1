@@ -142,6 +142,9 @@ try {
   Click "Günün sorusu"; [void](Find-El "Günün sorusu sayfası"); Painted "günün sorusu"; Shot "24e-gunun-sorusu"; $q = Phone gunluk $tok; Same "günün sorusu bitti" $q.bitti "True"; Click "← Giriş ekranı"; Start-Sleep 4; [void](Find-El "$($q.p) / 50 puan aldın"); Shot "24f-giris"
   Same "günün sorusu altını" (Get-Data "player_wallets.json").ALİ $q.gold
   Click "Haftalık lig"; Painted "haftalık lig"; Shot "24g-lig"; Click "← Giriş ekranı"; Click "Etkinlikler"; Painted "etkinlikler"; Shot "24h-etkinlik"; Click "← Giriş ekranı"
+  # 1.12: Kızma Birader aynı pencerede, ortak hesapla açılır; botla maç başlar
+  Click "Kızma Birader oyna"; [void](Find-El "Kızma Birader sayfası"); [void](Find-El "Hemen oyna" 60); Start-Sleep 3; Painted "Kızma Birader"; Shot "24h2-kizma"
+  Click "Oda kur"; [void](Find-El "Maçı başlat" 40); Click "Maçı başlat"; [void](Find-El "Zar at" 40); Start-Sleep 6; Painted "Kızma Birader maçı"; Shot "24h3-kizma-mac"; Click "← Giriş ekranı"; [void](Find-El "Kızma Birader oyna")
   # 1.11: kullanıcı adı ve şifreyle giriş; bilgisayardaki altın ve eşya hesaba eklenir, başka cihazdan çıkınca yeniden giriş istenir
   function Yaz($ad, $v) { (Find-El $ad 20 ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v) }
   $once = (Get-Data "player_wallets.json").ALİ; $u = Phone uye; Click "Hesabım"; Shot "24i-giris-yap"; Yaz "Kullanıcı adı" "telefoncu"; Yaz "Şifre" "yanlis99"; Click "Giriş yap"; [void](Find-El "Kullanıcı adı ya da şifre yanlış."); Same "yanlış şifrede kimlik değişmedi" (Get-Data "player_profiles.json").ALİ.Token $tok
