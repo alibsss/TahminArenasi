@@ -42,8 +42,10 @@ export function konusBolum(X) {
     if (!X.code || !acik()) return birak(false); benO = olcer(ses); kapali = false; bagli = false; sessiz({ t: "konus", on: true }); clearInterval(saat); saat = setInterval(isik, 200); ciz();
   }
   function birak(haber = true) { if (haber && ses) sessiz({ t: "konus", on: false }); for (const id of [...E.keys()]) kes(id); ses?.getTracks().forEach((t) => t.stop()); ses = null; ben = null; benO = null; bagli = false; clearInterval(saat); ciz(); }
-  function isik() { for (const x of liste) { const d = x.s === ben ? (kapali ? 0 : duzey(benO)) : duzey(E.get(x.s)?.o), i = document.querySelector(`#konus [data-s="${x.s}"]`); i?.classList.toggle("konusuyor", d > 14); } }
+  function isik() { if (X.isik) return X.isik(liste.map((x) => [x.id, (x.s === ben ? (kapali ? 0 : duzey(benO)) : duzey(E.get(x.s)?.o)) > 14]));
+    for (const x of liste) { const d = x.s === ben ? (kapali ? 0 : duzey(benO)) : duzey(E.get(x.s)?.o), i = document.querySelector(`#konus [data-s="${x.s}"]`); i?.classList.toggle("konusuyor", d > 14); } }
   function ciz() {
+    if (X.konusCiz) return X.konusCiz({ ses: !!ses, kapali, liste: liste.map((x) => ({ id: x.id, k: !!x.k, ben: x.s === ben, dur: x.s === ben ? "var" : E.get(x.s)?.dur ?? "bekle" })) });
     let b = document.getElementById("konus"); const S = X.S; if (!S || !X.code || !acik() || X.page) return void b?.remove();
     if (!b) { b = document.createElement("div"); b.id = "konus"; } const h = document.querySelector("#app > header"); if (h && b.previousElementSibling !== h) h.after(b);
     const kisi = liste.map((x) => { const p = S.players.find((p) => p.id === x.id), e = E.get(x.s); return `<span class="kon" data-s="${esc(x.s)}">${p ? X.disc(p) : ""}<b>${esc(x.s === ben ? "Sen" : p?.name ?? "İzleyici")}</b>${x.k ? KAP : ""}${ses && x.s !== ben && e?.dur !== "var" ? `<small>${e?.dur === "yok" ? "duyulmuyor" : "bağlanıyor"}</small>` : ""}</span>`; }).join("");

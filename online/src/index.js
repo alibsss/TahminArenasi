@@ -7,6 +7,7 @@ import { yedekAkis } from "./yedek.js";
 import { kizmaApi } from "./kizma.js";
 export { Arena } from "./arena.js";
 export { Kizma } from "./kizma.js";
+export { KizTurnuva } from "./kizTurnuva.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
 const CATS = [...new Set(BANK.filter((q) => !q.img && !q.ses).map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));

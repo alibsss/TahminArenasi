@@ -1,13 +1,18 @@
 {
-  "v": "3.6.3",
+  "v": "3.7.0",
   "t": "29 Aralık 2026",
   "n": [
-    "Kızma Birader geldi: ana sayfadaki karttan aç",
-    "2-4 kişi, takım ya da botlarla oyna",
-    "Klasik ya da sürprizli: buz, kalkan, roket, mıknatıs, sandık",
-    "Kendi marketi ve görevleri var, TL ile"
+    "Kızma Birader'de sesli sohbet, arkadaş çağırma ve 8-16 kişilik turnuva",
+    "15 dakikalık maç, seviye ve oyuncu kartı",
+    "Kırma anı yakın çekim, videosunu paylaş",
+    "Kahvehane, Semizkumlar sahili ve yılbaşı masası",
+    "Tüp ve çay bardağı piyonu, zümrüt zar, üç yeni sürpriz kare"
   ],
   "old": [
+    {
+      "v": "3.6",
+      "n": "Kızma Birader geldi: 2-4 kişi, klasik ya da sürprizli"
+    },
     {
       "v": "3.5",
       "n": "Büyük turnuva, sezon yolu, sesli sohbet"

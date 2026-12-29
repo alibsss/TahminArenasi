@@ -50,5 +50,6 @@ Yerelde çalıştırma: `npm install`, `npm run dev`. Test: `npm test`.
 | `public/kizma/motor.js` | Kurallar, market ve görev tanımları. Sunucu da telefon da bunu kullanır |
 | `src/kizma.js` | Oda sunucusu: zarı atar, hamleyi denetler, süreyi, botları ve kopan oyuncuyu yönetir |
 | `src/kizmaHesap.js` | TL, ürünler, görevler, haftalık sıralama, açık odalar |
+| `src/kizTurnuva.js` | 8 ve 16 kişilik eleme turnuvası: eşleştirir, maç odalarını açar, ödülü verir |
 | `public/kizma/sahne.js` | Üç boyutlu tahta ve animasyonlar (three.js r128, MIT) |
 | `public/kizma/oyun.js` | Ekranlar ve bağlantı |

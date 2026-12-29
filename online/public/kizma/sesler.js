@@ -1,5 +1,5 @@
 // Sesler: dosya yok, hepsi tarayıcıda üretilir.
-let A,out,nz,son=true;
+let A,out,nz,son=true,ak=null;
 function audio(){if(!son)return;if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C;out=A.createDynamicsCompressor();const g=A.createGain();g.gain.value=1.5;out.connect(g);g.connect(A.destination);
   nz=A.createBuffer(1,A.sampleRate*.2,A.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(A.state!=='running')A.resume().catch(()=>{})}
 const on=()=>son&&A&&A.state==='running';
@@ -17,3 +17,5 @@ const SND={dice(ms){for(let i=0;i<5;i++)knock(1500+Math.random()*900,.1,i*.045);
 export { audio, on, tone, hiss, knock, bell, SND };
 export const sesAcik = () => son, sesAyar = (v) => { son = v; if (!v && A) A.suspend().catch(() => {}); };
 export const saatA = () => A.currentTime;
+/** Video kaydı için oyun seslerinin akışı. */
+export const sesAkisi = () => { if (!A) return null; if (!ak) { ak = A.createMediaStreamDestination(); out.connect(ak); } return ak.stream; };

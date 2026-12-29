@@ -17,7 +17,7 @@ import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
 import { konusBolum } from "/konus.js";
 
-const VERSION = "3.6.3";
+const VERSION = "3.7.0";
 const KIZMA = `<a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="900" height="360"><span><b>Kızma Birader</b><small>Yeni oyun: arkadaşlarınla ya da botlarla oyna</small></span></a>`;
 
 /* ---------- yardımcılar ---------- */
@@ -481,6 +481,7 @@ function arkEkle() { open(`<div class="stack center"><h3>Arkadaş ekle</h3><p cl
 let friendTick = 0;
 setInterval(() => { if (document.visibilityState !== "visible") return; friendTick++; if (FR?.list.length || FR?.giden.length || (S && S.phase !== "question" && S.players.length > 1) || friendTick % 6 === 0) friendsCall({}); }, 20_000);
 function invited(d) {
+  if (d.room?.[1] === ":") { const u = `/kizma/?${d.room[0] === "T" ? "t" : "o"}=${d.room.slice(2)}`, y = d.pid + d.room; if (asked === y || (S && S.phase !== "lobby") || dlg.open) return; asked = y; chime(); return open(`<div class="stack center">${disc(d, "huge")}<h3>${esc(d.name)} seni Kızma Birader ${d.room[0] === "T" ? "turnuvasına" : "masasına"} çağırıyor</h3><a class="btn main full" href="${u}">Katıl</a><button class="btn ghost full" data-do="noinv">Şimdi değil</button></div>`); }
   const key = d.pid + d.room; if (asked === key || d.room === code) return; if (S && S.phase !== "lobby") return; if (dlg.open) return; asked = key;
   chime(); open(`<div class="stack center">${disc(d, "huge")}<h3>${esc(d.name)} seni odasına çağırıyor</h3>${unvan(d.un)}<button class="btn main full" data-do="joininv" data-code="${d.room}">Katıl</button><button class="btn ghost full" data-do="noinv">Şimdi değil</button></div>`);
 }
@@ -983,7 +984,7 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Bildirime dokununca açık olan uygulama doğru yere gider; uygulama önündeyken gelen davet pencereyle gösterilir.
   navigator.serviceWorker.addEventListener("message", (e) => {
-    const u = e.data?.git; if (kapali) return; if (e.data?.push) return void friendsCall({});
+    const u = e.data?.git; if (kapali) return; if (String(u ?? "").startsWith("/kizma/") && !(S && S.phase !== "lobby")) return void (location.href = u); if (e.data?.push) return void friendsCall({});
     const o = String(u ?? "").match(/^\/o\/([A-Z]{4})$/); if (!u) return;
     const go = () => { if (dlg.open) dlg.close(); friendsCall({ act: "gordu" }); if (code) ws?.close(); enter(o[1]); };
     if (o && o[1] !== code) return S && S.phase !== "lobby" && me() ? confirmBox("Davete git", "Süren maçından ayrılıp arkadaşının odasına geçersin.", "Odaya geç", go) : go();

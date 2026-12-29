@@ -2,13 +2,13 @@
 // Konum: -1 ev, 0-39 yol (kendi başlangıcından itibaren), 40-43 hedef
 // opts: mode 'klasik'|'surpriz', team 2'ye 2, quick tek piyon + ek kurallar
 const abs=(p,n)=>(p.seat*10+n)%40;
-const SAFE=[5,15,25,35],KINDS=['buz','kalkan','roket','miknatis','sandik','buz'];
+const SAFE=[5,15,25,35],KINDS=['buz','kalkan','roket','miknatis','sandik','yer','cift','tuzak'];
 function makeTiles(rand,safe){for(;;){const c=[];for(let k=0;k<400&&c.length<KINDS.length;k++){const a=Math.floor(rand()*40);
-    if(a%10===0||(safe&&SAFE.includes(a))||c.some(b=>Math.min((a-b+40)%40,(b-a+40)%40)<4))continue;c.push(a)}
+    if(a%10===0||(safe&&SAFE.includes(a))||c.some(b=>Math.min((a-b+40)%40,(b-a+40)%40)<3))continue;c.push(a)}
   if(c.length===KINDS.length)return c.map((a,i)=>({a,k:KINDS[i]}))}}
 function newGame(players,opts,first=0,rand=Math.random){
   const n=opts.quick?1:opts.tas===2?2:4,z=()=>Array(n).fill(0);
-  const S={players:players.map(p=>({...p,pcs:n===2?[0,-1]:Array(n).fill(opts.quick?0:-1),frz:z(),shd:z()})),opts:{...opts},tiles:opts.mode==='surpriz'?makeTiles(rand,opts.safe):[],turn:first,phase:'roll',die:0,sixes:0,tries:1,rank:[],pick:null};
+  const S={players:players.map(p=>({...p,pcs:n===2?[0,-1]:Array(n).fill(opts.quick?0:-1),frz:z(),shd:z()})),opts:{...opts},tiles:opts.mode==='surpriz'?makeTiles(rand,opts.safe):[],turn:first,phase:'roll',die:0,sixes:0,tries:1,kat:1,rank:[],pick:null};
   S.tries=tries(S);return S}
 const mate=(S,t,q)=>!!S.opts.team&&S.players[t].seat%2===S.players[q].seat%2;
 function victim(S,t,n){ if(n<0||n>39)return null;const a=abs(S.players[t],n);
@@ -18,7 +18,7 @@ function victim(S,t,n){ if(n<0||n>39)return null;const a=abs(S.players[t],n);
 function canLand(S,t,n){if(n>43||S.players[t].pcs.includes(n))return false;const c=victim(S,t,n);
   if(c&&(mate(S,t,c.q)||S.players[c.q].shd[c.i]||(S.opts.safe&&SAFE.includes(abs(S.players[t],n)))))return false;return{cap:c}}
 function rawMoves(S,t,d){const p=S.players[t],out=[];
-  p.pcs.forEach((v,i)=>{if(p.frz[i]||(v<0&&d!==6))return;const n=v<0?0:v+d,l=canLand(S,t,n);if(l)out.push({i,from:v,to:n,cap:l.cap})});return out}
+  p.pcs.forEach((v,i)=>{if(p.frz[i]||(v<0&&d!==6))return;const n=v<0?0:v+d*(S.kat||1),l=canLand(S,t,n);if(l)out.push({i,from:v,to:n,cap:l.cap})});return out}
 function legal(S,d=S.die){const t=S.turn,m=rawMoves(S,t,d),home=S.players[t].pcs.includes(-1);
   if(S.opts.exit&&home){const ex=m.filter(x=>x.from<0);if(ex.length)return ex;
     const st=m.filter(x=>x.from===0);if(st.length)return st}
@@ -30,7 +30,7 @@ function tries(S){const pc=S.players[S.turn].pcs;
 function next(S){S.players[S.turn].frz.fill(0); // buz, sahibinin bir turu bitince erir
   do S.turn=(S.turn+1)%S.players.length;while(S.rank.includes(S.turn));
   S.players[S.turn].shd.fill(0); // kalkan, sıra sahibine dönünce biter
-  S.sixes=0;S.phase='roll';S.pick=null;S.tries=tries(S)}
+  S.sixes=0;S.phase='roll';S.pick=null;S.kat=1;S.tries=tries(S)}
 function roll(S,d){ // olay döndürür: move | again | retry | pass | three
   S.die=d;S.sixes=d===6?S.sixes+1:0;
   if(S.opts.three6&&S.sixes===3){next(S);return'three'}
@@ -41,6 +41,8 @@ function roll(S,d){ // olay döndürür: move | again | retry | pass | three
 function put1(S,t,i,l,n){S.players[t].pcs[i]=n;if(l.cap){const v=S.players[l.cap.q];v.pcs[l.cap.i]=-1;v.frz[l.cap.i]=0;v.shd[l.cap.i]=0}}
 function targets(S){const t=S.turn,out=[];if(!S.pick)return out;
   S.players.forEach((p,q)=>{if(q===t||mate(S,t,q))return;p.pcs.forEach((v,i)=>{if(v<0||v>39)return;
+    // yer değiştirme: yalnızca seni ileri götüren, kalkansız piyonlar
+    if(S.pick.k==='yer'){const me=S.players[t],my=me.pcs[S.pick.i],b=(abs(p,v)-me.seat*10+40)%40;if(b>my&&!p.shd[i])out.push({q,i,from:v,to:(abs(me,my)-p.seat*10+40)%40,ben:b});return}
     if(S.pick.k==='buz'){if(!p.frz[i])out.push({q,i,from:v,to:v})}
     else if(v>=3&&!p.pcs.includes(v-3)&&!victim(S,q,v-3))out.push({q,i,from:v,to:v-3})})});return out}
 function finish(S,r){const p=S.players[S.turn];
@@ -49,7 +51,7 @@ function finish(S,r){const p=S.players[S.turn];
     else if(S.rank.length>=all.length-1){all.forEach(k=>S.rank.includes(k)||S.rank.push(k));S.phase='over';return r}
     next(S);return r}
   if(r.again){S.phase='roll';S.pick=null;S.tries=1}else next(S);return r}
-function move(S,i,rand=Math.random){const m=S.phase==='move'&&legal(S).find(x=>x.i===i);if(!m)return null;
+function move(S,i,rand=Math.random){const m=S.phase==='move'&&legal(S).find(x=>x.i===i);if(!m)return null;S.kat=1;
   const t=S.turn,p=S.players[t];put1(S,t,i,m,m.to);
   const r={...m,again:S.die===6||!!(m.cap&&S.opts.bonus),done:false},tile=m.to<40&&S.tiles.find(x=>x.a===abs(p,m.to));
   if(!tile)return finish(S,r);r.tile=tile.k;
@@ -57,28 +59,30 @@ function move(S,i,rand=Math.random){const m=S.phase==='move'&&legal(S).find(x=>x
   if(tile.k==='roket'){const o=[3,4,5].map(d=>({to:m.to+d,l:canLand(S,t,m.to+d)})).filter(x=>x.l);
     if(o.length){const b=o[Math.floor(rand()*o.length)];put1(S,t,i,b.l,b.to);r.boost={to:b.to,cap:b.l.cap};if(b.l.cap&&S.opts.bonus)r.again=true}}
   if(tile.k==='sandik'){const x=rand();if(x<.6)r.chest={k:'tl',n:10+5*Math.floor(rand()*5)};else if(x<.8){r.chest={k:'zar'};r.again=true}else{r.chest={k:'kalkan'};p.shd[i]=1}}
-  if(tile.k==='buz'||tile.k==='miknatis'){S.pick={k:tile.k,again:r.again};if(targets(S).length){S.phase='pick';return r}S.pick=null;r.none=true}
+  if(tile.k==='cift'){r.again=true;S.kat=2}
+  if(tile.k==='tuzak')for(let d=5;d;d--){const l=m.to-d>=0&&canLand(S,t,m.to-d);if(l&&!l.cap){p.pcs[i]=r.fall=m.to-d;break}}
+  if(tile.k==='buz'||tile.k==='miknatis'||tile.k==='yer'){S.pick={k:tile.k,i,again:r.again};if(targets(S).length){S.phase='pick';return r}S.pick=null;r.none=true}
   return finish(S,r)}
 function choose(S,q,i){const x=S.phase==='pick'&&targets(S).find(x=>x.q===q&&x.i===i);if(!x)return null;
-  const k=S.pick.k;if(k==='buz')S.players[q].frz[i]=1;else S.players[q].pcs[i]=x.to;
+  const k=S.pick.k,me=S.pick.i;if(k==='buz')S.players[q].frz[i]=1;else S.players[q].pcs[i]=x.to;if(k==='yer'){S.players[S.turn].pcs[me]=x.ben;x.me=me}
   return finish(S,{...x,k,again:S.pick.again,done:false})}
 /** Yarışacak gerçek oyuncu kalmayınca kalanlar yoldaki ilerlemelerine göre sıralanır ve maç biter. */
-function kapat(S){const top=k=>S.players[k].pcs.reduce((a,v)=>a+v+1,0);S.players.map((_,k)=>k).filter(k=>!S.rank.includes(k)).sort((a,b)=>top(b)-top(a)).forEach(k=>S.rank.push(k));S.phase='over';S.pick=null}
-const botTarget=S=>targets(S).sort((a,b)=>b.from-a.from)[0];
+function kapat(S){const tek=k=>S.players[k].pcs.reduce((a,v)=>a+v+1,0),top=k=>S.opts.team?S.players.reduce((a,_,q)=>a+(q===k||mate(S,k,q)?tek(q):0),0)*1000+(S.players[k].seat%2):tek(k);if(S.opts.team)S.rank=[];S.players.map((_,k)=>k).filter(k=>!S.rank.includes(k)).sort((a,b)=>top(b)-top(a)).forEach(k=>S.rank.push(k));S.phase='over';S.pick=null}
+const botTarget=S=>targets(S).sort((a,b)=>S.pick.k==='yer'?b.ben-a.ben:b.from-a.from)[0];
 function botPick(S){const p=S.players[S.turn];
   const danger=n=>n<0||n>39?0:S.players.reduce((s,o,q)=>q===S.turn||mate(S,S.turn,q)||S.rank.includes(q)?s:s+o.pcs.filter(v=>{if(v<0||v>39)return false;const g=(abs(p,n)-abs(o,v)+40)%40;return g>0&&g<7&&v+g<40}).length,0);
-  return legal(S).map(m=>({i:m.i,s:(m.cap?60+S.players[m.cap.q].pcs[m.cap.i]:0)+(m.from<0?40:0)+(m.to>39&&m.from<40?35:0)+(m.to<40&&S.tiles.some(x=>x.a===abs(p,m.to))?18:0)+(m.from===0?8:0)+m.to/10+12*(danger(m.from)-danger(m.to))})).sort((a,b)=>b.s-a.s)[0].i}
+  return legal(S).map(m=>({i:m.i,s:(m.cap?60+S.players[m.cap.q].pcs[m.cap.i]:0)+(m.from<0?40:0)+(m.to>39&&m.from<40?35:0)+(m.to<40?S.tiles.reduce((a,x)=>x.a===abs(p,m.to)?(x.k==='tuzak'?-22:18):a,0):0)+(m.from===0?8:0)+m.to/10+12*(danger(m.from)-danger(m.to))})).sort((a,b)=>b.s-a.s)[0].i}
 
 export { abs, SAFE, newGame, mate, legal, roll, move, targets, choose, botTarget, botPick, tries, kapat };
 
 /* ---------- market ve görevler ---------- */
-export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Tahta"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"]];
+export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Masa"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"]];
 /** Ürünler yalnızca görünümü değiştirir. [kod, ad, TL] */
 export const ITEM = {
-  tas: [["klasik", "Klasik", 0], ["tekerlek", "Tekerlek", 80], ["damacana", "Damacana", 120], ["kurt", "Kurt", 200], ["aslan", "Aslan", 250]],
+  tas: [["klasik", "Klasik", 0], ["cay", "Çay bardağı", 70], ["tekerlek", "Tekerlek", 80], ["damacana", "Damacana", 120], ["tup", "Tüp", 120], ["kurt", "Kurt", 200], ["aslan", "Aslan", 250], ["tac", "Şampiyon tacı", null, "Turnuva kazanana"]],
   iz: [["yok", "İz yok", 0], ["duman", "Duman", 60], ["buz", "Buz", 90], ["alev", "Alev", 120], ["gokkusagi", "Gökkuşağı", 150]],
-  zar: [["fildisi", "Fildişi", 0], ["buz", "Buz zar", 90], ["altin", "Altın zar", 180]],
-  tahta: [["kraliyet", "Kraliyet", 0], ["ahsap", "Ahşap", 100], ["mermer", "Mermer", 150], ["abanoz", "Abanoz", 150]],
+  zar: [["fildisi", "Fildişi", 0], ["buz", "Buz zar", 90], ["zumrut", "Zümrüt zar", 140], ["altin", "Altın zar", 180]],
+  tahta: [["kraliyet", "Kraliyet", 0], ["ahsap", "Ahşap", 100], ["mermer", "Mermer", 150], ["abanoz", "Abanoz", 150], ["kahve", "Kahvehane", 220], ["sahil", "Semizkumlar sahili", 220], ["yilbasi", "Yılbaşı masası", 220]],
   kir: [["kivilcim", "Kıvılcım", 0], ["yildirim", "Yıldırım", 130]],
   kazan: [["altin", "Altın yağmuru", 0], ["havai", "Havai fişek", 130]],
 };
@@ -89,12 +93,17 @@ export const gorevler = (day) => { const n = Math.floor(Date.parse(day + "T00:00
 export const TL_BAS = 200, TL_SIRA = [50, 25, 10, 5], TL_BOT = [15, 5], TL_TAKIM = [40, 10];
 export const EK = [["tries3", "Yolda piyonu olmayan, 6 için üç kez dener"], ["bonus", "Piyon kırana ek zar hakkı"], ["exit", "6 gelince piyon çıkarmak ve başlangıç karesini boşaltmak zorunlu"], ["must", "Kırma imkânı varsa kırmak zorunlu"], ["safe", "Yıldızlı karelerde piyon kırılamaz"]];
 export const SOZ = ["Kızma birader!", "Eline sağlık", "Hadi, sıra sende", "Bol şans", "Bu sayılmaz!", "😂", "😡", "👏", "❄️", "🔥"];
+/** Seviye adları ve gereken puan. Gerçek rakiple oynamak botla oynamaktan çok puan verir. */
+export const SEVIYE = [["Çırak", 0], ["Kalfa", 150], ["Usta", 500], ["Büyük usta", 1200], ["Üstat", 2500], ["Efsane", 5000]], SEV_TL = 100;
+export const seviye = (xp) => { const i = SEVIYE.findLastIndex((s) => xp >= s[1]), n = SEVIYE[i + 1]; return { i, ad: SEVIYE[i][0], xp, alt: SEVIYE[i][1], ust: n?.[1] ?? null, sonra: n?.[0] ?? null }; };
+export const macXp = (gercek, kazandi, kir = 0) => (gercek ? 20 + (kazandi ? 30 : 0) + 3 * Math.min(10, kir) : 8 + (kazandi ? 8 : 0) + Math.min(10, kir));
+export const TUR_TL = [200, 100, 50];
 export const SURE = 20_000, SURE_SEC = 5000;
 /** Ortalama maç süresi, dakika: kişi sayısı → piyon sayısı. */
 export const DAKIKA = { 2: { 1: 2, 2: 4, 4: 12 }, 3: { 1: 3, 2: 8, 4: 25 }, 4: { 1: 5, 2: 13, 4: 40 } };
 /** Bir olayın ekranda sürdüğü yaklaşık süre. Sunucu süreyi ve bot hamlesini buna göre başlatır. */
 export function olaySure(e) {
   if (e.k === "zar") return 1250 + (e.r === "move" ? 200 : 1000);
-  if (e.k === "sec") return 1500;
-  return 500 + (e.from < 0 ? 600 : (e.to - e.from) * 290) + (e.cap ? 1000 : 0) + (e.tile ? 1000 : 0) + (e.boost ? 800 + (e.boost.cap ? 1000 : 0) : 0);
+  if (e.k === "sec") return e.tip === "yer" ? 2100 : 1500;
+  return 500 + (e.from < 0 ? 600 : (e.to - e.from) * 290) + (e.cap ? 1700 : 0) + (e.tile ? 1000 : 0) + (e.fall != null ? 700 : 0) + (e.boost ? 800 + (e.boost.cap ? 1700 : 0) : 0);
 }
