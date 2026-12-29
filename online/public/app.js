@@ -17,7 +17,7 @@ import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
 import { konusBolum } from "/konus.js";
 
-const VERSION = "3.5.0";
+const VERSION = "3.6.0";
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -223,6 +223,7 @@ function home() {
   <div class="stack">
     ${fresh ? `<button class="btn full" data-do="rejoin" data-code="${esc(l.code)}">${esc(l.title ?? l.code)}: geri dön</button>` : ""}
     <button class="btn main full" data-do="create">Oda kur</button>
+    <a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="800" height="360"><span><b>Kızma Birader</b><small>Yeni oyun: arkadaşlarınla ya da botlarla oyna</small></span></a>
     <div class="stack" id="ark">${arkAna()}</div>
     <div class="stack" id="duel">${BOLUM.gece.ana() + BOLUM.duello.ana() + BOLUM.kulup.ana() + BOLUM.sezon.ana() + BOLUM.etkinlik.ana()}</div>
     <div class="iki" id="iki">${BOLUM.lig.anaKart()}</div>
@@ -992,6 +993,6 @@ if ("serviceWorker" in navigator) {
 }
 
 try { if (sessionStorage.getItem("arena_done")) { sessionStorage.removeItem("arena_done"); toast(`Uygulama güncel: ${VERSION}`); } const ms = sessionStorage.getItem("arena_mesaj"); if (ms) { sessionStorage.removeItem("arena_mesaj"); toast(ms); } } catch {}
-if (!kapali) { loadMe(); friendsCall({}); } checkUpdate(false);
+if (!kapali) { try { const d = sessionStorage.getItem("kizma_don"); if (d) { sessionStorage.removeItem("kizma_don"); if (d.startsWith("/kizma/")) location.replace(d); } } catch {} loadMe(); friendsCall({}); } checkUpdate(false);
 setInterval(() => checkUpdate(false), 5 * 60_000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(false); });

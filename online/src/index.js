@@ -4,7 +4,9 @@ import * as E from "./engine.js";
 import { REACTIONS } from "../public/catalog.js";
 import { trDay, carkOdul } from "../public/ilerleme.js";
 import { yedekAkis } from "./yedek.js";
+import { kizmaApi } from "./kizma.js";
 export { Arena } from "./arena.js";
+export { Kizma } from "./kizma.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
 const CATS = [...new Set(BANK.filter((q) => !q.img && !q.ses).map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
@@ -31,6 +33,7 @@ export default {
       }
       return json({ error: "Oda açılamadı, tekrar dene." }, 503);
     }
+    if (url.pathname.startsWith("/api/kizma/")) return kizmaApi(req, env, url);
     const arena = env.ARENA.getByName("main");
     const foto = url.pathname.match(/^\/api\/foto\/([a-z0-9]{12})$/);
     if (foto) {

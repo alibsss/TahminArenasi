@@ -1,15 +1,17 @@
 {
-  "v": "3.5.0",
-  "t": "28 Aralık 2026",
+  "v": "3.6.0",
+  "t": "29 Aralık 2026",
   "n": [
-    "Yılbaşı Gecesi Turnuvası: 31 Aralık 21.00, herkes aynı anda oynuyor",
-    "Sezon yolu: 1 Ocak’ta başlıyor, 30 basamak, 30 ödül",
-    "Kendi sorunu yaz, onaylanınca herkes oynasın",
-    "Odada sesli sohbet: kurucu açar, isteyen katılır",
-    "7 gün üst üste gelene sürpriz hediye",
-    "Hesabından diğer cihazlarda tek dokunuşla çık"
+    "Kızma Birader geldi: ana sayfadaki karttan aç",
+    "2-4 kişi, takım ya da botlarla oyna",
+    "Klasik ya da sürprizli: buz, kalkan, roket, mıknatıs, sandık",
+    "Kendi marketi ve görevleri var, TL ile"
   ],
   "old": [
+    {
+      "v": "3.5",
+      "n": "Büyük turnuva, sezon yolu, sesli sohbet"
+    },
     {
       "v": "3.4",
       "n": "Kullanıcı adı ve şifreyle kalıcı hesap"

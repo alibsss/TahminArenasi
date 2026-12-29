@@ -40,3 +40,15 @@ Yerelde çalıştırma: `npm install`, `npm run dev`. Test: `npm test`.
 - Sıfırlama kodunu sahip, `/s/sahip` sayfasından WhatsApp ya da SMS ile kayıtlı numaraya gönderir. Otomatik SMS servisi yoktur.
 - Yeni sürümde `public/app.js` içindeki `VERSION`, `public/version.json` ve en son `yayin-surumu.txt` birlikte değiştirilir.
 - `public/qrcode.mjs`: qrcode-generator (MIT, Kazuhiko Arase). `public/fonts`: Rubik ve Paytone One (SIL OFL 1.1). Karakterler ve logo bu proje için çizildi.
+
+## Kızma Birader
+
+`/kizma/` altında ayrı bir oyundur; Tahmin Arenası hesabıyla girilir, parası (TL), marketi ve görevleri ayrıdır.
+
+| Dosya | Görevi |
+| --- | --- |
+| `public/kizma/motor.js` | Kurallar, market ve görev tanımları. Sunucu da telefon da bunu kullanır |
+| `src/kizma.js` | Oda sunucusu: zarı atar, hamleyi denetler, süreyi, botları ve kopan oyuncuyu yönetir |
+| `src/kizmaHesap.js` | TL, ürünler, görevler, haftalık sıralama, açık odalar |
+| `public/kizma/sahne.js` | Üç boyutlu tahta ve animasyonlar (three.js r128, MIT) |
+| `public/kizma/oyun.js` | Ekranlar ve bağlantı |

@@ -1,0 +1,168 @@
+import { DurableObject } from "cloudflare:workers";
+import { EK, SOZ, SURE, SURE_SEC, botPick, botTarget, choose, mate, move, newGame, olaySure, roll, targets } from "../public/kizma/motor.js";
+
+const ABC = "ABCDEFGHJKLMNPRSTUVYZ", TOKEN = /^[A-Za-z0-9_-]{20,64}$/, now = () => Date.now();
+const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+/** Güvenli zar: 1-6 eşit olasılıkla. Sayı yalnızca burada üretilir, telefondan gelemez. */
+const zar = () => { const a = new Uint8Array(1); do crypto.getRandomValues(a); while (a[0] > 251); return (a[0] % 6) + 1; };
+const BOTLAR = ["Bot Yaman", "Bot Defne", "Bot Kaya", "Bot Nehir"], SEAT = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
+const BOS = 60 * 60_000, TERK = 5 * 60_000, KOPUK = 4000, UZUN = 60_000, KAYIT = 8000, HIZLI = 20_000;
+const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
+
+/** Kızma Birader'in /api/kizma/ altındaki istekleri. */
+export async function kizmaApi(req, env, url) {
+  const arena = env.ARENA.getByName("main"), yol = url.pathname.slice(10), m = yol.match(/^\/oda\/([A-Z]{4})\/ws$/);
+  if (m) { if (![...m[1]].every((c) => ABC.includes(c))) return json({ error: "Oda bulunamadı." }, 404); if (req.headers.get("Upgrade") !== "websocket") return json({ error: "WebSocket gerekli." }, 426); return env.KIZMA.getByName(m[1]).fetch(req); }
+  if (yol === "/odalar") return json({ odalar: await arena.kizOdalar() });
+  const tok = req.headers.get("x-arena") ?? ""; if (!TOKEN.test(tok)) return json({ error: "Geçersiz istek." }, 400);
+  if (yol === "/hesap" && req.method === "GET") return json({ ...(await arena.kizMe(tok)), sira: await arena.kizSira() });
+  if (req.method !== "POST") return json({ error: "Bulunamadı." }, 404);
+  const raw = await req.text(); if (raw.length > 2000) return json({ error: "Geçersiz istek." }, 413); let b; try { b = JSON.parse(raw || "{}"); } catch {} if (!b || typeof b !== "object") return json({ error: "Geçersiz istek." }, 400);
+  if (yol === "/hesap") { const o = await arena.kizma(tok, b); return json(o, o.error ? 400 : 200); }
+  const ac = async (hizli) => { for (let i = 0; i < 6; i++) { const code = Array.from({ length: 4 }, () => ABC[Math.floor(rnd() * ABC.length)]).join(""); if (await env.KIZMA.getByName(code).create(code, hizli)) return code; } return null; };
+  if (yol === "/oda") { const code = await ac(false); return code ? json({ code }) : json({ error: "Oda açılamadı, yeniden dene." }, 503); }
+  if (yol === "/hizli") {
+    for (const c of await arena.kizBekleyen()) if (await env.KIZMA.getByName(c).yerVar(tok)) return json({ code: c });
+    const code = await ac(true); return code ? json({ code }) : json({ error: "Oda açılamadı, yeniden dene." }, 503);
+  }
+  return json({ error: "Bulunamadı." }, 404);
+}
+
+/** Tek bir Kızma Birader odası. Zarı atan, hamleyi kontrol eden ve süreyi tutan hakem burasıdır; telefon yalnızca istek gönderir. */
+export class Kizma extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.arena = env.ARENA.getByName("main"); this.sira = Promise.resolve(); this.kayit = 0; this.saat = null;
+    ctx.blockConcurrencyWhile(async () => { this.r = (await ctx.storage.get("oda")) ?? null; if (this.r) this.kur(); });
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  serial(f) { const p = this.sira.then(f); this.sira = p.catch((e) => console.error("kizma", e)); return p; }
+
+  async create(code, hizli) {
+    if (this.r) return false;
+    this.r = { code, hizli: !!hizli, faz: "lobi", host: null, uye: [], n: 0, no: 0, opts: { kisi: 2, mode: "surpriz", team: false, quick: false, bot: true, gizli: false, ...Object.fromEntries(EK.map(([k]) => [k, false])) }, bas: 0, bit: 0, son: null, at: now() };
+    if (hizli) this.r.bit = now() + HIZLI; await this.yaz(true); return true;
+  }
+  /** Hızlı eşleşme: odada yer var mı. Aynı oyuncu kendi eski odasına düşmez. */
+  yerVar(k) { const r = this.r; return !!r && r.faz === "lobi" && r.hizli && r.uye.length > 0 && r.uye.length < r.opts.kisi && !r.uye.some((u) => u.k === k) && r.bit - now() > 1500; }
+
+  /* ---------- kayıt ve zamanlayıcı ---------- */
+  /** Her hamlede diske yazılmaz: ücretsiz kota korunur. Sunucu yeniden başlarsa maç en çok birkaç saniye geriden sürer. */
+  async yaz(hemen) { this.r.at = now(); if (!hemen && now() - this.kayit < KAYIT) return; this.kayit = now(); await this.ctx.storage.put("oda", this.r); await this.ctx.storage.setAlarm(now() + (this.r.faz === "oyun" ? 45_000 : BOS)); }
+  kur() {
+    clearTimeout(this.saat); this.saat = null; const r = this.r; if (!r) return; let at = 0;
+    if (r.faz === "lobi" && r.hizli && r.uye.length) at = r.bit; if (r.faz === "oyun") at = this.isAt();
+    if (at) this.saat = setTimeout(() => this.serial(() => this.zaman()), Math.max(20, at - now()));
+  }
+  async alarm() { await this.serial(async () => {
+    const r = this.r; if (!r) return;
+    // Odada beklerken bağlantısı 15 saniye gelmeyen çıkarılır; boşalan oda silinir.
+    if (r.faz === "lobi") { for (const u of [...r.uye]) if (!this.bagli(u.k)) { await this.cikar(u.k); if (!this.r) return; } if (!r.uye.length) return this.sil(); return this.yaz(true); }
+    const acik = this.ctx.getWebSockets().length;
+    if (r.faz === "oyun" && (acik || now() - (r.issiz || now()) < TERK)) { await this.yaz(true); if (!this.saat) this.kur(); return; }
+    if (!acik) return this.sil(); await this.yaz(true);
+  }); }
+  async sil() { clearTimeout(this.saat); this.saat = null; const c = this.r?.code; this.r = null; this.listede = null; await this.ctx.storage.deleteAll(); await this.ctx.storage.deleteAlarm(); if (c) await this.arena.kizListe(c, null); }
+
+  /* ---------- bağlantı ---------- */
+  bagli(k, haric) { return this.ctx.getWebSockets().some((w) => w !== haric && w.readyState === WebSocket.OPEN && w.deserializeAttachment()?.k === k); }
+  yolla(w, m) { try { w.send(JSON.stringify(m)); } catch {} }
+  hepsi(m) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.k) try { w.send(s); } catch {} }
+  async fetch() {
+    if (this.ctx.getWebSockets().length >= 24) return json({ error: "Oda dolu." }, 429);
+    const p = new WebSocketPair(); this.ctx.acceptWebSocket(p[1]); return new Response(null, { status: 101, webSocket: p[0] });
+  }
+  /** Telefona giden görüntü. Hesap kimlikleri asla gönderilmez; herkes birbirini yalnızca sıra numarasıyla bilir. */
+  gorunum(k) {
+    const r = this.r, S = r.S, t = now(), oy = r.faz === "lobi" ? r.uye : r.oy;
+    return { t: "durum", code: r.code, faz: r.faz, hizli: r.hizli, n: r.n, opts: r.opts, host: oy.findIndex((u) => u.k === r.host), ben: oy.findIndex((u) => u.k === k && !u.cikti), oy: oy.map((u) => ({ ad: u.ad, pid: u.pid ?? null, eq: u.eq ?? {}, bot: !!u.bot || !!u.cikti, var: !!u.bot || this.bagli(u.k) })), S: S ?? null, kalan: r.faz === "oyun" ? Math.max(0, r.son - t) : r.faz === "lobi" && r.hizli ? Math.max(0, r.bit - t) : 0, sonuc: r.faz === "bitti" ? { ...r.sonuc, ben: r.sonuc.odul?.[k] ?? null, odul: undefined } : null };
+  }
+  durum() { for (const w of this.ctx.getWebSockets()) { const k = w.deserializeAttachment()?.k; if (k) this.yolla(w, this.gorunum(k)); } }
+  liste() {
+    const r = this.r, v = r.faz === "lobi" && r.uye.length && !r.opts.gizli ? { title: r.uye.find((u) => u.k === r.host)?.ad ?? "Oda", n: r.uye.length, en: r.hizli ? r.opts.kisi : 4, mode: r.opts.mode, hizli: r.hizli } : null, s = JSON.stringify(v);
+    if (s === this.listede || (!v && !this.listede)) return; this.listede = s; if (!v) this.listede = null; this.ctx.waitUntil(this.arena.kizListe(r.code, v).catch(() => { this.listede = ""; }));
+  }
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > 1000) return ws.close(1009, "büyük"); let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== "object") return;
+    await this.serial(() => this.mesaj(ws, m));
+  }
+  webSocketClose(ws, c) { try { ws.close(c === 1005 || c === 1006 ? 1000 : c); } catch {} return this.serial(() => this.koptu(ws)); }
+  webSocketError(ws) { return this.serial(() => this.koptu(ws)); }
+  async koptu(ws) {
+    const r = this.r, k = ws.deserializeAttachment()?.k; if (!r || !k || this.bagli(k, ws)) return; ws.serializeAttachment(null);
+    if (r.faz === "lobi") { const u = r.uye.find((x) => x.k === k); if (u) u.kopuk = now(); this.durum(); await this.yaz(true); return this.ctx.storage.setAlarm(now() + 15_000); }
+    const o = r.oy.find((x) => x.k === k); if (o) o.kopuk = now(); if (!r.oy.some((x) => !x.bot && !x.cikti && this.bagli(x.k))) r.issiz = now(); this.durum(); this.kur(); await this.yaz(true);
+  }
+  async cikar(k) {
+    const r = this.r; if (r.faz === "lobi") { r.uye = r.uye.filter((u) => u.k !== k); if (r.host === k) r.host = r.uye[0]?.k ?? null; if (!r.uye.length) return this.sil(); this.durum(); this.liste(); this.kur(); return this.yaz(true); }
+    const o = r.oy.find((x) => x.k === k && !x.cikti); if (!o) return; o.cikti = true; o.ad0 = o.ad; if (r.host === k) r.host = r.oy.find((x) => !x.bot && !x.cikti)?.k ?? null;
+    if (!r.oy.some((x) => !x.bot && !x.cikti)) return this.sil(); this.durum(); this.kur(); await this.yaz(true);
+  }
+
+  async mesaj(ws, m) {
+    const r = this.r;
+    if (m.t === "hello") {
+      if (!TOKEN.test(m.token ?? "")) return ws.close(4001, "kimlik"); if (!r) return ws.close(4004, "oda yok"); const k = m.token, g = await this.arena.kizGiren(k);
+      if (r.faz === "lobi" && !r.uye.some((u) => u.k === k)) { if (r.uye.length >= (r.hizli ? r.opts.kisi : 4)) return ws.close(4003, "dolu"); r.uye.push({ k }); r.host ??= k; if (!r.hizli) r.opts.kisi = Math.max(r.opts.kisi, r.uye.length); }
+      const o = (r.faz === "lobi" ? r.uye : r.oy).find((x) => x.k === k && !x.cikti); if (!o) return ws.close(4003, "sürüyor"); Object.assign(o, g, { kopuk: 0 }); r.issiz = 0; ws.serializeAttachment({ k });
+      if (r.faz === "lobi" && r.hizli && r.uye.length >= r.opts.kisi) r.bit = Math.min(r.bit, now() + 2500);
+      this.durum(); this.liste(); this.kur(); return this.yaz(true);
+    }
+    const k = ws.deserializeAttachment()?.k; if (!k || !r) return; const hata = (x) => this.yolla(ws, { t: "hata", m: x });
+    if (m.t === "cik") { ws.serializeAttachment(null); try { ws.close(4000, "çıktı"); } catch {} return this.cikar(k); }
+    if (m.t === "soz") { const oy = r.faz === "lobi" ? r.uye : r.oy, i = oy.findIndex((u) => u.k === k && !u.cikti); if (i < 0 || !SOZ.includes(m.x) || now() - (oy[i].soz ?? 0) < 1200) return; oy[i].soz = now(); return this.hepsi({ t: "soz", i, x: m.x }); }
+    if (m.t === "yenile") { const o = (r.faz === "lobi" ? r.uye : r.oy).find((u) => u.k === k); if (o) Object.assign(o, await this.arena.kizGiren(k)); return this.durum(); }
+    if (m.t === "ayar") {
+      if (r.faz !== "lobi" || r.host !== k || r.hizli) return; const o = r.opts, s = m.s ?? {};
+      if ([2, 3, 4].includes(s.kisi)) o.kisi = Math.max(s.kisi, r.uye.length); if (["klasik", "surpriz"].includes(s.mode)) o.mode = s.mode;
+      for (const a of ["team", "quick", "bot", "gizli", ...EK.map((x) => x[0])]) if (typeof s[a] === "boolean") o[a] = s[a];
+      if (s.team === true) o.kisi = 4; else if (o.kisi !== 4) o.team = false; this.durum(); this.liste(); return this.yaz(true);
+    }
+    if (m.t === "basla") { if (r.faz !== "lobi" || r.host !== k || r.hizli) return; const e = this.basla(); return e ? hata(e) : this.yaz(true); }
+    if (m.t === "tekrar") { if (r.faz !== "bitti") return; return this.lobiye(k); }
+    if (r.faz !== "oyun") return;
+    // Hamle isteği: doğru oyuncu, doğru aşama ve ekrandaki son durum olmalı. Tekrarlanan ya da geç kalan istek işlenmez.
+    const S = r.S, me = r.oy.findIndex((u) => u.k === k && !u.cikti); if (me < 0 || S.turn !== me || m.n !== r.n) return this.yolla(ws, this.gorunum(k));
+    if (m.t === "zar" && S.phase === "roll") return this.at(); if (m.t === "oyna" && S.phase === "move") return this.oyna(m.i, ws); if (m.t === "sec" && S.phase === "pick") return this.sec(m.q, m.i, ws);
+    this.yolla(ws, this.gorunum(k));
+  }
+
+  /* ---------- maç ---------- */
+  async lobiye(k) {
+    const r = this.r; if (r.hizli) return; r.uye = r.oy.filter((u) => !u.bot && !u.cikti && this.bagli(u.k)).map(({ k, ad, pid, eq }) => ({ k, ad, pid, eq })); if (!r.uye.some((u) => u.k === r.host)) r.host = k;
+    r.faz = "lobi"; r.S = null; r.oy = null; r.sonuc = null; r.n++; this.durum(); this.liste(); await this.yaz(true);
+  }
+  basla() {
+    const r = this.r, o = r.opts, say = o.bot ? o.kisi : r.uye.length; if (say < 2) return "Başlamak için en az iki oyuncu gerekir. Bir arkadaşını çağır ya da botları aç."; if (o.team && say !== 4) return "Takım oyunu için dört oyuncu gerekir.";
+    r.oy = r.uye.map((u) => ({ ...u, tl: 0, say: {} })); for (let i = 0; r.oy.length < say; i++) r.oy.push({ k: null, bot: true, ad: BOTLAR[i], eq: {} });
+    // İlk sırayı en yüksek zar belirler; eşit kalanlar yeniden atar.
+    let c = r.oy.map((_, i) => i), z; const ilk = r.oy.map(() => 0); do { z = c.map((i) => (ilk[i] = zar())); const mx = Math.max(...z); c = c.filter((_, j) => z[j] === mx); } while (c.length > 1);
+    r.S = newGame(SEAT[say].map((seat) => ({ seat })), { mode: o.mode, team: o.team, quick: o.quick, three6: true, ...Object.fromEntries(EK.map(([k]) => [k, o[k]])) }, c[0], rnd);
+    r.faz = "oyun"; r.no++; r.gid = `${r.code}-${now().toString(36)}-${r.no}`; r.n++; r.bas = now(); r.bosta = now() + 3200; r.son = r.bosta + SURE; r.ilk = ilk; r.sonuc = null; this.durum(); this.hepsi({ t: "ilk", z: ilk, kim: c[0] }); this.liste(); this.kur(); return null;
+  }
+  /** Sıradaki oyuncunun yerine ne zaman oynanacağı: bot hemen, kopan oyuncu birkaç saniye sonra, diğerleri süre dolunca. */
+  isAt() { const r = this.r, o = r.oy[r.S.turn]; if (o.bot || o.cikti) return r.bosta + 550; if (o.kopuk && !this.bagli(o.k)) return Math.min(r.son, Math.max(r.bosta + 550, o.kopuk + (now() - o.kopuk > UZUN ? 0 : KOPUK))); return r.son + 900; }
+  async zaman() {
+    const r = this.r; if (!r) return; if (r.faz === "lobi") { if (r.hizli && r.uye.length && now() >= r.bit - 50) { this.basla(); await this.yaz(true); } else this.kur(); return; }
+    if (r.faz !== "oyun") return; if (now() < this.isAt() - 30) return this.kur(); if (r.issiz && now() - r.issiz > TERK) return this.sil();
+    const S = r.S; if (S.phase === "roll") return this.at(); if (S.phase === "pick") { const x = botTarget(S); return this.sec(x.q, x.i); } return this.oyna(botPick(S));
+  }
+  say(t, x, n = 1) { const o = this.r.oy[t]; if (!o.bot && !o.cikti) o.say[x] = (o.say[x] ?? 0) + n; }
+  async yay(e) {
+    const r = this.r, S = r.S, t = now(); r.n++; r.bosta = Math.max(t, r.bosta - 400) + olaySure(e); r.son = r.bosta + (S.phase === "pick" ? SURE_SEC + 700 : SURE); if (S.phase === "over") await this.bitir();
+    this.hepsi({ t: "olay", n: r.n, e, S, kalan: r.son - t }); if (S.phase === "over") { r.faz = "bitti"; this.durum(); clearTimeout(this.saat); this.saat = null; return this.yaz(true); }
+    this.kur(); await this.yaz(false);
+  }
+  at() { const S = this.r.S, t = S.turn, d = zar(); if (d === 6) this.say(t, "alti"); const x = roll(S, d); return this.yay({ k: "zar", t, d, r: x }); }
+  oyna(i, ws) {
+    const S = this.r.S, t = S.turn, x = move(S, i, rnd); if (!x) return ws && this.yolla(ws, this.gorunum(ws.deserializeAttachment().k));
+    for (const c of [x.cap, x.boost?.cap]) if (c) this.say(t, "kir"); if ((x.boost?.to ?? x.to) > 39 && x.from < 40) this.say(t, "hedef"); if (x.tile === "sandik") { this.say(t, "sandik"); if (x.chest.k === "tl") this.r.oy[t].tl = (this.r.oy[t].tl ?? 0) + x.chest.n; }
+    return this.yay({ k: "oyna", t, ...x });
+  }
+  sec(q, i, ws) { const S = this.r.S, t = S.turn, x = targets(S).some((y) => y.q === q && y.i === i) && choose(S, q, i); if (!x) return ws && this.yolla(ws, this.gorunum(ws.deserializeAttachment().k)); if (x.k === "buz") this.say(t, "buz"); return this.yay({ ...x, tip: x.k, k: "sec", t }); }
+  async bitir() {
+    const r = this.r, S = r.S, kaz = (t) => t === S.rank[0] || mate(S, S.rank[0], t);
+    // Bir dakikadan uzun süredir dönmeyen oyuncu ödül almaz.
+    const rows = r.oy.flatMap((o, t) => (o.bot || o.cikti || (!this.bagli(o.k) && now() - (o.kopuk || 0) > UZUN) ? [] : [{ k: o.k, sira: S.rank.indexOf(t), kazandi: kaz(t), takim: !!S.opts.team, tl: o.tl, say: o.say }]));
+    let odul = null; if (rows.length) try { odul = await this.arena.kizBitti(r.gid, rows); } catch (e) { console.error("odul", e); } r.sonuc = { rank: S.rank, kazanan: S.rank.filter(kaz), odul };
+  }
+}
