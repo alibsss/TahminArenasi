@@ -21,7 +21,7 @@ test("buz yalnız seçilen piyonu bir tur dondurur, kalkan kırdırmaz", () => {
   [s] = Z("kalkan", [5, -1, -1, -1], [25, -1, -1, -1]); s.die = 3; eq(E.legal(s).length, 0); E.roll(s, 3); eq(s.players[0].shd[0], 0);
 });
 test("2.000 otomatik maç kilitlenmeden biter", () => {
-  for (let g = 0; g < 2000; g++) { const n = 2 + (g % 3), s = G({ mode: g % 2 ? "surpriz" : "klasik", quick: g % 5 === 0, team: n === 4 && g % 4 === 2, safe: g % 7 === 0, tries3: g % 3 === 0, bonus: g % 11 === 0 }, n); let a = 0; while (s.phase !== "over") { assert.ok(a++ < 20000); if (s.phase === "roll") E.roll(s, 1 + Math.floor(Math.random() * 6)); else if (s.phase === "pick") { const x = E.botTarget(s); assert.ok(E.choose(s, x.q, x.i)); } else assert.ok(E.move(s, E.botPick(s))); } eq([...s.rank].sort(), s.players.map((_, i) => i)); }
+  for (let g = 0; g < 2000; g++) { const n = 2 + (g % 3), s = G({ mode: g % 2 ? "surpriz" : "klasik", quick: g % 5 === 0, tas: g % 5 === 1 ? 2 : 4, team: n === 4 && g % 4 === 2, safe: g % 7 === 0, tries3: g % 3 === 0, bonus: g % 11 === 0 }, n); let a = 0; while (s.phase !== "over") { assert.ok(a++ < 20000); if (s.phase === "roll") E.roll(s, 1 + Math.floor(Math.random() * 6)); else if (s.phase === "pick") { const x = E.botTarget(s); assert.ok(E.choose(s, x.q, x.i)); } else assert.ok(E.move(s, E.botPick(s))); } eq([...s.rank].sort(), s.players.map((_, i) => i)); }
 });
 
 /* ---------- hesap ve oda ---------- */
@@ -49,7 +49,7 @@ test("oda: yalnız kurucu ayarlar, sırası olmayan ya da geç kalan istek işle
   await x.de(a, { t: "zar", n }); await x.de(b, { t: "zar", n }); eq(x.o.r.n, n + 1, "tekrarlanan istek işlenmez"); const c = await x.gir(C); eq(c.kod, 4003, "süren maça girilmez");
 });
 test("botlu maç sonuna kadar oynanır, ödül bir kez gelir, tekrar oynanır", async () => {
-  const x = await oda(), a = await x.gir(A); await x.de(a, { t: "ayar", s: { kisi: 4, quick: true } }); await x.de(a, { t: "basla" }); eq(a.son.oy.map((o) => o.bot), [false, true, true, true]); let i = 0; while (x.o.r.faz === "oyun") { assert.ok(i++ < 5000); T = Math.max(T, x.o.isAt()) + 1; await x.o.zaman(); }
+  const x = await oda(), a = await x.gir(A); await x.de(a, { t: "ayar", s: { kisi: 4, tas: 1 } }); await x.de(a, { t: "basla" }); eq(a.son.oy.map((o) => o.bot), [false, true, true, true]); let i = 0; while (x.o.r.faz === "oyun") { assert.ok(i++ < 5000); T = Math.max(T, x.o.isAt()) + 1; await x.o.zaman(); }
   eq(a.son.faz, "bitti"); const s = a.son.sonuc; assert.ok(s.ben && [5, 15].includes(s.ben.odul)); eq(x.a.kizMe(A).tl, 200 + s.ben.odul + s.ben.sandik); assert.ok(!JSON.stringify(a.son).includes(A)); eq(x.a.kizSira().kaz, [], "botlu maç sıralamaya girmez"); await x.de(a, { t: "tekrar" }); eq([a.son.faz, a.son.oy.length], ["lobi", 1]);
 });
 test("kopan oyuncunun yerine oynanır, dönünce kaldığı yerden sürer; çıkanın yerine bot geçer", async () => {
@@ -58,5 +58,5 @@ test("kopan oyuncunun yerine oynanır, dönünce kaldığı yerden sürer; çık
   await x.de(b, { t: "cik" }); eq([a.son.oy[1].bot, a.son.faz], [true, "oyun"]); await x.de(a, { t: "cik" }); eq(x.o.r, null, "kimse kalmayınca oda silinir"); eq(x.depo.size, 0);
 });
 test("hızlı eşleşme: ikinci oyuncu bekleyen odaya girer, kimse gelmezse bot oynar", async () => {
-  const x = await oda(true), a = await x.gir(A); eq(x.a.kizBekleyen(), ["ABCD"]); assert.ok(x.o.yerVar(B) && !x.o.yerVar(A)); T += 20_100; await x.o.zaman(); eq([a.son.faz, a.son.oy[1].bot], ["oyun", true]); eq(x.a.kizBekleyen(), []); assert.ok(!x.o.yerVar(B)); Date.now = gercek;
+  const x = await oda(true), a = await x.gir(A); eq(x.a.kizBekleyen(), ["ABCD"]); assert.ok(x.o.yerVar(B) && !x.o.yerVar(A)); T += 20_100; await x.o.zaman(); eq([a.son.faz, a.son.oy[1].bot, a.son.S.players[0].pcs], ["oyun", true, [0, -1]]); eq(x.a.kizBekleyen(), []); assert.ok(!x.o.yerVar(B)); Date.now = gercek;
 });

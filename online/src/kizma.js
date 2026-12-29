@@ -39,8 +39,8 @@ export class Kizma extends DurableObject {
 
   async create(code, hizli) {
     if (this.r) return false;
-    this.r = { code, hizli: !!hizli, faz: "lobi", host: null, uye: [], n: 0, no: 0, opts: { kisi: 2, mode: "surpriz", team: false, quick: false, bot: true, gizli: false, ...Object.fromEntries(EK.map(([k]) => [k, false])) }, bas: 0, bit: 0, son: null, at: now() };
-    if (hizli) this.r.bit = now() + HIZLI; await this.yaz(true); return true;
+    this.r = { code, hizli: !!hizli, faz: "lobi", host: null, uye: [], n: 0, no: 0, opts: { kisi: 2, mode: "surpriz", team: false, tas: 4, bot: true, gizli: false, ...Object.fromEntries(EK.map(([k]) => [k, false])) }, bas: 0, bit: 0, son: null, at: now() };
+    if (hizli) { this.r.bit = now() + HIZLI; this.r.opts.tas = 2; } await this.yaz(true); return true;
   }
   /** Hızlı eşleşme: odada yer var mı. Aynı oyuncu kendi eski odasına düşmez. */
   yerVar(k) { const r = this.r; return !!r && r.faz === "lobi" && r.hizli && r.uye.length > 0 && r.uye.length < r.opts.kisi && !r.uye.some((u) => u.k === k) && r.bit - now() > 1500; }
@@ -114,7 +114,8 @@ export class Kizma extends DurableObject {
     if (m.t === "ayar") {
       if (r.faz !== "lobi" || r.host !== k || r.hizli) return; const o = r.opts, s = m.s ?? {};
       if ([2, 3, 4].includes(s.kisi)) o.kisi = Math.max(s.kisi, r.uye.length); if (["klasik", "surpriz"].includes(s.mode)) o.mode = s.mode;
-      for (const a of ["team", "quick", "bot", "gizli", ...EK.map((x) => x[0])]) if (typeof s[a] === "boolean") o[a] = s[a];
+      if ([1, 2, 4].includes(s.tas)) o.tas = s.tas;
+      for (const a of ["team", "bot", "gizli", ...EK.map((x) => x[0])]) if (typeof s[a] === "boolean") o[a] = s[a];
       if (s.team === true) o.kisi = 4; else if (o.kisi !== 4) o.team = false; this.durum(); this.liste(); return this.yaz(true);
     }
     if (m.t === "basla") { if (r.faz !== "lobi" || r.host !== k || r.hizli) return; const e = this.basla(); return e ? hata(e) : this.yaz(true); }
@@ -136,7 +137,7 @@ export class Kizma extends DurableObject {
     r.oy = r.uye.map((u) => ({ ...u, tl: 0, say: {} })); for (let i = 0; r.oy.length < say; i++) r.oy.push({ k: null, bot: true, ad: BOTLAR[i], eq: {} });
     // İlk sırayı en yüksek zar belirler; eşit kalanlar yeniden atar.
     let c = r.oy.map((_, i) => i), z; const ilk = r.oy.map(() => 0); do { z = c.map((i) => (ilk[i] = zar())); const mx = Math.max(...z); c = c.filter((_, j) => z[j] === mx); } while (c.length > 1);
-    r.S = newGame(SEAT[say].map((seat) => ({ seat })), { mode: o.mode, team: o.team, quick: o.quick, three6: true, ...Object.fromEntries(EK.map(([k]) => [k, o[k]])) }, c[0], rnd);
+    r.S = newGame(SEAT[say].map((seat) => ({ seat })), { mode: o.mode, team: o.team, quick: o.tas === 1, tas: o.tas, three6: true, ...Object.fromEntries(EK.map(([k]) => [k, o[k]])) }, c[0], rnd);
     r.faz = "oyun"; r.no++; r.gid = `${r.code}-${now().toString(36)}-${r.no}`; r.n++; r.bas = now(); r.bosta = now() + 3200; r.son = r.bosta + SURE; r.ilk = ilk; r.sonuc = null; this.durum(); this.hepsi({ t: "ilk", z: ilk, kim: c[0] }); this.liste(); this.kur(); return null;
   }
   /** Sıradaki oyuncunun yerine ne zaman oynanacağı: bot hemen, kopan oyuncu birkaç saniye sonra, diğerleri süre dolunca. */

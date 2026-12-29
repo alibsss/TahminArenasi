@@ -7,8 +7,8 @@ function makeTiles(rand,safe){for(;;){const c=[];for(let k=0;k<400&&c.length<KIN
     if(a%10===0||(safe&&SAFE.includes(a))||c.some(b=>Math.min((a-b+40)%40,(b-a+40)%40)<4))continue;c.push(a)}
   if(c.length===KINDS.length)return c.map((a,i)=>({a,k:KINDS[i]}))}}
 function newGame(players,opts,first=0,rand=Math.random){
-  const n=opts.quick?1:4,z=()=>Array(n).fill(0);
-  const S={players:players.map(p=>({...p,pcs:Array(n).fill(opts.quick?0:-1),frz:z(),shd:z()})),opts:{...opts},tiles:opts.mode==='surpriz'?makeTiles(rand,opts.safe):[],turn:first,phase:'roll',die:0,sixes:0,tries:1,rank:[],pick:null};
+  const n=opts.quick?1:opts.tas===2?2:4,z=()=>Array(n).fill(0);
+  const S={players:players.map(p=>({...p,pcs:n===2?[0,-1]:Array(n).fill(opts.quick?0:-1),frz:z(),shd:z()})),opts:{...opts},tiles:opts.mode==='surpriz'?makeTiles(rand,opts.safe):[],turn:first,phase:'roll',die:0,sixes:0,tries:1,rank:[],pick:null};
   S.tries=tries(S);return S}
 const mate=(S,t,q)=>!!S.opts.team&&S.players[t].seat%2===S.players[q].seat%2;
 function victim(S,t,n){ if(n<0||n>39)return null;const a=abs(S.players[t],n);
