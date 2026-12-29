@@ -62,10 +62,10 @@ function dieMats(sk){const D=DICE[sk],A3=[.27,.5,.73],at={1:[4],2:[0,8],3:[0,4,8
     return new T.MeshPhysicalMaterial({map:tex(c),clearcoatRoughness:.12,envMapIntensity:.8,...D[4]})})}
 function dieMesh(){const g=new T.BoxGeometry(1,1,1,10,10,10),P=g.attributes.position,N=g.attributes.normal,r=.17,v=new T.Vector3,q=new T.Vector3;
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);q.copy(v).clampScalar(-.5+r,.5-r);v.sub(q).normalize();N.setXYZ(i,v.x,v.y,v.z);q.addScaledVector(v,r);P.setXYZ(i,q.x,q.y,q.z)}
-  const m=new T.Mesh(g,dieMats('fildisi'));m.sk='fildisi';m.scale.setScalar(1.25);m.castShadow=true;return m}
+  const m=new T.Mesh(g,dieMats('fildisi'));m.sk='fildisi';m.scale.setScalar(1);m.castShadow=true;return m}
 const FACE={2:[1,0,0],5:[-1,0,0],1:[0,1,0],6:[0,-1,0],3:[0,0,1],4:[0,0,-1]};
 function faceQ(n,yaw=.2){return new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw).multiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(...FACE[n]),new T.Vector3(0,1,0)))}
-function setDie(n){die.quaternion.copy(faceQ(n));die.position.set(0,.66,0);dirty=true}
+function setDie(n){die.quaternion.copy(faceQ(n));die.position.set(0,.53,0);dirty=true}
 
 function names() {
   const g = nameCv.getContext("2d"), n = 2048, U = n / 11.5; g.drawImage(boardCv(tahta), 0, 0); cizim(g, n, "r"); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = BOARD[tahta][2]; g.shadowColor = "#000a"; g.shadowBlur = tahta === "ahsap" || tahta === "mermer" ? 0 : 14;
@@ -73,7 +73,7 @@ function names() {
 }
 /** Tahta değişince renk, kabartma, metal ve cila birlikte değişir. */
 function tahtaGiy(k) {
-  if (init.tahta === k) return; init.tahta = k; tahta = k; const h = k === "kraliyet" ? royal(1024, true) : small(boardCv(k), 1024), g = h.getContext("2d"); cizim(g, 1024, "h"); const m = cv(1024), q = m.getContext("2d"); q.fillStyle = { kraliyet: "#003800", ahsap: "#009000", mermer: "#004400", abanoz: "#006000" }[k]; q.fillRect(0, 0, 1024, 1024); cizim(q, 1024, "m");
+  if (init.tahta === k) return; init.tahta = k; tahta = k; const h = k === "kraliyet" ? royal(1024, true) : small(boardCv(k), 1024), g = h.getContext("2d"); cizim(g, 1024, "h"); const m = cv(1024), q = m.getContext("2d"); q.fillStyle = { kraliyet: "#005c00", ahsap: "#009000", mermer: "#004400", abanoz: "#006000" }[k]; q.fillRect(0, 0, 1024, 1024); cizim(q, 1024, "m");
   const M = init.ust, t = new T.CanvasTexture(m); M.normalMap?.dispose(); M.metalnessMap?.dispose(); M.normalMap = normal(h, k === "kraliyet" ? 1.4 : 1); M.normalScale.set(.55, .55); M.metalnessMap = M.roughnessMap = t; M.needsUpdate = true; init.yanGuc.value = !kalite ? 0 : TEL ? BOARD[k][4] * .9 : BOARD[k][4];
 }
 
@@ -219,12 +219,12 @@ function salon(brass, M) {
 function boya() { init.kare.forEach(([, , k], i) => init.fl.setColorAt(i, lin(k === -1 ? "#b9c5e6" : k === -2 ? "#aebbe0" : COL[(k + 4 - DON) % 4][1]))); init.fl.instanceColor.needsUpdate = true; init.ev.forEach((m, k) => m.material.color.copy(lin(COL[(k + 4 - DON) % 4][1]).multiplyScalar(.72))); }
 
 /* ---- kamera ---- */
-let ust = 0, alt = 0, don = .5; const goz = { p: new T.Vector3(0, 9, 30), h: new T.Vector3(), y: 0 };
-export function bosluk(a, b) { if (a === ust && b === alt) return; ust = a; alt = b; fit(true); }
+let ust = 0, alt = 0, yanb = 0, don = .5; const goz = { p: new T.Vector3(0, 9, 30), h: new T.Vector3(), y: 0 };
+export function bosluk(a, b, c = 0) { if (a === ust && b === alt && c === yanb) return; ust = a; alt = b; yanb = c; fit(true); }
 function hesapla() {
   const w = cam.w, h = cam.h; if (bakis === "lobi") { const d = w < h ? 34 : 27, y = w < h ? 12 : 8.5; return { p: new T.Vector3(Math.sin(don) * d, y, Math.cos(don) * d), h: new T.Vector3(0, w < h ? -3 : 0, 0), y: 0 }; }
   const e = w < h ? 1.2 : 1, Y = (h - ust - alt) / h, v = new T.Vector3(), c = cam.clone(); c.clearViewOffset(); const pts = [[-6.35, 0, 6.4], [6.35, 0, 6.4], [-6.35, .3, -6.4], [6.35, .3, -6.4], [0, 1.1, -5]];
-  for (let d = 14; d < 90; d += .25) { c.position.set(0, Math.sin(e) * d, Math.cos(e) * d); c.lookAt(0, 0, 0); c.updateMatrixWorld(); c.updateProjectionMatrix(); let lo = 9, hi = -9, ok = true; for (const p of pts) { v.set(...p).project(c); if (Math.abs(v.x) > .985) ok = false; lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } if (ok && hi - lo <= 2 * Y) return { p: c.position.clone(), h: new T.Vector3(), y: ((alt - ust) / h - (lo + hi) / 2) * h / 2 }; } return { p: new T.Vector3(0, 60, 30), h: new T.Vector3(), y: 0 };
+  for (let d = 14; d < 90; d += .25) { c.position.set(0, Math.sin(e) * d, Math.cos(e) * d); c.lookAt(0, 0, 0); c.updateMatrixWorld(); c.updateProjectionMatrix(); let lo = 9, hi = -9, ok = true; for (const p of pts) { v.set(...p).project(c); if (Math.abs(v.x) > .985 * (1 - 2 * yanb / w)) ok = false; lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } if (ok && hi - lo <= 2 * Y) return { p: c.position.clone(), h: new T.Vector3(), y: ((alt - ust) / h - (lo + hi) / 2) * h / 2 }; } return { p: new T.Vector3(0, 60, 30), h: new T.Vector3(), y: 0 };
 }
 function uygula(g) { cam.position.copy(g.p); cam.lookAt(g.h); cam.setViewOffset(cam.w, cam.h, 0, g.y, cam.w, cam.h); cam.updateMatrixWorld(); scene.fog.density = .017 * Math.min(1, 24 / g.p.length()) * (bakis === "mac" ? .6 : 1); dirty = true; }
 export function fit(hemen) {
@@ -284,7 +284,7 @@ function light() { const p = S.players[S.turn], [x, y] = TRAY[yon(p.seat)], a = 
 /* ---- olay canlandırma ---- */
 function throwDie(n, seat) {
   const [x, y] = TRAY[yon(seat)], sx = (x - 5) * 1.05, sz = (y - 5) * 1.05, q = faceQ(n, rr1(.45)), ax = new T.Vector3(sz, rr1(2.4), -sx).normalize().negate(), tq = new T.Quaternion(), m = new T.Matrix4(), spin = 15 + Math.random() * 3, hop = (t, a, b, h) => { const u = (t - a) / (b - a); return u < 0 || u > 1 ? 0 : 4 * h * u * (1 - u); };
-  SND.dice(1150); return anim(1150, (t) => { const e = ease(t), r = (1 - ease(Math.min(1, t / .94))) * spin; die.quaternion.copy(tq.setFromAxisAngle(ax, r)).multiply(q); m.makeRotationFromQuaternion(die.quaternion); const k = m.elements, ext = (Math.abs(k[1]) + Math.abs(k[5]) + Math.abs(k[9]) - 1) * .62 + 1; die.position.set(sx * (1 - e), .04 + .625 * ext + hop(t, -.25, .42, 3) + hop(t, .42, .7, 1.1) + hop(t, .7, .87, .35), sz * (1 - e)); });
+  SND.dice(1150); return anim(1150, (t) => { const e = ease(t), r = (1 - ease(Math.min(1, t / .94))) * spin; die.quaternion.copy(tq.setFromAxisAngle(ax, r)).multiply(q); m.makeRotationFromQuaternion(die.quaternion); const k = m.elements, ext = (Math.abs(k[1]) + Math.abs(k[5]) + Math.abs(k[9]) - 1) * .62 + 1; die.position.set(sx * (1 - e), .03 + .5 * ext + hop(t, -.25, .42, 3) + hop(t, .42, .7, 1.1) + hop(t, .7, .87, .35), sz * (1 - e)); });
 }
 const iz = (t, m, y = 0) => { const k = gorunus(t, "iz"); if (k && k !== "yok") trail(k, m.position.x, m.position.y + y - .1, m.position.z); if (m.userData.spin) m.userData.spin.rotation.z -= .16; };
 /** Kırılan piyon havadan evine uçar. */

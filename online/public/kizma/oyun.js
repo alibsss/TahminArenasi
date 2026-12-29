@@ -29,7 +29,10 @@ function anaCiz() {
     ${odalar?.length ? `<section class="kart"><h3>Açık odalar</h3>${odalar.map((o) => `<button class="oda" data-do="gir" data-c="${esc(o.code)}"><span><b>${esc(o.title)} masası</b><span class="kucuk">${o.mode === "surpriz" ? "Sürprizli" : "Klasik"}, ${o.n} kişi bekliyor</span></span><b>Katıl</b></button>`).join("")}</section>` : ""}
     <div class="uc"><button class="btn" data-do="market">Market</button><button class="btn" data-do="gorev">Görevler${hazir ? ` (${hazir})` : ""}</button><button class="btn" data-do="sira">Sıralama</button></div><button class="btn sade tam" data-do="kural">Nasıl oynanır?</button></div>`);
 }
-async function odaYenile() { if (ekran !== "ana" || document.hidden) return; try { odalar = (await api("/odalar")).odalar; } catch {} if (ekran === "ana") anaCiz(); }
+/** Uzun süre açık kalan sayfa eski sürümde takılmasın: ana sayfadayken yeni sürüm çıkmışsa kendini yeniler. */
+let surum = null, surumAt = 0;
+async function surumBak() { if (Date.now() - surumAt < 60_000) return; surumAt = Date.now(); try { const v = (await (await fetch("/version.json", { cache: "no-store" })).json()).v; if (surum && v !== surum && ekran === "ana" && !dlg.open) return location.reload(); surum ??= v; } catch {} }
+async function odaYenile() { if (ekran !== "ana" || document.hidden) return; surumBak(); try { odalar = (await api("/odalar")).odalar; } catch {} if (ekran === "ana") anaCiz(); }
 setInterval(odaYenile, 8000);
 
 /* ---------- bağlantı ---------- */
@@ -81,11 +84,13 @@ function ustCiz() {
   if (ekran !== "mac" || !D) return; const s = S_() ?? D.S;
   yaz("#ust", `<div class="serit"><button class="ik" data-do="menu" aria-label="Menü">${svg(IK.menu)}</button><h1>Kızma Birader</h1>${sesDugme()}</div><div id="oyuncular">${s.players.map((p, t) => { const r = s.rank.indexOf(t), N = p.pcs.length, n = p.pcs.filter((v) => v > 39).length, o = D.oy[t]; return `<div class="pl ${s.players.length > 2 ? "dar" : ""} ${t === s.turn && s.phase !== "over" ? "on" : ""} ${o.var && !o.uzak ? "" : "yok"}" style="--k:${V.COL[p.seat][1]}"><b>${esc(t !== D.ben ? o.ad : s.players.length > 2 ? "Sen" : `${o.ad} (sen)`)}</b><span aria-label="Hedefte ${n} / ${N}">${!o.var ? "bağlanıyor" : o.uzak ? "uzakta" : r >= 0 && !s.opts.team ? `${r + 1}. oldu` : p.pcs.map((_, i) => `<i class="${i < n ? "f" : ""}"></i>`).join("")}</span>${s.opts.team ? `<small>${(t % 2) + 1}. takım</small>` : ""}${soz[t] ? `<em>${esc(soz[t])}</em>` : ""}</div>`; }).join("")}</div>`);
 }
+/** Yan tutulan telefonda bilgiler iki yana geçer, tahta bütün yüksekliği kullanır. */
+const yanda = matchMedia("(orientation:landscape) and (max-height:540px)"), yerles = () => (yanda.matches ? V.bosluk(6, 6, $("#ust").offsetWidth) : V.bosluk($("#ust").offsetHeight + 4, $("#alt").offsetHeight + 4));
 const yazi = (a, b = "") => { const m = $("#msg"); if (!m) return; m.textContent = a; $("#sub").textContent = b; };
 function macCiz(oynuyor) {
   if (ekran !== "mac" || !D) return; yaz("#orta", ""); ustCiz();
   if (!$("#panel")) { yaz("#alt", `<div id="sozler" hidden>${SOZ.map((x) => `<button class="btn" data-do="soz" data-x="${x}">${x}</button>`).join("")}</div><div id="tus"></div><div id="panel"><div id="sure"><i></i></div><div id="yazi" aria-live="polite"><p id="msg"></p><p id="sub"></p></div><button class="btn" data-do="sozac" aria-controls="sozler">Mesaj</button><button class="btn ana" id="at" data-do="at">Zar at</button></div>`); }
-  V.bosluk($("#ust").offsetHeight + 4, $("#alt").offsetHeight + 4); const s = S_() ?? D.S, x = oynuyor ? null : { roll: "zar", move: "oyna", pick: "sec" }[s.phase], ben = !oynuyor && D.faz === "oyun" && s.turn === D.ben;
+  yerles(); const s = S_() ?? D.S, x = oynuyor ? null : { roll: "zar", move: "oyna", pick: "sec" }[s.phase], ben = !oynuyor && D.faz === "oyun" && s.turn === D.ben;
   $("#at").disabled = !(ben && x === "zar"); if (!oynuyor && !V.mesgul()) V.isaret(ben && x !== "zar" ? x : null);
   $("#tus").innerHTML = ben && x === "sec" ? targets(s).map((m) => `<button class="btn" data-do="sec" data-q="${m.q}" data-i="${m.i}">${esc(adn(m.q))}, ${m.i + 1}. piyon</button>`).join("") : ben && x === "oyna" ? legal(s).map((m) => `<button class="btn" data-do="oyna" data-i="${m.i}">${m.i + 1}. piyonu oynat${m.cap ? " (rakibi kırar)" : ""}</button>`).join("") : "";
   if (oynuyor || Date.now() - macBas < 2600) return; if (D.faz === "bitti") return yazi("Maç bitti");
@@ -144,7 +149,7 @@ const DO = {
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b && !b.disabled) DO[b.dataset.do]?.(b); }); document.addEventListener("change", (e) => { const k = e.target.dataset?.ay; if (k) yolla({ t: "ayar", s: { [k]: e.target.checked } }); });
 document.addEventListener("submit", (e) => { e.preventDefault(); const c = $("#kd").value.trim().toLocaleUpperCase("tr-TR").replace(/İ/g, "I"); if (!/^[A-Z]{4}$/.test(c)) return toast("Kod 4 harften oluşur."); odaya(c); });
 ["pointerdown", "keydown"].forEach((x) => addEventListener(x, () => { audio(); if (D?.oy[D.ben]?.uzak && ws?.readyState === 1) { D.oy[D.ben].uzak = false; yolla({ t: "burada" }); } }, true)); document.addEventListener("visibilitychange", () => { if (document.hidden) return; audio(); if (kod && ws?.readyState !== 1) { clearTimeout(tekrarT); deneme = 0; baglan(kod); } else if (kod) ws.send("ping"); });
-new ResizeObserver(() => ekran === "mac" && V.bosluk($("#ust").offsetHeight + 4, $("#alt").offsetHeight + 4)).observe($("#alt"));
+yanda.addEventListener("change", () => ekran === "mac" && yerles()); new ResizeObserver(() => ekran === "mac" && yerles()).observe($("#alt"));
 
 /* ---------- açılış ---------- */
 if (!token || !store.get("hesap", null)) { try { sessionStorage.setItem("kizma_don", location.pathname + location.search); } catch {} location.replace("/"); }
