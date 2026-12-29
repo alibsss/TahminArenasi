@@ -60,3 +60,13 @@ test("kopan oyuncunun yerine oynanır, dönünce kaldığı yerden sürer; çık
 test("hızlı eşleşme: ikinci oyuncu bekleyen odaya girer, kimse gelmezse bot oynar", async () => {
   const x = await oda(true), a = await x.gir(A); eq(x.a.kizBekleyen(), ["ABCD"]); assert.ok(x.o.yerVar(B) && !x.o.yerVar(A)); T += 20_100; await x.o.zaman(); eq([a.son.faz, a.son.oy[1].bot, a.son.S.players[0].pcs], ["oyun", true, [0, -1]]); eq(x.a.kizBekleyen(), []); assert.ok(!x.o.yerVar(B)); Date.now = gercek;
 });
+test("uzakta kalan oyuncu masayı bekletmez, dokununca geri döner", async () => {
+  T = Date.UTC(2026, 11, 29, 12); Date.now = () => T; const x = await oda(), a = await x.gir(A), b = await x.gir(B); await x.de(a, { t: "basla" }); eq(a.son.opts.tas, 2);
+  const bek = []; while (bek.length < 4 && x.o.r.faz === "oyun") { const r = x.o.r; if (r.S.turn === 1) { bek.push(x.o.isAt() - r.bosta); T = x.o.isAt() + 1; await x.o.zaman(); } else { T = Math.max(T, r.bosta) + 1; await x.o.zaman(); r.oy[0].bos = 0; } }
+  assert.ok(bek[0] > 20_000 && bek[1] > 20_000 && bek[2] <= 2500 && bek[3] <= 2500, String(bek)); eq([a.son.oy[1].uzak, a.son.oy[0].uzak], [true, false]);
+  await x.de(b, { t: "burada" }); eq(a.son.oy[1].uzak, false); if (x.o.r.S.turn === 1) assert.ok(x.o.r.son - T >= 7900); Date.now = gercek;
+});
+test("gerçek oyuncular bitirince botların yarışı beklenmez", async () => {
+  T = Date.UTC(2026, 11, 29, 13); Date.now = () => T; const x = await oda(), a = await x.gir(A); await x.de(a, { t: "ayar", s: { kisi: 4, mode: "klasik" } }); await x.de(a, { t: "basla" }); const S = x.o.r.S;
+  S.turn = 0; S.phase = "move"; S.die = 3; S.players[0].pcs = [43, 39]; S.players[1].pcs = [5, -1]; S.players[2].pcs = [30, 41]; S.players[3].pcs = [20, -1]; await x.o.oyna(1); eq(a.son.faz, "bitti"); eq(a.son.sonuc.rank, [0, 2, 3, 1]); eq(a.son.sonuc.ben.odul, 15); Date.now = gercek;
+});

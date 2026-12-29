@@ -62,12 +62,14 @@ function move(S,i,rand=Math.random){const m=S.phase==='move'&&legal(S).find(x=>x
 function choose(S,q,i){const x=S.phase==='pick'&&targets(S).find(x=>x.q===q&&x.i===i);if(!x)return null;
   const k=S.pick.k;if(k==='buz')S.players[q].frz[i]=1;else S.players[q].pcs[i]=x.to;
   return finish(S,{...x,k,again:S.pick.again,done:false})}
+/** Yarışacak gerçek oyuncu kalmayınca kalanlar yoldaki ilerlemelerine göre sıralanır ve maç biter. */
+function kapat(S){const top=k=>S.players[k].pcs.reduce((a,v)=>a+v+1,0);S.players.map((_,k)=>k).filter(k=>!S.rank.includes(k)).sort((a,b)=>top(b)-top(a)).forEach(k=>S.rank.push(k));S.phase='over';S.pick=null}
 const botTarget=S=>targets(S).sort((a,b)=>b.from-a.from)[0];
 function botPick(S){const p=S.players[S.turn];
   const danger=n=>n<0||n>39?0:S.players.reduce((s,o,q)=>q===S.turn||mate(S,S.turn,q)||S.rank.includes(q)?s:s+o.pcs.filter(v=>{if(v<0||v>39)return false;const g=(abs(p,n)-abs(o,v)+40)%40;return g>0&&g<7&&v+g<40}).length,0);
   return legal(S).map(m=>({i:m.i,s:(m.cap?60+S.players[m.cap.q].pcs[m.cap.i]:0)+(m.from<0?40:0)+(m.to>39&&m.from<40?35:0)+(m.to<40&&S.tiles.some(x=>x.a===abs(p,m.to))?18:0)+(m.from===0?8:0)+m.to/10+12*(danger(m.from)-danger(m.to))})).sort((a,b)=>b.s-a.s)[0].i}
 
-export { abs, SAFE, newGame, mate, legal, roll, move, targets, choose, botTarget, botPick, tries };
+export { abs, SAFE, newGame, mate, legal, roll, move, targets, choose, botTarget, botPick, tries, kapat };
 
 /* ---------- market ve görevler ---------- */
 export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Tahta"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"]];
@@ -88,6 +90,8 @@ export const TL_BAS = 200, TL_SIRA = [50, 25, 10, 5], TL_BOT = [15, 5], TL_TAKIM
 export const EK = [["tries3", "Yolda piyonu olmayan, 6 için üç kez dener"], ["bonus", "Piyon kırana ek zar hakkı"], ["exit", "6 gelince piyon çıkarmak ve başlangıç karesini boşaltmak zorunlu"], ["must", "Kırma imkânı varsa kırmak zorunlu"], ["safe", "Yıldızlı karelerde piyon kırılamaz"]];
 export const SOZ = ["Kızma birader!", "Eline sağlık", "Hadi, sıra sende", "Bol şans", "Bu sayılmaz!", "😂", "😡", "👏", "❄️", "🔥"];
 export const SURE = 20_000, SURE_SEC = 5000;
+/** Ortalama maç süresi, dakika: kişi sayısı → piyon sayısı. */
+export const DAKIKA = { 2: { 1: 2, 2: 4, 4: 12 }, 3: { 1: 3, 2: 8, 4: 25 }, 4: { 1: 5, 2: 13, 4: 40 } };
 /** Bir olayın ekranda sürdüğü yaklaşık süre. Sunucu süreyi ve bot hamlesini buna göre başlatır. */
 export function olaySure(e) {
   if (e.k === "zar") return 1250 + (e.r === "move" ? 200 : 1000);
