@@ -73,7 +73,19 @@ function botPick(S){const p=S.players[S.turn];
   const danger=n=>n<0||n>39?0:S.players.reduce((s,o,q)=>q===S.turn||mate(S,S.turn,q)||S.rank.includes(q)?s:s+o.pcs.filter(v=>{if(v<0||v>39)return false;const g=(abs(p,n)-abs(o,v)+40)%40;return g>0&&g<7&&v+g<40}).length,0);
   return legal(S).map(m=>({i:m.i,s:(m.cap?60+S.players[m.cap.q].pcs[m.cap.i]:0)+(m.from<0?40:0)+(m.to>39&&m.from<40?35:0)+(m.to<40?S.tiles.reduce((a,x)=>x.a===abs(p,m.to)?(x.k==='tuzak'?-22:18):a,0):0)+(m.from===0?8:0)+m.to/10+12*(danger(m.from)-danger(m.to))})).sort((a,b)=>b.s-a.s)[0].i}
 
-export { abs, SAFE, newGame, mate, legal, roll, move, targets, choose, botTarget, botPick, tries, kapat };
+/* ---------- güç kartları: herkesin maç başına bir kartı olur, bir kez kullanılır ---------- */
+const yolda=v=>v>=0&&v<40;
+/** Dondurma kartının hedefi: kırılmamış, donmamış en ilerideki rakip piyon. */
+function buzHedef(S){let b=null;S.players.forEach((p,q)=>{if(q!==S.turn&&!mate(S,S.turn,q))p.pcs.forEach((v,i)=>{if(yolda(v)&&!p.frz[i]&&(!b||v>b.v))b={q,i,v}})});return b}
+function kartOlur(S){const p=S.players[S.turn],k=p.kart;if(!k)return false;if(k==='tekrar')return S.phase==='move';if(S.phase!=='roll')return false;
+  return k==='cift'?S.kat===1:k==='kalkan'?p.pcs.some((v,i)=>yolda(v)&&!p.shd[i]):k==='buz'&&!!buzHedef(S)}
+function kart(S){if(!kartOlur(S))return null;const p=S.players[S.turn],k=p.kart,r={kart:k};p.kart=null;
+  if(k==='tekrar'){if(S.die===6)S.sixes=Math.max(0,S.sixes-1);S.phase='roll';S.tries=1}
+  if(k==='cift')S.kat=2;if(k==='kalkan')p.pcs.forEach((v,i)=>{if(yolda(v))p.shd[i]=1});
+  if(k==='buz'){const b=buzHedef(S);S.players[b.q].frz[b.i]=1;r.q=b.q;r.i=b.i}return r}
+export const KART = { tekrar: ["Yeniden at", "Gelen zarı beğenmezsen bir kez daha atarsın.", "↻"], cift: ["Çift adım", "Zar atmadan önce kullan, gelen sayının iki katı gidersin.", "×2"], kalkan: ["Toplu kalkan", "Yoldaki bütün piyonların sıra sana dönene kadar kırılamaz.", "🛡"], buz: ["Dondur", "En öndeki rakip piyon bir tur oynayamaz.", "❄"] };
+
+export { kart, kartOlur, abs, SAFE, newGame, mate, legal, roll, move, targets, choose, botTarget, botPick, tries, kapat };
 
 /* ---------- market ve görevler ---------- */
 export { CAT, ITEM, NADIR, nadir, urun } from "./urun.js";
@@ -88,12 +100,13 @@ export const SEVIYE = [["Çırak", 0], ["Kalfa", 150], ["Usta", 500], ["Büyük 
 export const seviye = (xp) => { const i = SEVIYE.findLastIndex((s) => xp >= s[1]), n = SEVIYE[i + 1]; return { i, ad: SEVIYE[i][0], xp, alt: SEVIYE[i][1], ust: n?.[1] ?? null, sonra: n?.[0] ?? null }; };
 export const macXp = (gercek, kazandi, kir = 0) => (gercek ? 20 + (kazandi ? 30 : 0) + 3 * Math.min(10, kir) : 8 + (kazandi ? 8 : 0) + Math.min(10, kir));
 export const TUR_TL = [200, 100, 50];
-export const SURE = 20_000, SURE_SEC = 5000;
+export const SURE = 20_000, SURE_HIZ = 7000, SURE_SEC = 5000;
 /** Ortalama maç süresi, dakika: kişi sayısı → piyon sayısı. */
 export const DAKIKA = { 2: { 1: 2, 2: 4, 4: 12 }, 3: { 1: 3, 2: 8, 4: 25 }, 4: { 1: 5, 2: 13, 4: 40 } };
 /** Bir olayın ekranda sürdüğü yaklaşık süre. Sunucu süreyi ve bot hamlesini buna göre başlatır. */
 export function olaySure(e) {
   if (e.k === "zar") return 1250 + (e.r === "move" ? 200 : 1000);
+  if (e.k === "kart") return 1500;
   if (e.k === "sec") return e.tip === "yer" ? 2100 : 1500;
   return 500 + (e.from < 0 ? 600 : (e.to - e.from) * 290) + (e.cap ? 1700 : 0) + (e.tile ? 1000 : 0) + (e.fall != null ? 700 : 0) + (e.boost ? 800 + (e.boost.cap ? 1700 : 0) : 0);
 }

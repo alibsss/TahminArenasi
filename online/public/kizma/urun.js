@@ -2,7 +2,7 @@
 // [kod, ad, TL, özel]. Fiyat nadirliği belirler: 100'e kadar Sıradan, 250'ye kadar Nadir, 500'e kadar Destansı, üstü Efsane.
 export const NADIR = ["Sıradan", "Nadir", "Destansı", "Efsane"];
 export const nadir = (it) => (!it ? 0 : it[2] === null || it[2] > 500 ? 3 : it[2] > 250 ? 2 : it[2] > 100 ? 1 : 0);
-export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Masa"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"]];
+export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Masa"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"], ["ses", "Kırma sesi"]];
 
 /* Parçacıklar. s: şekil, c: renkler, n: adet, b: ışıklı, z: boy (baştan sona), o: ömür, u: yükselme, w: yayılma, g: yer çekimi */
 export const IZ = {
@@ -40,13 +40,22 @@ export const KAZ = {
   kalpfisek: ["Kalp fişeği", 300, { t: "havai", s: 2, c: ["#ff4a78", "#ff9ab8", "#ffffff"] }], neon: ["Neon parti", 320, { t: "dalga", s: 0, c: ["#ff3ad0", "#3ae0ff", "#b0ff4a"] }], mavialev: ["Mavi alevler", 340, { t: "sutun", s: 15, c: ["#9ae8ff", "#2a3aff"] }], gokkusagi: ["Gökkuşağı dalgası", 380, { t: "dalga", s: 0, c: ["#ff2a2a", "#ff9a1a", "#ffe92a", "#30d84a", "#2aa0ff", "#8a48ff"] }], elmas: ["Elmas yağmuru", 420, { t: "yagmur", s: 11, c: ["#ffffff", "#7ad8ff"] }], simsek: ["Fırtına", 440, { t: "havai", s: 9, c: ["#ffffff", "#7ab0ff"] }], kasirga: ["Altın kasırga", 480, { t: "girdap", s: 8, c: ["#ffd24a", "#ffb21a"] }],
   kutup: ["Kutup ışıkları", 650, { t: "dalga", s: 0, c: ["#4affb0", "#7a4aff", "#2ad0ff"], uc: 1 }], galaksi: ["Galaksi", 800, { t: "girdap", s: 1, c: ["#ffffff", "#c08aff", "#5ab0ff", "#ff8ad8"], uc: 1 }], hazine: ["Hazine patlaması", 900, { t: "cesme", s: 11, c: ["#ffd24a", "#ffffff", "#ff4a78", "#3affa0"], uc: 1 }], anka: ["Ankanın doğuşu", 1000, { t: "sutun", s: 15, c: ["#fff2a0", "#ff7a1a", "#ff2a5a"], uc: 1 }], sampiyon: ["Şampiyon gecesi", 1200, { t: "havai", s: 1, c: ["#ffe27a", "#ff5a4a", "#6ac8ff", "#8aff9a", "#ff9af0"], uc: 1 }],
 };
+/* Kırma sesi. y: cihazın Türkçe sesiyle söylenen söz, r: hız, p: incelik, f: oyunun ürettiği ses */
+export const SES = {
+  kizma: ["Kızma birader!", 30, { y: "Kızma birader!", r: 1.05, p: 1.1 }], gule: ["Güle güle!", 40, { y: "Güle güle!", r: 1, p: 1.35 }], evine: ["Evine dön!", 50, { y: "Evine dön!", r: 1, p: .8 }], eyvah: ["Eyvah eyvah!", 60, { y: "Eyvah eyvah!", r: 1.1, p: 1.5 }], korna: ["Korna", 70, { f: "korna" }], duduk: ["Hakem düdüğü", 80, { f: "duduk" }], gecmis: ["Geçmiş olsun!", 90, { y: "Geçmiş olsun!", r: .95, p: 1 }],
+  yavas: ["Yavaş gel!", 120, { y: "Yavaş gel!", r: 1.05, p: .7 }], trombon: ["Üzgün trombon", 150, { f: "trombon" }], davul: ["Davul", 160, { f: "davul" }], usta: ["Usta işi!", 180, { y: "Usta işi!", r: 1, p: .9, f: "alkis" }], kahkaha: ["Kahkaha", 220, { f: "kahkaha" }], kacis: ["Kaçamazsın!", 240, { y: "Kaçamazsın!", r: .9, p: .5 }],
+  siren: ["Siren", 300, { f: "siren" }], gong: ["Gong", 340, { f: "gong" }], fanfar: ["Fanfar", 420, { f: "fanfar" }], robot: ["Robot hakem", 480, { y: "Hedef eve gönderildi", r: 1.15, p: .1, f: "robot" }],
+  ejder: ["Ejderha kükremesi", 650, { f: "ejder" }], kral: ["Kral benim!", 900, { y: "Bu masanın kralı benim!", r: .92, p: .6, f: "fanfar" }],
+};
+/* Yalnızca sezon yolunu bitirene verilen piyonlar. */
+const AYLIK = [["kure", "Kar küresi", "Ocak"], ["yurek", "Kalp", "Şubat"], ["ucurtma", "Uçurtma", "Mart"], ["tavsan", "Tavşan", "Nisan"], ["kiraz", "Kiraz", "Mayıs"], ["dondurma", "Dondurma", "Haziran"], ["fener", "Deniz feneri", "Temmuz"], ["karpuz", "Karpuz", "Ağustos"], ["palamut", "Meşe palamudu", "Eylül"], ["kabak", "Bal kabağı", "Ekim"], ["semsiye", "Şemsiye", "Kasım"], ["cam", "Çam ağacı", "Aralık"]];
 const l = (o, ilk = []) => [...ilk, ...Object.entries(o).map(([k, [ad, tl]]) => [k, ad, tl])];
 export const ITEM = {
   tas: [["klasik", "Klasik", 0], ["mantar", "Mantar", 40], ["simit", "Simit", 50], ["top", "Futbol topu", 60], ["cay", "Çay bardağı", 70], ["tekerlek", "Tekerlek", 80], ["fincan", "Türk kahvesi", 80], ["lale", "Lale", 90], ["nazar", "Nazar boncuğu", 100],
     ["damacana", "Damacana", 120], ["tup", "Tüp", 120], ["kardan", "Kardan adam", 130], ["kedi", "Kedi", 150], ["penguen", "Penguen", 160], ["kaplum", "Kaplumbağa", 160], ["gemi", "Yelkenli", 180], ["baykus", "Baykuş", 200], ["kule", "Kule", 220], ["kurt", "Kurt", 240],
     ["aslan", "Aslan", 300], ["hayalet", "Hayalet", 320], ["ahtapot", "Ahtapot", 340], ["robot", "Robot", 380], ["roket", "Roket", 420], ["ufo", "Uzay gemisi", 480],
-    ["kristal", "Kristal", 650], ["gezegen", "Gezegen", 800], ["ejder", "Ejderha", 950], ["anka", "Anka kuşu", 1100], ["tac", "Şampiyon tacı", null, "Turnuva kazanana"]],
-  iz: l(IZ, [["yok", "İz yok", 0]]), zar: l(ZAR), tahta: l(MASA), kir: l(KIR), kazan: l(KAZ),
+    ["kristal", "Kristal", 650], ["gezegen", "Gezegen", 800], ["ejder", "Ejderha", 950], ["anka", "Anka kuşu", 1100], ["tac", "Şampiyon tacı", null, "Turnuva kazanana"], ...AYLIK.map(([k, n, a]) => [k, n, null, `${a} sezonu`])],
+  iz: l(IZ, [["yok", "İz yok", 0]]), zar: l(ZAR), tahta: l(MASA), kir: l(KIR), kazan: l(KAZ), ses: l(SES, [["yok", "Sessiz", 0]]),
 };
 for (const c in ITEM) ITEM[c].sort((a, b) => (a[2] ?? 1e9) - (b[2] ?? 1e9));
 export const urun = (c, k) => ITEM[c]?.find((x) => x[0] === k) ?? null;

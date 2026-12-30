@@ -1,8 +1,8 @@
 // Üç boyutlu tahta. Kuralları bilmez: sunucudan gelen olayı canlandırır, sonra gelen durumu gösterir.
 import { ITEM, SAFE, abs, legal, nadir, newGame, targets, urun } from "/kizma/motor.js";
-import { IZ, KAZ, KIR, MASA, ZAR } from "/kizma/urun.js";
+import { IZ, KAZ, KIR, MASA, SES, ZAR } from "/kizma/urun.js";
 import { MODEL } from "/kizma/model.js";
-import { SND, bell, hiss, knock, on, saatA, sesAkisi, tone } from "/kizma/sesler.js";
+import { SND, bell, hiss, knock, on, saatA, sesAkisi, tepki, tone } from "/kizma/sesler.js";
 const T = window.THREE, $ = (i) => document.getElementById(i);
 export const COL = [["Kırmızı", "#c4142c"], ["Mavi", "#1c6fe0"], ["Yeşil", "#0d8a4a"], ["Sarı", "#eaa60f"]];
 export const SUR = { buz: ["Buz", "#2a8fe0", "5 saniyede bir rakip piyonu seç. O piyon, sahibinin bir turunda oynayamaz; diğerleri oynar."], kalkan: ["Kalkan", "#c08a14", "Piyonun, sıra sana dönene kadar kırılamaz."], roket: ["Roket", "#cf3a1f", "Piyonun 3-5 kare ileri fırlar."], miknatis: ["Mıknatıs", "#8a35c4", "Seçtiğin rakip piyon 3 kare geri gelir."], sandik: ["Sandık", "#8a531f", "İçinden TL, ek zar ya da kalkan çıkar."], yer: ["Yer değiştir", "#0f9a8a", "Önündeki bir rakip piyonu seç, onunla yer değiştir."], cift: ["Çift zar", "#d0488a", "Bir daha atarsın, gelen sayının iki katı gidersin."], tuzak: ["Tuzak", "#39414f", "Piyonun 5 kareye kadar geri düşer."] };
@@ -256,6 +256,12 @@ function masaResim(k) {
   const n = 288, v = cv(n), g = v.getContext("2d"), eski = tahta, U = n / 11.5; g.drawImage(desen(n, MASA[k][2].g), 0, 0); tahta = k; cizim(g, n, "r"); tahta = eski; const yuv = (x, y, c, r = .36) => { g.fillStyle = MASA[k][2].a; g.beginPath(); g.arc((x + .75) * U, (y + .75) * U, U * (r + .06), 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc((x + .75) * U, (y + .75) * U, U * r, 0, 7); g.fill(); };
   TR.forEach(([x, y], i) => yuv(x, y, i % 10 ? "#dfe5f4" : COL[i / 10][1])); for (let s = 0; s < 4; s++) { for (let q = 1; q < 5; q++) yuv(...rot(q, 5, s), COL[s][1]); const [x, y] = TRAY[s]; g.fillStyle = COL[s][1]; g.fillRect((x - 1.25 + .75) * U, (y - 1.25 + .75) * U, 2.5 * U, 2.5 * U); HO.forEach(([a, b]) => yuv(x + a, y + b, "#dfe5f4")); } return `url(${v.toDataURL()})`;
 }
+/** Kırma sesinin resmi: hoparlör ve dalgalar; sözlü olanlarda konuşma balonu. */
+function sesResim(k) {
+  const v = cv(220), g = v.getContext("2d"), d = SES[k]?.[2], z = g.createRadialGradient(110, 90, 10, 110, 110, 150); z.addColorStop(0, "#3a4fb8"); z.addColorStop(1, "#0a1038"); g.fillStyle = z; g.fillRect(0, 0, 220, 220); g.lineCap = g.lineJoin = "round";
+  if (d?.y) { g.fillStyle = "#fff"; g.beginPath(); g.roundRect(22, 42, 176, 104, 26); g.fill(); g.fill(new Path2D("M66 140 52 182 104 142z")); g.fillStyle = "#0b1440"; g.textAlign = "center"; const l = SES[k][0].split(" "); let b = 40; const yaz_ = () => (g.font = `${b}px "Paytone One",Rubik,sans-serif`); yaz_(); while (Math.max(...l.map((x) => g.measureText(x).width)) > 156) { b -= 2; yaz_(); } l.forEach((x, i) => g.fillText(x, 110, 94 + b * .35 + (i - (l.length - 1) / 2) * b * 1.02)); }
+  else { g.fillStyle = g.strokeStyle = d ? "#ffe08c" : "#8fa0cf"; g.fill(new Path2D("M48 88h28l40-34v112l-40-34H48z")); g.lineWidth = 11; for (const p of d ? ["M138 86a34 34 0 0 1 0 48", "M158 66a62 62 0 0 1 0 88"] : ["M142 88l44 44", "M186 88l-44 44"]) g.stroke(new Path2D(p)); } return `url(${v.toDataURL()})`;
+}
 /** İz, kırma ve kazanma efektlerinin resmi, oyundaki şekil ve renklerle çizilir. */
 function efektResim(c, k) {
   const v = cv(220), g = v.getContext("2d"), t = { iz: IZ, kir: KIR, kazan: KAZ }[c][k], d = t?.[2] || { alev: { s: 15, c: ["#ffd24a", "#ff5a10"], b: 1 }, buz: { s: 3, c: ["#ffffff", "#6cc4f2"], b: 1 }, duman: { s: 0, c: ["#d9d3cb", "#8d8780"] }, gokkusagi: { s: 0, c: ["#ff2a2a", "#ff9a1a", "#ffe92a", "#30d84a", "#2aa0ff", "#8a48ff"], b: 1 } }[k], z = g.createRadialGradient(110, 100, 10, 110, 110, 150); z.addColorStop(0, "#2c3f9a"); z.addColorStop(1, "#0a1038"); g.fillStyle = z; g.fillRect(0, 0, 220, 220); if (!d) return `url(${v.toDataURL()})`;
@@ -267,7 +273,7 @@ function efektResim(c, k) {
 }
 export function resim(c, k) {
   const id = c + "/" + k; if (pics[id]) return pics[id]; let r;
-  if (c === "tas") r = snap(shape(k, 1)); else if (c === "zar") { const m = new T.Mesh(die.geometry, dieMats(k)); m.rotation.set(.1, .6, 0); r = snap(m, 0, 3.1); m.material.forEach((x) => { x.map.dispose(); x.dispose(); }); } else r = c === "tahta" ? masaResim(k) : efektResim(c, k);
+  if (c === "tas") r = snap(shape(k, 1)); else if (c === "zar") { const m = new T.Mesh(die.geometry, dieMats(k)); m.rotation.set(.1, .6, 0); r = snap(m, 0, 3.1); m.material.forEach((x) => { x.map.dispose(); x.dispose(); }); } else r = c === "ses" ? sesResim(k) : c === "tahta" ? masaResim(k) : efektResim(c, k);
   return (pics[id] = r);
 }
 
@@ -475,6 +481,7 @@ function yakin(x, z) {
 async function crush(t, c, g, de) {
   const e = pawns[c.q][c.i], a = e.position.clone(), [x, z] = cell(S.players[c.q].seat, c.i, -1); e.userData.ice.visible = e.userData.sh.visible = false; const ky = yakin(a.x, a.z); if (ky) { await ky.git; if (g !== gen) return; } SND.hit(); ky?.sars(); de({ k: "kirdi", t, q: c.q }); navigator.vibrate?.(c.q === ben ? [60, 40, 90] : 30);
   vur(KIR[gorunus(t, "kir")] ? gorunus(t, "kir") : "kivilcim", a.x, a.z);
+  tepki(SES[gorunus(t, "ses")]?.[2]);
   await anim(860, (u) => { const k = smooth(u); e.position.set(a.x + (x - a.x) * k, a.y + (base(-1) - a.y) * k + 10 * u * (1 - u), a.z + (z - a.z) * k); e.rotation.z = Math.sin(u * Math.PI) * 2.2; ky?.don(u); }); if (g !== gen) return; ky?.son(); e.rotation.z = 0; if (g === gen) SND.step();
 }
 /** Bir sunucu olayını oynatır, bitince yeni durumu yerleştirir. de: ekrana yazı bildirir. Yarıda kesilirse false döner. */
@@ -491,6 +498,11 @@ export async function oynat(e, yeni, de) {
       if (e.fall != null) { const a = me.position.clone(), [x, z] = cell(p.seat, e.i, e.fall); if (on()) tone(420, .3, saatA(), .55, .01, "sawtooth", 90); await anim(640, (u) => { const k = smooth(u); me.position.set(a.x + (x - a.x) * k, a.y + 1.6 * u * (1 - u), a.z + (z - a.z) * k); me.rotation.x = Math.sin(u * 18) * .35 * (1 - u); if (Math.random() < .6) emit(0, me.position.x + rr1(.3), .2, me.position.z + rr1(.3), [rr1(.4), .4, rr1(.4)], .7, .3, .8, "#6a7180", "#2a2f3a", 0, .4); }); me.rotation.x = 0; if (bitti()) return false; SND.pass(); }
     }
     if ((e.boost?.to ?? e.to) > 39 && e.from < 40) { SND.goal(); sparkle(me.position.x, me.position.z); flare(me.position.x, me.position.z); de({ k: "hedef", t }); } await wait(260);
+  }
+  if (e.k === "kart") {
+    de({ k: "kart", t, kart: e.kart, q: e.q }); const l = e.kart === "buz" ? [pawns[e.q][e.i]] : e.kart === "kalkan" ? pawns[t].filter((_, i) => yeni.players[t].shd[i]) : [], c = { buz: "#7fd0ff", kalkan: "#ffd76a", cift: "#ff8ad0" }[e.kart] ?? "#a8ffd0";
+    if (e.q === ben) navigator.vibrate?.(50); for (const m of l) { m.userData[e.kart === "buz" ? "ice" : "sh"].visible = true; sparkle(m.position.x, m.position.z, "#ffffff", c, 50); flare(m.position.x, m.position.z, c, 6); } if (!l.length) { sparkle(die.position.x, die.position.z, "#ffffff", c, 70); flare(die.position.x, die.position.z, c, 6); }
+    [784, 1175, 1568].forEach((f, n) => bell(f, .16, n * .08, .5)); await wait(1250);
   }
   if (e.k === "sec") {
     const m = pawns[e.q][e.i], a = m.position.clone(), s = S.players[e.q].seat; de({ k: "secti", t, q: e.q, tip: e.tip }); if (e.q === ben) navigator.vibrate?.(50);

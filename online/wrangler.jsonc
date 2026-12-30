@@ -7,7 +7,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/kizma/"]
   },
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "ARENA", "class_name": "Arena" }, { "name": "KIZMA", "class_name": "Kizma" }, { "name": "KIZTUR", "class_name": "KizTurnuva" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Arena"] }, { "tag": "v3", "new_sqlite_classes": ["Kizma"] }, { "tag": "v4", "new_sqlite_classes": ["KizTurnuva"] }],

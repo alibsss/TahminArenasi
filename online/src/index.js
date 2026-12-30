@@ -106,6 +106,8 @@ export default {
       return room.fetch(req);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "Bulunamadı." }, 404);
+    // WhatsApp gibi uygulamalar link resmini yalnızca tam adresle gösterir.
+    if (url.pathname === "/kizma/") { const r = await env.ASSETS.fetch(req); if (!r.ok || !r.body) return r; const h = new Headers(r.headers); h.delete("content-length"); return new Response((await r.text()).replaceAll("%KOK%", url.origin), { status: r.status, headers: h }); }
     return env.ASSETS.fetch(req);
   },
 };
