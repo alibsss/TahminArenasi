@@ -3,11 +3,12 @@ const ICE = [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.goo
 const MIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg>', KAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16"/></svg>';
 export function konusBolum(X) {
   const { esc, toast, open, sessiz } = X;
-  let ses = null, ben = null, kapali = false, liste = [], ac = null, saat = 0, bagli = false; const E = new Map();      // E: karşıdaki kişinin bağlantısı
+  let ses = null, ben = null, kapali = false, susta = false, liste = [], ac = null, saat = 0, bagli = false; const E = new Map();      // E: karşıdaki kişinin bağlantısı
   const var_ = () => !!(navigator.mediaDevices?.getUserMedia && window.RTCPeerConnection), acik = () => !!X.S?.settings.konus;
   function olcer(akis) { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); const a = ac.createAnalyser(); a.fftSize = 256; ac.createMediaStreamSource(akis).connect(a); return { a, d: new Uint8Array(a.frequencyBinCount) }; } catch { return null; } }
   const duzey = (o) => { if (!o) return 0; o.a.getByteFrequencyData(o.d); let n = 0; for (const x of o.d) n += x; return n / o.d.length; };
   let benO = null;
+  const ayarla = () => ses?.getAudioTracks().forEach((t) => (t.enabled = !kapali && !susta));
   function kes(id) { const e = E.get(id); if (!e) return; clearTimeout(e.saat); e.pc.onconnectionstatechange = e.pc.onicecandidate = e.pc.ontrack = null; e.pc.close(); e.el.srcObject = null; e.el.remove(); E.delete(id); }
   function esle(id) {
     const pc = new RTCPeerConnection({ iceServers: ICE }), el = document.createElement("audio"); el.autoplay = true; el.setAttribute("playsinline", ""); el.hidden = true; document.body.append(el);
@@ -39,7 +40,7 @@ export function konusBolum(X) {
     if (!var_()) return toast("Bu tarayıcıda sesli sohbet çalışmıyor.");
     try { ses = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); }
     catch (e) { ses = null; return toast(e.name === "NotAllowedError" ? "Mikrofon izni verilmedi. Tarayıcının ayarlarından izin verip yeniden dene." : "Mikrofon açılamadı."); }
-    if (!X.code || !acik()) return birak(false); benO = olcer(ses); kapali = false; bagli = false; sessiz({ t: "konus", on: true }); clearInterval(saat); saat = setInterval(isik, 200); ciz();
+    if (!X.code || !acik()) return birak(false); benO = olcer(ses); kapali = false; ayarla(); bagli = false; sessiz({ t: "konus", on: true }); clearInterval(saat); saat = setInterval(isik, 200); ciz();
   }
   function birak(haber = true) { if (haber && ses) sessiz({ t: "konus", on: false }); for (const id of [...E.keys()]) kes(id); ses?.getTracks().forEach((t) => t.stop()); ses = null; ben = null; benO = null; bagli = false; clearInterval(saat); ciz(); }
   function isik() { if (X.isik) return X.isik(liste.map((x) => [x.id, (x.s === ben ? (kapali ? 0 : duzey(benO)) : duzey(E.get(x.s)?.o)) > 14]));
@@ -54,11 +55,12 @@ export function konusBolum(X) {
   }
   addEventListener("pagehide", () => ses && birak());
   return {
-    ciz, durum, gelen, yeniden() { for (const id of [...E.keys()]) kes(id); bagli = false; if (ses) sessiz({ t: "konus", on: true, k: kapali }); }, oda() { if (ses && !acik()) { birak(false); toast("Oda kurucusu sesli sohbeti kapattı."); } ciz(); }, cik() { if (ses) birak(false); liste = []; document.getElementById("konus")?.remove(); },
+    /** Oyun kuralı gereği susması gerekenin mikrofonu, kendi ayarına dokunmadan kapanır. */
+    sustur(v) { if (susta === !!v) return; susta = !!v; ayarla(); }, ciz, durum, gelen, yeniden() { for (const id of [...E.keys()]) kes(id); bagli = false; if (ses) sessiz({ t: "konus", on: true, k: kapali }); }, oda() { if (ses && !acik()) { birak(false); toast("Oda kurucusu sesli sohbeti kapattı."); } ciz(); }, cik() { if (ses) birak(false); liste = []; document.getElementById("konus")?.remove(); },
     pages: {}, do: {
       konkat: () => open(`<div class="stack"><h3>Sesli sohbete katıl</h3><p>Odada sese katılan herkes seni duyar. Mikrofonunu istediğin an kapatabilirsin.</p><p class="mute sm">Ses telefonlar arasında doğrudan gider, kaydedilmez. Bu yüzden bağlantı adresin odadaki diğer konuşanlara görünür. Tanımadığın kişilerin olduğu odada katılma.</p><button class="btn main full" data-do="konkat2">Mikrofonu aç ve katıl</button><button class="btn ghost full" data-do="close">Vazgeç</button></div>`),
       konkat2(b) { b.disabled = true; X.close(); katil(); }, konbirak: () => birak(),
-      konsus() { kapali = !kapali; ses?.getAudioTracks().forEach((t) => (t.enabled = !kapali)); sessiz({ t: "konus", on: true, k: kapali }); ciz(); },
+      konsus() { kapali = !kapali; ayarla(); sessiz({ t: "konus", on: true, k: kapali }); ciz(); },
     }, forms: {},
   };
 }

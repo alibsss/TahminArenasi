@@ -17,8 +17,8 @@ import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
 import { konusBolum } from "/konus.js";
 
-const VERSION = "3.9.0";
-const KIZMA = `<a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="900" height="360"><span><b>Kızma Birader</b><small>Yeni oyun: arkadaşlarınla ya da botlarla oyna</small></span></a>`;
+const VERSION = "4.0.0";
+const KIZMA = `<a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="900" height="360"><span><b>Kızma Birader</b><small>Arkadaşlarınla ya da botlarla oyna</small></span></a><a class="kizmak" href="/parti/"><img src="/parti/kapak.webp" alt="" width="900" height="360"><span><b>Parti Oyunları</b><small>Yeni: arkadaş grubuyla dört oyun</small></span></a>`;
 
 /* ---------- yardımcılar ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -481,7 +481,7 @@ function arkEkle() { open(`<div class="stack center"><h3>Arkadaş ekle</h3><p cl
 let friendTick = 0;
 setInterval(() => { if (document.visibilityState !== "visible") return; friendTick++; if (FR?.list.length || FR?.giden.length || (S && S.phase !== "question" && S.players.length > 1) || friendTick % 6 === 0) friendsCall({}); }, 20_000);
 function invited(d) {
-  if (d.room?.[1] === ":") { const u = `/kizma/?${d.room[0] === "T" ? "t" : "o"}=${d.room.slice(2)}`, y = d.pid + d.room; if (asked === y || (S && S.phase !== "lobby") || dlg.open) return; asked = y; chime(); return open(`<div class="stack center">${disc(d, "huge")}<h3>${esc(d.name)} seni Kızma Birader ${d.room[0] === "T" ? "turnuvasına" : "masasına"} çağırıyor</h3><a class="btn main full" href="${u}">Katıl</a><button class="btn ghost full" data-do="noinv">Şimdi değil</button></div>`); }
+  if (d.room?.[1] === ":") { const pr = d.room[0] === "P", u = pr ? `/parti/?o=${d.room.slice(2)}` : `/kizma/?${d.room[0] === "T" ? "t" : "o"}=${d.room.slice(2)}`, y = d.pid + d.room; if (asked === y || (S && S.phase !== "lobby") || dlg.open) return; asked = y; chime(); return open(`<div class="stack center">${disc(d, "huge")}<h3>${esc(d.name)} seni ${pr ? "Parti Oyunları odasına" : `Kızma Birader ${d.room[0] === "T" ? "turnuvasına" : "masasına"}`} çağırıyor</h3><a class="btn main full" href="${u}">Katıl</a><button class="btn ghost full" data-do="noinv">Şimdi değil</button></div>`); }
   const key = d.pid + d.room; if (asked === key || d.room === code) return; if (S && S.phase !== "lobby") return; if (dlg.open) return; asked = key;
   chime(); open(`<div class="stack center">${disc(d, "huge")}<h3>${esc(d.name)} seni odasına çağırıyor</h3>${unvan(d.un)}<button class="btn main full" data-do="joininv" data-code="${d.room}">Katıl</button><button class="btn ghost full" data-do="noinv">Şimdi değil</button></div>`);
 }
@@ -984,7 +984,7 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Bildirime dokununca açık olan uygulama doğru yere gider; uygulama önündeyken gelen davet pencereyle gösterilir.
   navigator.serviceWorker.addEventListener("message", (e) => {
-    const u = e.data?.git; if (kapali) return; if (String(u ?? "").startsWith("/kizma/") && !(S && S.phase !== "lobby")) return void (location.href = u); if (e.data?.push) return void friendsCall({});
+    const u = e.data?.git; if (kapali) return; if (/^\/(kizma|parti)\//.test(u ?? "") && !(S && S.phase !== "lobby")) return void (location.href = u); if (e.data?.push) return void friendsCall({});
     const o = String(u ?? "").match(/^\/o\/([A-Z]{4})$/); if (!u) return;
     const go = () => { if (dlg.open) dlg.close(); friendsCall({ act: "gordu" }); if (code) ws?.close(); enter(o[1]); };
     if (o && o[1] !== code) return S && S.phase !== "lobby" && me() ? confirmBox("Davete git", "Süren maçından ayrılıp arkadaşının odasına geçersin.", "Odaya geç", go) : go();
@@ -995,6 +995,6 @@ if ("serviceWorker" in navigator) {
 }
 
 try { if (sessionStorage.getItem("arena_done")) { sessionStorage.removeItem("arena_done"); toast(`Uygulama güncel: ${VERSION}`); } const ms = sessionStorage.getItem("arena_mesaj"); if (ms) { sessionStorage.removeItem("arena_mesaj"); toast(ms); } } catch {}
-if (!kapali) { try { const d = sessionStorage.getItem("kizma_don"); if (d) { sessionStorage.removeItem("kizma_don"); if (d.startsWith("/kizma/")) location.replace(d); } } catch {} loadMe(); friendsCall({}); } checkUpdate(false);
+if (!kapali) { try { const d = sessionStorage.getItem("kizma_don"); if (d) { sessionStorage.removeItem("kizma_don"); if (/^\/(kizma|parti)\//.test(d)) location.replace(d); } } catch {} loadMe(); friendsCall({}); } checkUpdate(false);
 setInterval(() => checkUpdate(false), 5 * 60_000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(false); });

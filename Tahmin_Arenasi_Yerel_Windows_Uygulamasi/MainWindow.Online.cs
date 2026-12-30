@@ -325,7 +325,7 @@ public partial class MainWindow
             // Resimlerin yüklenmesi beklenmez: sayfa kurulur kurulmaz oda gösterilir.
             c.DOMContentLoaded += (_, _) => { wait.Visibility = Visibility.Collapsed; };
             c.ProcessFailed += (_, _) => Dispatcher.BeginInvoke(() => { if (roomView == v) { LeaveRoom(); Toast(page == null ? "Oda ekranı kapandı. Aynı kodla yeniden girebilirsin." : "Sayfa kapandı. Yeniden açabilirsin."); } });
-            c.Navigate(origin + (page == null ? "/o/" + code : page == "kizma" ? "/kizma/" : "/s/" + page));
+            c.Navigate(origin + (page == null ? "/o/" + code : page is "kizma" or "parti" ? "/" + page + "/" : "/s/" + page));
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException or InvalidOperationException) { if (roomView == v) { CloseRoomView(); Back("Sayfa açılamadı: " + ex.Message); } }
     }
