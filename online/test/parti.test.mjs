@@ -78,3 +78,6 @@ test("hesap: maç bir kez işlenir, günde 10 maç TL verir, hafta değişince s
   const a = arena(), A = tok(0), B = tok(1); a.ensure(A, "ALİ"); a.ensure(B, "BA"); const tl = a.partiMe(A).tl; eq(a.partiBitti("g", [{ k: A, y: 3, kaz: true }, { k: B, y: 0, kaz: false }]), { [A]: { tl: 30, y: 3 }, [B]: { tl: 10, y: 0 } }); eq(a.partiBitti("g", [{ k: A, y: 3, kaz: true }]), null); for (let i = 0; i < 12; i++) a.partiBitti("h" + i, [{ k: A, y: 1, kaz: false }]); let m = a.partiMe(A); eq([m.tl - tl, m.y, m.mac, m.kaz, m.kalan, m.sira.map((s) => [s.ad, s.y])], [30 + 90, 15, 13, 1, 0, [["ALİ", 15]]]); assert.ok(!JSON.stringify(m).includes(A));
   a.partiBitti("z", [{ k: B, y: 2, kaz: true }]); a.merge(B, A); m = a.partiMe(A); eq([m.y, m.mac], [17, 15]); T += 8 * 864e5; m = a.partiMe(A); eq([m.y, m.ty, m.kalan, m.sira], [0, 17, 10, []]);
 });
+test("oda adı: rakamla biten adda ek, rakamın okunuşuna uyar", async () => {
+  const E = await import("../src/engine.js"); for (const [a, b] of [["ALİ3", "ÜN"], ["CAN26", "NIN"], ["ECE10", "UN"], ["A28", "İN"], ["A50", "NİN"], ["B100", "ÜN"], ["C1000", "İN"], ["D9", "UN"], ["EMRE", "NİN"], ["OĞUZ", "UN"]]) assert.equal(E.roomTitle(a, "X"), `${a}'${b} ODASI`);
+});

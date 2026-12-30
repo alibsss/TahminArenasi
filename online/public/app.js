@@ -77,7 +77,8 @@ const fmt = (n, style) => n.toLocaleString("tr-TR", { maximumFractionDigits: 3, 
 const BOLUM = {}, PAGES = {}, FORMS = {}, HUB = [];
 let ust = null;
 let toastT;
-function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600); }
+/** Uyarı, açık pencerenin üstünde de görünsün diye en üst katmanda gösterilir. */
+function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; if (t.showPopover) try { t.popover = "manual"; t.matches(":popover-open") && t.hidePopover(); t.showPopover(); } catch {} clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600); }
 
 /* ---------- ses, titreşim, ekranı açık tutma ---------- */
 let ac, muted = store.get("muted", false); const buf = {};

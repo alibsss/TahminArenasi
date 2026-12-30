@@ -13,10 +13,10 @@ const token = store.get("token", null), S_ = () => V.durumS();
 let me = null, ekran = "ana", D = null, ws = null, kod = null, deneme = 0, tekrarT, sonN = -1, kuyruk = [], isler = false, bitisAt = 0, bekliyor = false, soz = {}, not = "", son = 0, bildi = "", odalar = null, gitti = false, macBas = 0, TU = null, tws = null, tkod = null, FR = null, sonraki = null, klip = null, klipte = false, geriT = 0, soruldu = "", izliyor = false, sonucN = null;
 
 /* ---------- yardımcılar ---------- */
-let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3200); }
+let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; if (t.showPopover) try { t.popover = "manual"; t.matches(":popover-open") && t.hidePopover(); t.showPopover(); } catch {} clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3200); }
 async function api(yol, b) { let r, d; try { r = await fetch("/api/kizma" + yol, { method: b ? "POST" : "GET", headers: { "x-arena": token, ...(b ? { "content-type": "application/json" } : {}) }, body: b ? JSON.stringify(b) : undefined }); d = await r.json(); } catch { throw new Error("Bağlantı yok, yeniden dene."); } if (!r.ok) throw new Error(d.error || "İşlem tamamlanamadı."); return d; }
 const yaz = (id, h) => { const e = $(id); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } }, ac = (h) => { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }, kapat = () => dlg.open && dlg.close();
-const bas = (t, sag = "") => `<div class="bas"><h2>${t}</h2>${sag}<button class="ik" data-do="kapat" aria-label="Kapat">${svg(IK.kapat)}</button></div>`, sesDugme = () => `<button class="ik" data-do="ses" aria-label="${sesAcik() ? "Sesi kapat" : "Sesi aç"}">${svg(sesAcik() ? IK.ses : IK.sus)}</button>`;
+const bas = (t, sag = "") => `<div class="bas"><h2>${t}</h2>${sag}<button type="button" class="ik" data-do="kapat" aria-label="Kapat">${svg(IK.kapat)}</button></div>`, sesDugme = () => `<button class="ik" data-do="ses" aria-label="${sesAcik() ? "Sesi kapat" : "Sesi aç"}">${svg(sesAcik() ? IK.ses : IK.sus)}</button>`;
 const ad = (t) => (t === D?.ben ? "Sen" : D?.oy[t]?.ad ?? ""), adn = (t) => D?.oy[t]?.ad ?? "", renk = (t) => V.COL[(S_() ?? D.S)?.players[t]?.seat ?? 0][1];
 async function yukle() { try { me = await api("/hesap"); } catch (e) { if (!me) toast(e.message); } }
 

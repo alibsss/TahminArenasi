@@ -90,6 +90,6 @@ export function baslat(canvas) {
 /** Meydanın havası: aksam, gece, gunduz, casus, yasak */
 export function hava(k) { if (!R || k === hedef) return; hedef = k; ruhUygula(k); }
 /** l: her oyuncu için evinin ışığı yansın mı. Verilmezse bütün evler ışıklıdır. */
-export function isiklar(l) { const y = JSON.stringify(l ?? null); if (y === evIsik) return; evIsik = y; const sira = [5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0, 11]; evler.forEach((e) => (e.userData.h = l ? 0 : 1)); l?.forEach((v, i) => (evler[sira[i]].userData.h = v ? 1 : 0)); }
+export function isiklar(l) { if (evler.length < 12) return; const y = JSON.stringify(l ?? null); if (y === evIsik) return; evIsik = y; const sira = [5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0, 11]; evler.forEach((e) => (e.userData.h = l ? 0 : 1)); l?.slice(0, 12).forEach((v, i) => (evler[sira[i]].userData.h = v ? 1 : 0)); }
 /** Tuval ekranı kaplarken 3 boyutlu sahne boşuna çizilmez. */
 export function dondur(v) { dur = v; }

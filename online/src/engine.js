@@ -57,6 +57,8 @@ export function normName(s) {
 /** EMRE → EMRE'NİN ODASI, ALİ → ALİ'NİN, OĞUZ → OĞUZ'UN */
 export function roomTitle(name, code) {
   if (!name) return `${code} ODASI`;
+  // Rakamla biten adda ek, rakamın okunuşuna uyar: ALİ3'ÜN, CAN26'NIN
+  const son = name.match(/\d+$/)?.[0]; if (son) return `${name}'${/^0+$/.test(son) ? "IN" : son.endsWith("0") ? (/000$/.test(son) ? "İN" : son.endsWith("00") ? "ÜN" : ["", "UN", "NİN", "UN", "IN", "NİN", "IN", "İN", "İN", "IN"][+son.at(-2)]) : ["", "İN", "NİN", "ÜN", "ÜN", "İN", "NIN", "NİN", "İN", "UN"][+son.at(-1)]} ODASI`;
   const l = name.toLocaleLowerCase("tr-TR"), v = [...l].filter((c) => "aıeiouöüâîû".includes(c)).at(-1) ?? "i";
   const s = "aıâ".includes(v) ? "ın" : "eiî".includes(v) ? "in" : "ouû".includes(v) ? "un" : "ün";
   return `${name}'${(("aıeiouöüâîû".includes(l.at(-1)) ? "n" : "") + s).toLocaleUpperCase("tr-TR")} ODASI`;
