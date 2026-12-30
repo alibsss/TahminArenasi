@@ -11,6 +11,7 @@ import { Giris } from "./giris.js";
 import { Gece } from "./gece.js";
 import { Sezon } from "./sezon.js";
 import { Yedek } from "./yedek.js";
+import { PartiHesap } from "./partiHesap.js";
 import { KizmaHesap } from "./kizmaHesap.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
@@ -345,12 +346,12 @@ class Cekirdek extends DurableObject {
     if (act === "ac") this.sql.exec("DELETE FROM friend WHERE a=? AND b=? AND st='engel'", my, x);
     let bildirim;
     if (act === "davet") {
-      if (!/^([KT]:)?[A-Z]{4}$/.test(b.room ?? "")) return { error: "Önce bir odaya gir." }; const kz = b.room[1] === ":", tn = b.room[0] === "T" && kz;
+      if (!/^([KTP]:)?[A-Z]{4}$/.test(b.room ?? "")) return { error: "Önce bir odaya gir." }; const kz = b.room[1] === ":", tn = b.room[0] === "T" && kz, pr = b.room[0] === "P" && kz;
       if (!rel(x).some((r) => r.st === "dost")) return { error: "Yalnızca arkadaşlarını çağırabilirsin." };
       this.sql.exec("INSERT OR REPLACE INTO davet VALUES(?,?,?,?)", x, my, b.room, t);
       const o = q("SELECT k FROM acc WHERE pid=?", x)[0];
       if (o && this.bildRow(o.k).davet && q("SELECT 1 FROM abone WHERE k=? LIMIT 1", o.k).length) bildirim = this.seyrek(`d:${my}:${x}`, 6e5) ? "gitti" : "bekle";
-      if (bildirim === "gitti") this.ctx.waitUntil(this.push(o.k, "davet", { t: `${me.name || "Arkadaşın"} seni ${tn ? "Kızma Birader turnuvasına" : kz ? "Kızma Birader masasına" : "odasına"} çağırıyor`, m: kz ? "Dokun, masaya otur." : "Dokun, odaya gir.", u: kz ? `/kizma/?${tn ? "t" : "o"}=${b.room.slice(2)}` : "/o/" + b.room, tag: "davet" }, { ttl: 600, topic: "davet" }));
+      if (bildirim === "gitti") this.ctx.waitUntil(this.push(o.k, "davet", { t: `${me.name || "Arkadaşın"} seni ${pr ? "Parti Oyunları odasına" : tn ? "Kızma Birader turnuvasına" : kz ? "Kızma Birader masasına" : "odasına"} çağırıyor`, m: kz && !pr ? "Dokun, masaya otur." : "Dokun, odaya gir.", u: pr ? `/parti/?o=${b.room.slice(2)}` : kz ? `/kizma/?${tn ? "t" : "o"}=${b.room.slice(2)}` : "/o/" + b.room, tag: "davet" }, { ttl: 600, topic: "davet" }));
     }
     if (act === "karne") {
       if (!rel(x).some((r) => r.st === "dost")) return { error: "Karne yalnızca arkadaşlar arasında görünür." };
@@ -449,4 +450,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Yedek(KizmaHesap(Gece(Sezon(Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek)))))))))) {}
+export class Arena extends Yedek(PartiHesap(KizmaHesap(Gece(Sezon(Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek))))))))))) {}

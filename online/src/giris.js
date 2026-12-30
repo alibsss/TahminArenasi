@@ -15,7 +15,7 @@ const YANLIS = "Kullanıcı adı ya da şifre yanlış.", COK = "Çok fazla dene
 const ISTEK = "Bilgiler doğruysa isteğin oyunun sahibine iletildi. Kod, kayıtlı numarana WhatsApp ya da SMS ile gelecek.";
 
 /** Hesap kimliğini taşıyan tablolar. Yeni tablo eklenince buraya da yazılır; denemesi bunu denetler. */
-export const KIMLIK = ["acc", "pc", "ek", "sev", "gun", "abone", "bild", "move", "lig", "ligodul", "gsoy", "gseri", "paket", "dans", "ozelg", "giris", "sahipk", "gecek", "gecebil", "sezon", "oneri", "kizma"];
+export const KIMLIK = ["acc", "pc", "ek", "sev", "gun", "abone", "bild", "move", "lig", "ligodul", "gsoy", "gseri", "paket", "dans", "ozelg", "giris", "sahipk", "gecek", "gecebil", "sezon", "oneri", "kizma", "parti"];
 /** Kullanıcı adı ve şifreyle giriş. Hesabın kendisi acc tablosundadır; burada yalnızca o hesaba açılan kapı durur. */
 export const Giris = (B) => class extends B {
   constructor(ctx, env) {
