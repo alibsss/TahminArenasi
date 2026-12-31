@@ -90,7 +90,7 @@ function altBaslik() { const o = D.opts[D.oyun]; if (D.faz === "bitti") return "
 function ustCiz() { if (D.faz === "lobi") return; yaz("#ust", `<button class="ik" data-do="menu" aria-label="Menü">${svg(IK.menu)}</button><h1>${O().ad}<small>${altBaslik()}</small></h1>${D.pot ? `<span class="pot">${sayi(D.pot)} TL</span>` : ""}<button class="ik" data-do="tablo" aria-label="Puan tablosu">${svg(TABLO)}</button><button class="ik" data-do="sohbet" aria-label="Yazışma${okunmadi ? `, ${okunmadi} yeni` : ""}">${svg(YAZI)}${okunmadi ? `<em>${okunmadi}</em>` : ""}</button>${mikDugme()}`); }
 /** Bir oyuncunun kısa durumu: söz, alınan el, puan. */
 function durumYaz(s) {
-  if (D.oyun === "batak") { const z = G.soz[s]; if (G.faz === "ihale") return z === null ? "" : z ? `${z} dedi` : "Pas"; if (G.tur === "maca" || s === G.alici) return `<b>${G.al[s]} / ${z}</b> el`; return `<b>${G.al[s]}</b> el`; }
+  if (D.oyun === "batak") { const z = G.soz[s]; if (G.faz === "ihale") return z === null ? "" : z ? `${z} dedi` : "Pas"; if (G.tur === "esli" && s % 2 === G.alici % 2) return `ortak <b>${G.al[s] + G.al[(s + 2) % 4]} / ${G.soz[G.alici]}</b> el`; if (G.tur === "maca" || s === G.alici) return `<b>${G.al[s]} / ${z}</b> el`; return `<b>${G.al[s]}</b> el`; }
   if (D.oyun === "king") return G.faz === "sec" ? (s === G.acan ? "Seçiyor" : "") : G.tur === "koz" || G.tur === "el" ? `<b>${G.al[s]}</b> el` : G.ceza[s] ? `<b class="kt">${G.ceza[s]}</b> ceza` : "Temiz"; if (D.oyun === "pisti") { const t = s % 2; return `<b>${G.topla[t]}</b> kart${G.pis[t].length ? `, ${G.pis[t].length} pişti` : ""}`; }
   return `${G.ac[s] ? (G.ac[s] === "cift" ? "Çift açtı" : "Açtı") : "Açmadı"}${G.ceza[s] ? `, <b class="kt">+${G.ceza[s]}</b>` : ""}`;
 }

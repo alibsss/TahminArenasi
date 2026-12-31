@@ -1,11 +1,11 @@
 {
-  "v": "4.1.0",
+  "v": "4.2.0",
   "t": "31 Aralık 2026",
   "n": [
-    "Kızma Birader: 5 ve 6 kişi için altı köşeli büyük masa, 3'e 3 takım",
-    "Aynı telefonda oyun: telefon elden ele dolaşır, internet gerekmez",
-    "Lig, ezeli rakip skoru ve oyun TL'siyle iddialı masa",
-    "Piyonlarına isim ver, sevindiklerini ve korktuklarını gör",
-    "Maç özeti WhatsApp'a resim olarak gider, Mahalle masası bedava"
+    "Yeni: Kahvehane. Batak, Pişti, King ve 101 Okey aynı masada",
+    "Batak ihaleli, eşli ya da koz maça oynanır",
+    "Boş yerlere bot oturur, arkadaşın gelince yerini alır",
+    "Kart arkaları ve masa örtüleri oyun TL'siyle alınır",
+    "Haftanın ustaları sıralaması"
   ]
 }
