@@ -10,6 +10,8 @@ export { Kizma } from "./kizma.js";
 export { KizTurnuva } from "./kizTurnuva.js";
 export { Parti } from "./parti.js";
 import { partiApi } from "./parti.js";
+export { Kahve } from "./kahve.js";
+import { kahveApi } from "./kahve.js";
 
 const BY_ID = new Map(BANK.map((q) => [q.i, q]));
 const CATS = [...new Set(BANK.filter((q) => !q.img && !q.ses).map((q) => q.c))].sort((a, b) => a.localeCompare(b, "tr"));
@@ -38,6 +40,7 @@ export default {
     }
     if (url.pathname.startsWith("/api/kizma/")) return kizmaApi(req, env, url);
     if (url.pathname.startsWith("/api/parti/")) return partiApi(req, env, url);
+    if (url.pathname.startsWith("/api/kahve/")) return kahveApi(req, env, url);
     const arena = env.ARENA.getByName("main");
     const foto = url.pathname.match(/^\/api\/foto\/([a-z0-9]{12})$/);
     if (foto) {
@@ -110,7 +113,7 @@ export default {
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "Bulunamadı." }, 404);
     // WhatsApp gibi uygulamalar link resmini yalnızca tam adresle gösterir.
-    if (url.pathname === "/kizma/" || url.pathname === "/parti/") { const r = await env.ASSETS.fetch(req); if (!r.ok || !r.body) return r; const h = new Headers(r.headers); h.delete("content-length"); return new Response((await r.text()).replaceAll("%KOK%", url.origin), { status: r.status, headers: h }); }
+    if (url.pathname === "/kizma/" || url.pathname === "/parti/" || url.pathname === "/kahve/") { const r = await env.ASSETS.fetch(req); if (!r.ok || !r.body) return r; const h = new Headers(r.headers); h.delete("content-length"); return new Response((await r.text()).replaceAll("%KOK%", url.origin), { status: r.status, headers: h }); }
     return env.ASSETS.fetch(req);
   },
 };
