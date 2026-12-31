@@ -37,7 +37,7 @@ export class Kahve extends Parti {
   async zaman() {
     const r = this.r; if (!r) return; const t = now(); if (r.faz !== "oyun") { for (const u of [...r.uye]) if (u.kopuk && t >= u.kopuk + LOBI_KOPUK) { await this.cikar(u); if (!this.r) return; } return this.kur(); }
     if (r.issiz && t >= r.issiz + TERK) return this.sil(); if (t < this.isAt() - 20) return this.kur(); const G = r.G, o = this.oyunu(), i = G.sira;
-    if (i === null) o.ilerle(G, this.c()); else { const u = this.oturan(i); if (u && !u.kopuk && t >= G.son) u.bos = (u.bos ?? 0) + 1; if (!o.hamle(G, this.c(), i, o.bot(G, this.c(), i))) { console.error("kahve bot", r.oyun, G.faz); return this.sil(); } } this.sureKur(); return this.sonra();
+    if (i === null) o.ilerle(G, this.c()); else { const u = this.oturan(i); if (u && !u.kopuk && t >= G.son) u.bos = (u.bos ?? 0) + 1; if (!o.hamle(G, this.c(), i, o.bot(G, this.c(), i))) { console.error("kahve bot", r.oyun, G.faz); if (!o.hamle(G, this.c(), i, o.yedek(G, i))) return this.sil(); } } this.sureKur(); return this.sonra();
   }
   async alarm() { await this.serial(async () => { const r = this.r; if (!r) return; if (!this.ctx.getWebSockets().length && now() - r.son > (r.faz === "oyun" ? TERK : 60 * 60_000 - 5000)) return this.sil(); await this.zaman(); if (this.r) await this.ctx.storage.setAlarm(now() + (this.r.faz === "oyun" ? 60_000 : 60 * 60_000)); }); }
 

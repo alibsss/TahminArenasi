@@ -84,6 +84,7 @@ export const batak = {
     const el = G.el[i]; if (G.faz === "ihale") { if (G.tur === "maca") return { t: "soz", x: Math.max(1, Math.min(13, Math.round(elTahmin(el, 0) - .15))) }; const { az, pas } = this.sozler(G), g = enKoz(el)[1] + (G.tur === "esli" ? 3.4 : .7); return { t: "soz", x: pas && g < az ? 0 : az }; }
     if (G.faz === "koz") return { t: "koz", x: enKoz(el)[0] }; return { t: "at", c: kozluOyna(G, i, G.tur === "esli" ? (i + 2) % 4 : -1, c.rnd) };
   },
+  yedek(G, i) { return G.faz === "ihale" ? { t: "soz", x: this.sozler(G).pas ? 0 : this.sozler(G).az } : G.faz === "koz" ? { t: "koz", x: 0 } : { t: "at", c: izin(G, G.el[i])[0] }; },
   gor(G, i) { return { el: G.el[i] ?? [], say: G.el.map((x) => x.length), tur: G.tur, top: G.top, elno: G.elno, dag: G.dag, yer: G.yer, alan: G.faz === "topla" ? G.alan : null, al: G.al, koz: G.koz, cikti: G.cikti, soz: G.soz, alici: G.alici, sozler: G.faz === "ihale" ? this.sozler(G) : null, izin: G.faz === "oyna" && G.sira === i ? izin(G, G.el[i]) : null }; },
 };
 
@@ -107,6 +108,7 @@ export const king = {
     const yuk = (f) => el.filter(f).length, risk = { rifki: el.includes(KUPA_K) ? 260 - 25 * yuk((x) => rk(x) === 1) : yuk((x) => x === kart(1, 12)) * 90 + 40, kiz: el.filter((x) => sy(x) === 10).reduce((n, x) => n + 70 - 9 * yuk((y) => rk(y) === rk(x)), 0) + yuk((x) => sy(x) > 10) * 22, erkek: yuk((x) => sy(x) === 11 || sy(x) === 9) * 26 + yuk((x) => sy(x) === 12) * 24, kupa: yuk((x) => rk(x) === 1 && sy(x) > 6) * 32 + yuk((x) => sy(x) > 10) * 12, soniki: 90 + Math.max(0, 5 - yuk((x) => sy(x) < 4)) * 22, el: yuk((x) => sy(x) > 8) * 27 };
     return { t: "sec", x: enK(s.ceza, (x) => risk[x]) };
   },
+  yedek(G, i) { const s = G.faz === "sec" && this.secenek(G, i); return !s ? { t: "at", c: izin(G, G.el[i])[0] } : s.koz ? { t: "sec", x: "koz", koz: 0 } : { t: "sec", x: s.ceza[0] }; },
   gor(G, i) { return { el: G.el[i] ?? [], say: G.el.map((x) => x.length), top: G.top, elno: G.elno, acan: G.acan, yer: G.yer, alan: G.faz === "topla" ? G.alan : null, al: G.al, ceza: G.ceza, tur: G.tur, koz: G.koz, cikti: G.cikti, hak: G.hak, kalan: G.kalan, secenek: G.faz === "sec" && G.sira === i ? this.secenek(G, i) : null, izin: G.faz === "oyna" && G.sira === i ? izin(G, G.el[i]) : null }; },
 };
 
@@ -138,5 +140,6 @@ export const pisti = {
     const el = G.el[i], u = G.yer.at(-1), n = G.yer.length, deg = (x) => (x === KARO10 ? 3 : x === SINEK2 ? 2 : sy(x) === 12 || sy(x) === VALE ? 1 : 0), y = G.yer.reduce((a, x) => a + deg(x), 0); if (u !== undefined) { const e = el.filter((x) => sy(x) === sy(u)); if (e.length) return { t: "at", c: enB(e, deg) }; const v = el.find((x) => sy(x) === VALE); if (v !== undefined && n > 1 && (n >= 5 || y > 1 || el.length === 1)) return { t: "at", c: v }; }
     const g = (x) => G.gecen.filter((z) => sy(z) === sy(x)).length + el.filter((z) => sy(z) === sy(x)).length; const l = el.filter((x) => sy(x) !== VALE), a = l.length ? l : el; return { t: "at", c: enB(a, (x) => g(x) * 2 - deg(x) * (n ? 1.5 : 2.5) + c.rnd() * .5) };
   },
+  yedek(G, i) { return { t: "at", c: G.el[i][0] }; },
   gor(G, i) { return { el: G.el[i] ?? [], say: G.el.map((x) => x.length), n: G.n, hedef: G.hedef, elno: G.elno, dag: G.dag, yer: G.yer.map((x, j) => (j < G.kapali ? null : x)), deste: G.deste.length, topla: G.top.map((x) => x.length), pis: G.pis, alan: G.faz === "topla" ? G.alan : G.faz === "sonel" ? G.son : null, izin: G.faz === "oyna" && G.sira === i ? G.el[i] : null }; },
 };
