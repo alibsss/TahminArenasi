@@ -101,7 +101,7 @@ const PAS = 3;
 const yasak = {
   ad: "Yasak Kelime", en: 4, cok: 10, takim: true, opts: { tur: [3, [2, 3, 4]], sure: [60, [60, 90]] },
   bas(G, c) {
-    const T = [[], []]; for (const i of kar(c.oy, c)) T[c.takim(i) ?? (T[0].length > T[1].length ? 1 : 0)].push(i); while (Math.abs(T[0].length - T[1].length) > 1) { const f = T[0].length > T[1].length ? 0 : 1; T[1 - f].push(T[f].pop()); }
+    const T = [[], []]; for (const i of kar(c.oy, c).sort((a, b) => (c.takim(a) === null) - (c.takim(b) === null))) T[c.takim(i) ?? (T[0].length > T[1].length ? 1 : 0)].push(i); while (Math.abs(T[0].length - T[1].length) > 1) { const f = T[0].length > T[1].length ? 0 : 1; T[1 - f].push(T[f].pop()); }
     Object.assign(G, { T, skor: [0, 0], sira: [0, 0], no: -1, kn: 0, liste: [] }); this.sonraki(G, c);
   },
   tak: (G, id) => (G.T[0].includes(id) ? 0 : G.T[1].includes(id) ? 1 : -1),

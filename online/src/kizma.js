@@ -1,12 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
 import { HAFTA_KOD } from "../public/kizma/yol.js";
-import { EK, KART, SOZ, urun, SURE, SURE_HIZ, SURE_SEC, kart, kartOlur, botPick, botTarget, choose, kapat, mate, move, newGame, olaySure, roll, targets } from "../public/kizma/motor.js";
+import { EK, IDDIA, KART, KISI_EN, SEAT, SOZ, urun, SURE, SURE_HIZ, SURE_SEC, kart, kartOlur, botPick, botTarget, choose, kapat, mate, move, newGame, olaySure, roll, targets, uz } from "../public/kizma/motor.js";
 
 const ABC = "ABCDEFGHJKLMNPRSTUVYZ", TOKEN = /^[A-Za-z0-9_-]{20,64}$/, now = () => Date.now();
 const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 /** Güvenli zar: 1-6 eşit olasılıkla. Sayı yalnızca burada üretilir, telefondan gelemez. */
 const zar = () => { const a = new Uint8Array(1); do crypto.getRandomValues(a); while (a[0] > 251); return (a[0] % 6) + 1; };
-const BOTLAR = ["Bot Yaman", "Bot Defne", "Bot Kaya", "Bot Nehir"], SEAT = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
+const BOTLAR = ["Bot Yaman", "Bot Defne", "Bot Kaya", "Bot Nehir", "Bot Sarp", "Bot Ece"];
 const BOS = 60 * 60_000, TERK = 5 * 60_000, KOPUK = 4000, SERI_ARA = 12_000, IZL_EN = 20, UZUN = 60_000, KAYIT = 8000, HIZLI = 20_000, UZAK = 2, TURBEK = 25_000, KONUS_EN = 4;
 const anahtar = (o) => o.k ?? "b:" + o.ad;
 export { ABC, BOTLAR, TOKEN, json, rnd };
@@ -20,14 +20,14 @@ export async function kizmaApi(req, env, url) {
   if (yol === "/odalar") return json({ odalar: await arena.kizOdalar() });
   const tok = req.headers.get("x-arena") ?? ""; if (!TOKEN.test(tok)) return json({ error: "Geçersiz istek." }, 400);
   if (yol === "/hesap" && req.method === "GET") return json({ ...(await arena.kizMe(tok)), sira: await arena.kizSira() });
-  if (yol === "/oyuncu" && req.method === "GET") { const o = await arena.kizKart(url.searchParams.get("p") ?? ""); return json(o, o.error ? 404 : 200); }
+  if (yol === "/oyuncu" && req.method === "GET") { const o = await arena.kizKart(url.searchParams.get("p") ?? "", tok); return json(o, o.error ? 404 : 200); }
   if (req.method !== "POST") return json({ error: "Bulunamadı." }, 404);
   const raw = await req.text(); if (raw.length > 2000) return json({ error: "Geçersiz istek." }, 413); let b; try { b = JSON.parse(raw || "{}"); } catch {} if (!b || typeof b !== "object") return json({ error: "Geçersiz istek." }, 400);
   if (yol === "/hesap") { const o = await arena.kizma(tok, b); return json(o, o.error ? 400 : 200); }
   if (yol === "/arkadas") {
     // Arkadaş listesi Tahmin Arenası ile ortaktır; burada yalnızca görme, çağırma ve ekleme yapılır.
     const act = ["davet", "ekle", "gordu"].includes(b.act) ? b.act : "", o = await arena.friends(tok, { act, name: "", ...(act === "davet" ? { pid: String(b.pid), room: String(b.room) } : act === "ekle" ? (b.code ? { code: String(b.code) } : { pid: String(b.pid) }) : { room: null }) });
-    if (o.error) return json({ error: o.error }, 400); const yer = await arena.kizNerede(o.list.map((f) => f.pid)); return json({ msg: o.msg, bildirim: o.bildirim, list: o.list.map((f) => ({ pid: f.pid, ad: f.name, on: f.on, bil: f.bil, mac: yer[f.pid] ?? null })), davet: o.davet.filter((d) => d.room?.[1] === ":").map((d) => ({ pid: d.pid, ad: d.name, room: d.room })) });
+    if (o.error) return json({ error: o.error }, 400); const pl = o.list.map((f) => f.pid), [yer, ara] = await Promise.all([arena.kizNerede(pl), arena.kizArada(tok, pl)]); return json({ msg: o.msg, bildirim: o.bildirim, list: o.list.map((f) => ({ pid: f.pid, ad: f.name, on: f.on, bil: f.bil, mac: yer[f.pid] ?? null, ara: ara[f.pid] ?? null })), davet: o.davet.filter((d) => d.room?.[1] === ":").map((d) => ({ pid: d.pid, ad: d.name, room: d.room })) });
   }
   if (yol === "/turnuva") { for (let i = 0; i < 6; i++) { const code = Array.from({ length: 4 }, () => ABC[Math.floor(rnd() * ABC.length)]).join(""); if (code !== HAFTA_KOD && await env.KIZTUR.getByName(code).create(code, b.en === 16 ? 16 : 8)) return json({ code }); } return json({ error: "Turnuva açılamadı, yeniden dene." }, 503); }
   const ac = async (hizli, hizm) => { for (let i = 0; i < 6; i++) { const code = Array.from({ length: 4 }, () => ABC[Math.floor(rnd() * ABC.length)]).join(""); if (await env.KIZMA.getByName(code).create(code, hizli, hizm)) return code; } return null; };
@@ -50,7 +50,7 @@ export class Kizma extends DurableObject {
 
   async create(code, hizli, hizm = false) {
     if (this.r) return false;
-    this.r = { code, hizli: !!hizli, faz: "lobi", host: null, uye: [], n: 0, no: 0, opts: { kisi: 2, mode: "surpriz", team: false, tas: 2, bot: true, gizli: false, sure: hizm ? 5 : hizli ? 15 : 0, hizm: !!hizm, kart: false, rov: 1, izle: true, konus: !hizli, ...Object.fromEntries(EK.map(([k]) => [k, false])) }, bas: 0, bit: 0, son: null, at: now() };
+    this.r = { code, hizli: !!hizli, faz: "lobi", host: null, uye: [], n: 0, no: 0, opts: { kisi: 2, mode: "surpriz", team: false, tas: 2, bot: true, gizli: false, sure: hizm ? 5 : hizli ? 15 : 0, hizm: !!hizm, kart: false, rov: 1, zor: hizli ? 2 : 1, iddia: 0, izle: true, konus: !hizli, ...Object.fromEntries(EK.map(([k]) => [k, false])) }, bas: 0, bit: 0, son: null, at: now() };
     if (hizli) this.r.bit = now() + HIZLI; await this.yaz(true); return true;
   }
   /** Turnuva maçı: oyuncular bellidir. tur: { kod, tur, i, oy: [{ k, ad, pid, eq, sev } | { bot, ad }] } */
@@ -95,7 +95,7 @@ export class Kizma extends DurableObject {
     const r = this.r, t = now(); r.oy = null; if (!r.uye.length) { r.oy = r.tur.oy; const w = r.tur.oy.findIndex((o) => o.bot); await this.turBildir(w >= 0 ? w : Math.floor(rnd() * 2)); return this.sil(); }
     this.basla(); await this.yaz(true);
   }
-  async sil() { clearTimeout(this.saat); this.saat = null; if (this.r?.tur) await this.turBildir(Math.max(0, (this.r.oy ?? []).findIndex((o) => o.bot || o.cikti)));  const c = this.r?.code; this.r = null; this.listede = null; await this.ctx.storage.deleteAll(); await this.ctx.storage.deleteAlarm(); for (const w of this.izleyen()) try { w.close(4004, "bitti"); } catch {} if (c) { await this.arena.kizListe(c, null); this.yerYaz(c, []); } }
+  async sil() { clearTimeout(this.saat); this.saat = null; if (this.r?.pot) await this.potVer(); if (this.r?.tur) await this.turBildir(Math.max(0, (this.r.oy ?? []).findIndex((o) => o.bot || o.cikti)));  const c = this.r?.code; this.r = null; this.listede = null; await this.ctx.storage.deleteAll(); await this.ctx.storage.deleteAlarm(); for (const w of this.izleyen()) try { w.close(4004, "bitti"); } catch {} if (c) { await this.arena.kizListe(c, null); this.yerYaz(c, []); } }
   /** Arkadaşların maçı bulup izleyebilmesi için oynayanlar arenaya bildirilir. */
   yerYaz(c, l) { this.ctx.waitUntil(this.arena.kizYer(c, l).catch(() => {})); }
   izleyen() { return this.ctx.getWebSockets().filter((w) => w.readyState === WebSocket.OPEN && w.deserializeAttachment()?.iz); }
@@ -111,11 +111,11 @@ export class Kizma extends DurableObject {
   /** Telefona giden görüntü. Hesap kimlikleri asla gönderilmez; herkes birbirini yalnızca sıra numarasıyla bilir. */
   gorunum(k) {
     const r = this.r, S = r.S, t = now(), oy = r.faz === "lobi" ? r.uye : r.oy;
-    return { t: "durum", taslar: oy.find((u) => u.k === k && !u.cikti)?.taslar ?? [], code: r.code, faz: r.faz, hizli: r.hizli, n: r.n, opts: r.opts, tur: r.tur ? { kod: r.tur.kod, tur: r.tur.tur } : null, sonra: r.faz === "oyun" && r.sonAn ? Math.max(0, r.sonAn - t) : null, host: oy.findIndex((u) => u.k === r.host), ben: oy.findIndex((u) => u.k === k && !u.cikti), oy: oy.map((u) => ({ ad: u.ad, pid: u.pid ?? null, eq: { ...(u.eq ?? {}), tas: u.tas ?? "klasik" }, sev: u.sev ?? null, bot: !!u.bot || !!u.cikti, var: !!u.bot || this.bagli(u.k), uzak: !u.bot && !u.cikti && (u.bos ?? 0) >= UZAK, ...(r.opts.kart ? { kart: u.kart ?? "tekrar" } : {}) })), izl: this.izleyen().length, skor: r.opts.rov > 1 && r.skor && oy ? oy.map((u) => r.skor[anahtar(u)] ?? 0) : null, seriKalan: r.faz === "bitti" && r.seriAt ? Math.max(0, r.seriAt - t) : null, S: S ?? null, kalan: r.faz === "oyun" ? Math.max(0, r.son - t) : r.faz === "lobi" && r.hizli ? Math.max(0, r.bit - t) : 0, sonuc: r.faz === "bitti" ? { ...r.sonuc, ben: r.sonuc.odul?.[k] ?? null, odul: undefined } : null };
+    return { t: "durum", taslar: oy.find((u) => u.k === k && !u.cikti)?.taslar ?? [], code: r.code, faz: r.faz, hizli: r.hizli, n: r.n, opts: r.opts, tur: r.tur ? { kod: r.tur.kod, tur: r.tur.tur } : null, sonra: r.faz === "oyun" && r.sonAn ? Math.max(0, r.sonAn - t) : null, host: oy.findIndex((u) => u.k === r.host), ben: oy.findIndex((u) => u.k === k && !u.cikti), oy: oy.map((u) => ({ ad: u.ad, pid: u.pid ?? null, eq: { ...(u.eq ?? {}), tas: u.tas ?? "klasik" }, sev: u.sev ?? null, bot: !!u.bot || !!u.cikti, var: !!u.bot || this.bagli(u.k), uzak: !u.bot && !u.cikti && (u.bos ?? 0) >= UZAK, padl: u.padl ?? [], ...(r.opts.iddia && r.faz === "lobi" ? { varim: u.k === r.host || !!u.varim } : {}), ...(r.opts.kart ? { kart: u.kart ?? "tekrar" } : {}) })), izl: this.izleyen().length, pot: r.pot ? r.pot.n * r.pot.k.length : null, skor: r.opts.rov > 1 && r.skor && oy ? oy.map((u) => r.skor[anahtar(u)] ?? 0) : null, seriKalan: r.faz === "bitti" && r.seriAt ? Math.max(0, r.seriAt - t) : null, S: S ?? null, kalan: r.faz === "oyun" ? Math.max(0, r.son - t) : r.faz === "lobi" && r.hizli ? Math.max(0, r.bit - t) : 0, sonuc: r.faz === "bitti" ? { ...r.sonuc, ben: r.sonuc.odul?.[k] ?? null, odul: undefined } : null };
   }
   durum() { for (const w of this.ctx.getWebSockets()) { const k = w.deserializeAttachment()?.k; if (k) this.yolla(w, this.gorunum(k)); } }
   liste() {
-    const r = this.r, v = r.faz === "lobi" && r.uye.length && !r.opts.gizli && !r.tur ? { title: r.uye.find((u) => u.k === r.host)?.ad ?? "Oda", n: r.uye.length, en: r.hizli ? r.opts.kisi : 4, mode: r.hizli && r.opts.hizm ? "hizm" : r.opts.mode, hizli: r.hizli } : null, s = JSON.stringify(v);
+    const r = this.r, v = r.faz === "lobi" && r.uye.length && !r.opts.gizli && !r.tur ? { title: r.uye.find((u) => u.k === r.host)?.ad ?? "Oda", n: r.uye.length, en: r.hizli ? r.opts.kisi : KISI_EN, mode: r.hizli && r.opts.hizm ? "hizm" : r.opts.mode, hizli: r.hizli } : null, s = JSON.stringify(v);
     if (s === this.listede || (!v && !this.listede)) return; this.listede = s; if (!v) this.listede = null; this.ctx.waitUntil(this.arena.kizListe(r.code, v).catch(() => { this.listede = ""; }));
   }
   async webSocketMessage(ws, raw) {
@@ -153,7 +153,7 @@ export class Kizma extends DurableObject {
       if (!TOKEN.test(m.token ?? "")) return ws.close(4001, "kimlik"); if (!r) return ws.close(4004, "oda yok"); const k = m.token;
       if (m.izle && !(r.faz === "lobi" ? r.uye : r.oy).some((x) => x.k === k && !x.cikti)) { if (!r.opts.izle && !r.tur) return ws.close(4005, "kapalı"); if (this.izleyen().length >= IZL_EN) return ws.close(4003, "dolu"); ws.serializeAttachment({ k, iz: 1 }); return this.durum(); }
       const g = await this.arena.kizGiren(k);
-      if (r.faz === "lobi" && !r.uye.some((u) => u.k === k)) { if (r.tur && !r.tur.oy.some((o) => o.k === k)) return ws.close(4003, "turnuva"); if (r.uye.length >= (r.hizli ? r.opts.kisi : 4)) return ws.close(4003, "dolu"); r.uye.push({ k }); r.host ??= k; if (!r.hizli) r.opts.kisi = Math.max(r.opts.kisi, r.uye.length); }
+      if (r.faz === "lobi" && !r.uye.some((u) => u.k === k)) { if (r.tur && !r.tur.oy.some((o) => o.k === k)) return ws.close(4003, "turnuva"); if (r.uye.length >= (r.hizli ? r.opts.kisi : KISI_EN)) return ws.close(4003, "dolu"); r.uye.push({ k }); r.host ??= k; if (!r.hizli) { r.opts.kisi = Math.max(r.opts.kisi, r.uye.length); if (r.opts.kisi % 2 || r.opts.kisi < 4) r.opts.team = false; } }
       const o = (r.faz === "lobi" ? r.uye : r.oy).find((x) => x.k === k && !x.cikti); if (!o) return ws.close(4003, "sürüyor"); ws.serializeAttachment({ k }); this.giy(o, g); Object.assign(o, { kopuk: 0, bos: 0 }); r.issiz = 0;
       if (r.faz === "lobi" && r.hizli && r.uye.length >= (r.tur ? r.tur.oy.filter((o) => o.k).length : r.opts.kisi)) r.bit = Math.min(r.bit, now() + 2500);
       this.durum(); this.liste(); this.kur(); if (r.opts.konus) this.konusYay(); return this.yaz(true);
@@ -171,15 +171,18 @@ export class Kizma extends DurableObject {
     if (m.t === "kartsec") { const u = r.faz === "lobi" && r.uye.find((x) => x.k === k); if (!u || !Object.hasOwn(KART, m.x)) return; u.kart = m.x; this.durum(); return this.yaz(true); }
     if (m.t === "ayar") {
       if (r.faz !== "lobi" || r.host !== k || r.hizli) return; const o = r.opts, s = m.s ?? {};
-      if ([2, 3, 4].includes(s.kisi)) o.kisi = Math.max(s.kisi, r.uye.length); if (["klasik", "surpriz"].includes(s.mode)) o.mode = s.mode;
+      if (Object.hasOwn(SEAT, s.kisi) && Number.isInteger(s.kisi)) o.kisi = Math.max(s.kisi, r.uye.length); if (["klasik", "surpriz"].includes(s.mode)) o.mode = s.mode;
       if ([1, 2, 4].includes(s.tas)) o.tas = s.tas;
-      if ([0, 5, 15].includes(s.sure)) o.sure = s.sure; if ([1, 2, 3].includes(s.rov)) o.rov = s.rov;
+      if ([0, 5, 15].includes(s.sure)) o.sure = s.sure; if ([1, 2, 3].includes(s.rov)) { o.rov = s.rov; if (s.rov > 1) o.iddia = 0; } if ([0, 1, 2].includes(s.zor)) o.zor = s.zor;
+      // Tutar değişince herkes yeniden kabul eder. İddia tek maç içindir, seriyle birlikte olmaz.
+      if (IDDIA.includes(s.iddia) && s.iddia !== o.iddia) { o.iddia = s.iddia; if (s.iddia) o.rov = 1; for (const u of r.uye) u.varim = false; }
       // Hızlı mod 5 dakikalık sınırla gelir; kapatılınca sınır da kalkar.
       if (typeof s.hizm === "boolean") { o.hizm = s.hizm; if (s.hizm) o.sure = 5; else if (o.sure === 5) o.sure = 0; }
       const sesli = o.konus; for (const a of ["team", "bot", "gizli", "konus", "kart", "izle", ...EK.map((x) => x[0])]) if (typeof s[a] === "boolean") o[a] = s[a];
-      if (s.team === true) o.kisi = 4; else if (o.kisi !== 4) o.team = false; if (sesli && !o.konus) for (const w of this.konusan()) w.serializeAttachment({ ...w.deserializeAttachment(), v: undefined }); if (sesli !== o.konus) this.konusYay(); this.durum(); this.liste(); return this.yaz(true);
+      if (s.team === true) o.kisi = o.kisi > 4 ? 6 : 4; else if (o.kisi !== 4 && o.kisi !== 6) o.team = false; if (sesli && !o.konus) for (const w of this.konusan()) w.serializeAttachment({ ...w.deserializeAttachment(), v: undefined }); if (sesli !== o.konus) this.konusYay(); this.durum(); this.liste(); return this.yaz(true);
     }
-    if (m.t === "basla") { if (r.faz !== "lobi" || r.host !== k || r.hizli) return; r.skor = {}; const e = this.basla(); return e ? hata(e) : this.yaz(true); }
+    if (m.t === "basla") { if (r.faz !== "lobi" || r.host !== k || r.hizli) return; const e = this.olmaz() || (r.opts.iddia ? await this.iddiaTopla() : null); if (e) return hata(e); r.skor = {}; this.basla(); return this.yaz(true); }
+    if (m.t === "varim") { const u = r.faz === "lobi" && r.opts.iddia && m.n === r.opts.iddia && r.uye.find((x) => x.k === k); if (!u) return; u.varim = !!m.on; this.durum(); return this.yaz(true); }
     if (m.t === "tekrar") { if (r.faz !== "bitti" || r.tur) return; if (r.seriAt) { r.hazir = [...new Set([...(r.hazir ?? []), k])]; if (r.oy.every((o) => o.bot || o.cikti || !this.bagli(o.k) || r.hazir.includes(o.k))) { r.seriAt = now() + 200; this.kur(); } return; } return this.lobiye(k); }
     if (r.faz !== "oyun") return;
     // Hamle isteği: doğru oyuncu, doğru aşama ve ekrandaki son durum olmalı. Tekrarlanan ya da geç kalan istek işlenmez.
@@ -190,12 +193,24 @@ export class Kizma extends DurableObject {
 
   /* ---------- maç ---------- */
   async lobiye(k, sessiz) {
-    const r = this.r; if (r.hizli) return; r.uye = r.oy.filter((u) => !u.bot && !u.cikti && this.bagli(u.k)).map(({ k, ad, pid, eq, sev, taslar, tas, ist, elle, kart }) => ({ k, ad, pid, eq, sev, taslar, tas, ist, elle, kart })); if (!r.uye.some((u) => u.k === r.host)) r.host = k;
+    const r = this.r; if (r.hizli) return; r.uye = r.oy.filter((u) => !u.bot && !u.cikti && this.bagli(u.k)).map(({ k, ad, pid, eq, sev, taslar, tas, ist, elle, kart, padl }) => ({ k, ad, pid, eq, sev, taslar, tas, ist, elle, kart, padl })); if (!r.uye.some((u) => u.k === r.host)) r.host = k;
     r.faz = "lobi"; r.S = null; r.oy = null; r.sonuc = null; r.seriAt = 0; r.n++; if (sessiz) return; this.durum(); this.konusYay(); this.liste(); await this.yaz(true);
   }
+  say_() { return this.r.opts.bot ? this.r.opts.kisi : this.r.uye.length; }
+  olmaz() { const o = this.r.opts, n = this.say_(); return n < 2 ? "Başlamak için en az iki oyuncu gerekir. Bir arkadaşını çağır ya da botları aç." : o.team && n !== 4 && n !== 6 ? "Takım oyunu için dört ya da altı oyuncu gerekir." : null; }
+  /* ---------- iddialı masa: herkes aynı tutarı koyar, gerçek oyuncular içinde en önde bitiren hepsini alır ---------- */
+  async iddiaTopla() {
+    const r = this.r, n = r.opts.iddia; if (r.uye.length < 2) return "İddialı masa için en az iki gerçek oyuncu gerekir."; const yok = r.uye.filter((u) => u.k !== r.host && !u.varim); if (yok.length) return `${yok.map((u) => u.ad).join(", ")} iddiayı henüz kabul etmedi.`;
+    const id = `${r.code}-${now().toString(36)}`, k = r.uye.map((u) => u.k), x = await this.arena.kizPotAl(id, k, n); if (x.error) return x.error; r.pot = { id, n, k }; return null;
+  }
+  /** Ortadaki para bir kez dağıtılır. Alacak kimse kalmadıysa herkese geri döner. */
+  async potVer(rows = [], takim = false) {
+    const r = this.r, P = r.pot; if (!P) return null; r.pot = null; const top = P.n * P.k.length, hak = rows.filter((x) => P.k.includes(x.k)).sort((a, b) => a.sira - b.sira), al = !hak.length ? P.k : takim ? hak.filter((x) => x.kazandi === hak[0].kazandi).map((x) => x.k) : [hak[0].k];
+    try { await this.arena.kizPotVer(P.id, al, top); } catch (e) { console.error("iddia", e); } return { n: top, pay: Math.floor(top / al.length), iade: !hak.length, kim: (r.oy ?? []).flatMap((o, t) => (al.includes(o.k) ? [t] : [])) };
+  }
   basla() {
-    const r = this.r, o = r.opts, say = o.bot ? o.kisi : r.uye.length; if (say < 2) return "Başlamak için en az iki oyuncu gerekir. Bir arkadaşını çağır ya da botları aç."; if (o.team && say !== 4) return "Takım oyunu için dört oyuncu gerekir.";
-    if (r.tur) r.oy = r.tur.oy.map((o) => { const u = !o.bot && r.uye.find((x) => x.k === o.k); return { ...o, ...(u || {}), eq: (u || o).eq ?? {}, tl: 0, say: {}, kopuk: o.bot || u ? 0 : now() - KOPUK }; }); else r.oy = r.uye.map((u) => ({ ...u, tl: 0, say: {} })); for (let i = 0; r.oy.length < say; i++) r.oy.push({ k: null, bot: true, ad: BOTLAR[i], eq: {} });
+    const r = this.r, o = r.opts, say = this.say_(), e = this.olmaz(); if (e) return e;
+    if (r.tur) r.oy = r.tur.oy.map((o) => { const u = !o.bot && r.uye.find((x) => x.k === o.k); return { ...o, ...(u || {}), eq: (u || o).eq ?? {}, tl: 0, say: {}, kopuk: o.bot || u ? 0 : now() - KOPUK }; }); else r.oy = r.uye.map((u) => ({ ...u, tl: 0, say: {} })); for (let i = 0; r.oy.length < say; i++) r.oy.push({ k: null, bot: true, ad: BOTLAR[i], eq: {} }); for (const u of r.oy) u.oz = { zar: 0, top: 0, alti: 0, pas: 0, kir: 0, kiril: 0, tuzak: 0, dondu: 0 };
     // Odaya hiç gelmeyen turnuva oyuncusunun piyonu da masadakilerle çakışmasın.
     r.oy.forEach((u, i) => { if (!u.bot && u.tas === undefined) { const x = u.eq?.tas ?? "klasik"; u.tas = x !== "klasik" && r.oy.some((v, j) => j !== i && v.tas === x) ? "klasik" : x; } });
     // İlk sırayı en yüksek zar belirler; eşit kalanlar yeniden atar.
@@ -220,7 +235,7 @@ export class Kizma extends DurableObject {
     if (r.faz !== "oyun") return; if (now() < this.isAt() - 30) return this.kur(); if (r.issiz && now() - r.issiz > TERK) return this.sil();
     const S = r.S, o = r.oy[S.turn]; if (!o.bot && !o.cikti && this.bagli(o.k)) { o.bos = (o.bos ?? 0) + 1; if (o.bos === UZAK) this.durum(); }
     if ((o.bot || o.cikti) && kartOlur(S) && (S.players[S.turn].kart === "tekrar" ? S.die < 3 && rnd() < .4 : rnd() < .15)) return this.kartOyna();
-    if (S.phase === "roll") return this.at(); if (S.phase === "pick") { const x = botTarget(S); return this.sec(x.q, x.i); } return this.oyna(botPick(S));
+    if (S.phase === "roll") return this.at(); const zor = o.bot || o.cikti ? r.opts.zor ?? 2 : 2; if (S.phase === "pick") { const x = botTarget(S, zor); return this.sec(x.q, x.i); } return this.oyna(botPick(S, zor));
   }
   say(t, x, n = 1) { const o = this.r.oy[t]; if (!o.bot && !o.cikti) o.say[x] = (o.say[x] ?? 0) + n; }
   async yay(e) {
@@ -233,19 +248,21 @@ export class Kizma extends DurableObject {
     this.hepsi({ t: "olay", n: r.n, e, S, kalan: r.son - t }); if (S.phase === "over") { r.faz = "bitti"; this.durum(); if (r.tur) await this.turBildir(S.rank[0]); this.yerYaz(r.code, []); this.kur(); return this.yaz(true); }
     this.kur(); await this.yaz(false);
   }
-  at() { const S = this.r.S, t = S.turn, d = zar(); if (d === 6) this.say(t, "alti"); const x = roll(S, d); return this.yay({ k: "zar", t, d, r: x }); }
+  at() { const S = this.r.S, t = S.turn, d = zar(); if (d === 6) this.say(t, "alti"); const x = roll(S, d), z = this.r.oy[t].oz; if (z) { z.zar++; z.top += d; if (d === 6) z.alti++; if (x === "pass") z.pas++; } return this.yay({ k: "zar", t, d, r: x }); }
   kartOyna() { const S = this.r.S, t = S.turn, x = kart(S); return x && this.yay({ k: "kart", t, ...x }); }
   oyna(i, ws) {
     const S = this.r.S, t = S.turn, x = move(S, i, rnd); if (!x) return ws && this.yolla(ws, this.gorunum(ws.deserializeAttachment().k));
-    for (const c of [x.cap, x.boost?.cap]) if (c) this.say(t, "kir"); if ((x.boost?.to ?? x.to) > 39 && x.from < 40) this.say(t, "hedef"); if (x.tile === "sandik") { this.say(t, "sandik"); if (x.chest.k === "tl") this.r.oy[t].tl = (this.r.oy[t].tl ?? 0) + x.chest.n; }
+    const oz = (q, a) => { const z = this.r.oy[q].oz; if (z) z[a]++; }; for (const c of [x.cap, x.boost?.cap]) if (c) { this.say(t, "kir"); oz(t, "kir"); oz(c.q, "kiril"); } if (x.fall != null) oz(t, "tuzak"); if ((x.boost?.to ?? x.to) >= uz(S) && x.from < uz(S)) this.say(t, "hedef"); if (x.tile === "sandik") { this.say(t, "sandik"); if (x.chest.k === "tl") this.r.oy[t].tl = (this.r.oy[t].tl ?? 0) + x.chest.n; }
     return this.yay({ k: "oyna", t, ...x });
   }
-  sec(q, i, ws) { const S = this.r.S, t = S.turn, x = targets(S).some((y) => y.q === q && y.i === i) && choose(S, q, i); if (!x) return ws && this.yolla(ws, this.gorunum(ws.deserializeAttachment().k)); if (x.k === "buz") this.say(t, "buz"); return this.yay({ ...x, tip: x.k, k: "sec", t }); }
+  sec(q, i, ws) { const S = this.r.S, t = S.turn, x = targets(S).some((y) => y.q === q && y.i === i) && choose(S, q, i); if (!x) return ws && this.yolla(ws, this.gorunum(ws.deserializeAttachment().k)); if (x.k === "buz") { this.say(t, "buz"); const z = this.r.oy[q].oz; if (z) z.dondu++; } return this.yay({ ...x, tip: x.k, k: "sec", t }); }
   async bitir() {
     const r = this.r, S = r.S, kaz = (t) => t === S.rank[0] || mate(S, S.rank[0], t);
     // Bir dakikadan uzun süredir dönmeyen oyuncu ödül almaz.
     const rows = r.oy.flatMap((o, t) => (o.bot || o.cikti || (!this.bagli(o.k) && now() - (o.kopuk || 0) > UZUN) ? [] : [{ k: o.k, sira: S.rank.indexOf(t), kazandi: kaz(t), takim: !!S.opts.team, tl: o.tl, say: o.say }]));
-    let odul = null; if (rows.length) try { odul = await this.arena.kizBitti(r.gid, rows); } catch (e) { console.error("odul", e); } r.sonuc = { sure: !!r.sureBitti, rank: S.rank, kazanan: S.rank.filter(kaz), odul };
+    // Maçı bırakan ya da geri dönmeyen gerçek oyuncu ödül almaz, lig puanı da düşer.
+    const kacan = r.oy.flatMap((o) => (!o.bot && o.k && !rows.some((x) => x.k === o.k) ? [o.k] : [])), pot = await this.potVer(rows, !!S.opts.team);
+    let odul = null; if (rows.length) try { odul = await this.arena.kizBitti(r.gid, rows, kacan); } catch (e) { console.error("odul", e); } r.sonuc = { sure: !!r.sureBitti, rank: S.rank, kazanan: S.rank.filter(kaz), odul, pot, sn: Math.round((now() - r.bas) / 1000), ozet: r.oy.map((o) => o.oz ?? null) };
     if (r.opts.rov > 1 && !r.tur) await this.seriSay(kaz, rows);
   }
 
