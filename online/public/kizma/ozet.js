@@ -1,0 +1,19 @@
+// Maç özeti: unvanlar ve WhatsApp'ta paylaşılan resim. Resim telefonda çizilir, hiçbir yere yüklenmez.
+const enCok = (z, f) => { const d = z.map(f), m = Math.max(...d); return m > 0 && d.filter((x) => x === m).length === 1 ? d.indexOf(m) : -1; };
+/** Unvanlar: [ad, oyuncu, açıklama]. Eşitlik varsa o unvan verilmez. */
+export function unvanlar(z) {
+  const l = []; const ekle = (n, t, a) => t >= 0 && l.push([n, t, a(z[t])]);
+  ekle("En çok kıran", enCok(z, (o) => o.kir), (o) => `${o.kir} piyon kırdı`); ekle("6 ustası", enCok(z, (o) => o.alti), (o) => `${o.alti} kez 6 attı`);
+  ekle("En şanssız", enCok(z, (o) => o.kiril * 3 + o.tuzak + o.dondu + o.pas / 4), (o) => (o.kiril ? `${o.kiril} piyonu kırıldı` : `${o.pas} kez oynayamadı`)); ekle("Eli açık", enCok(z, (o) => (o.zar > 4 && o.top / o.zar >= 3.5 ? o.top / o.zar : 0)), (o) => `Zar ortalaması ${(o.top / o.zar).toFixed(1).replace(".", ",")}`); return l;
+}
+const yukle = (u) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u.replace(/^url\(["']?|["']?\)$/g, ""); });
+export async function ozetResim({ rank, z, sn, ad, renk, takim, kazanan, tas }) {
+  const w = 1080, n = rank.length, u = unvanlar(z), us = Math.ceil(u.length / 2), h = 660 + n * 116 + (us ? 40 + us * 150 : 0), c = document.createElement("canvas"), g = c.getContext("2d"); c.width = w; c.height = h; const F = (b, k) => (g.font = k ? `700 ${b}px Rubik,sans-serif` : `${b}px "Paytone One",Rubik,sans-serif`), kutu = (x, y, a, b, r, k) => { g.fillStyle = k; g.beginPath(); g.roundRect(x, y, a, b, r); g.fill(); }, sig = (t, x, y, en, b, k) => { F(b, k); while (g.measureText(t).width > en && b > 16) F(--b, k); g.fillText(t, x, y); };
+  const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#1c2a86"); q.addColorStop(1, "#070a1c"); g.fillStyle = q; g.fillRect(0, 0, w, h); const p = g.createRadialGradient(w / 2, 300, 20, w / 2, 300, 520); p.addColorStop(0, "#f0c25a55"); p.addColorStop(1, "#f0c25a00"); g.fillStyle = p; g.fillRect(0, 0, w, 820);
+  g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = "#ffe6a6"; F(74); g.fillText("Kızma Birader", w / 2, 78); const k0 = await yukle(tas(rank[0])); if (k0) { g.save(); g.beginPath(); g.arc(w / 2, 270, 120, 0, 7); g.clip(); g.drawImage(k0, w / 2 - 120, 150, 240, 240); g.restore(); g.strokeStyle = "#f0c25a"; g.lineWidth = 8; g.beginPath(); g.arc(w / 2, 270, 120, 0, 7); g.stroke(); }
+  g.fillStyle = "#ffffff"; sig(`${(takim ? kazanan : [rank[0]]).map(ad).join(" ve ")} kazandı!`, w / 2, 452, w - 120, 64); g.fillStyle = "#b9c6ec"; F(32, 1); g.fillText(`${n} oyuncu, ${Math.max(1, Math.round(sn / 60))} dakika`, w / 2, 512);
+  const X = [640, 790, 930]; g.fillStyle = "#b9c6ec"; F(26, 1); ["Kırdı", "Kırıldı", "6 attı"].forEach((t, i) => g.fillText(t, X[i], 566)); let y = 592;
+  rank.forEach((t, i) => { kutu(60, y, w - 120, 102, 24, i ? "#0d1440" : "#6a4714"); kutu(60, y, 16, 102, 8, renk(t)); g.textAlign = "left"; g.fillStyle = "#ffffff"; sig(`${i + 1}. ${ad(t)}`, 104, y + 53, 440, 42); g.textAlign = "center"; g.fillStyle = "#ffe28a"; F(46); [z[t].kir, z[t].kiril, z[t].alti].forEach((v, j) => g.fillText(v, X[j], y + 53)); y += 116; });
+  y += 24; u.forEach(([n_, t, a], i) => { const x = 60 + (i % 2) * 490, tek = i === u.length - 1 && i % 2 === 0, gn = tek ? w - 120 : 470; if (i && i % 2 === 0) y += 150; kutu(x, y, gn, 134, 24, "#16205c"); g.textAlign = "left"; g.fillStyle = "#ffe28a"; F(28, 1); g.fillText(n_, x + 26, y + 30); g.fillStyle = "#fff"; sig(ad(t), x + 26, y + 69, gn - 52, 38); g.fillStyle = "#b9c6ec"; sig(a, x + 26, y + 107, gn - 52, 27, 1); });
+  g.textAlign = "center"; g.fillStyle = "#b9c6ec"; F(28, 1); g.fillText(location.host, w / 2, h - 32); return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("resim"))), "image/jpeg", .9));
+}

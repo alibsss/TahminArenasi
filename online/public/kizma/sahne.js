@@ -519,7 +519,7 @@ function yuzCiz(k) {
 const yuzler = new Set(), yuzSil = () => { yuzler.forEach((s) => scene.remove(s)); yuzler.clear(); };
 function duygu(m, k) {
   const s = new T.Sprite(G("yz" + k, () => new T.SpriteMaterial({ map: yuzCiz(k), depthTest: false, transparent: true, toneMapped: false }))); s.renderOrder = 6; s.scale.setScalar(.01); scene.add(s); yuzler.add(s); const dx = Math.random() * .2;
-  anim(k === "korku" ? 1300 : 1500, (t) => { if (!yuzler.has(s)) return; const b = Math.min(1, t * 7) * Math.min(1, (1 - t) * 7); s.scale.setScalar(.02 + 1.02 * b); s.position.set(m.position.x, m.position.y + 2 + (AZ ? 0 : .08 * Math.sin(t * 14 + dx)), m.position.z); if (AZ) return; const y = Math.max(0, 1 - t * 1.05);
+  anim(k === "korku" ? 1300 : 1500, (t) => { if (!yuzler.has(s)) return; const b = Math.min(1, t * 7) * Math.min(1, (1 - t) * 7); s.scale.setScalar(.02 + 1.4 * b); s.position.set(m.position.x, m.position.y + 2.15 + (AZ ? 0 : .08 * Math.sin(t * 14 + dx)), m.position.z); if (AZ) return; const y = Math.max(0, 1 - t * 1.05);
     if (k === "korku") m.rotation.z = Math.sin(t * 60) * .09 * y; if (k === "uzgun") m.rotation.x = Math.sin(Math.min(1, t * 1.2) * Math.PI) * .34; if (k === "mutlu") { m.rotation.y = smooth(Math.min(1, t * 1.6)) * 12.566; m.position.y = base(1) + Math.abs(Math.sin(t * Math.PI * 3)) * .75 * y; } })
     .then(() => { if (!yuzler.delete(s)) return; scene.remove(s); m.rotation.set(0, 0, 0); if (k === "mutlu") m.position.y = base(1); dirty = true; });
 }

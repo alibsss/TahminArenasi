@@ -1,6 +1,6 @@
 // Kızma Birader dosyaları ilk açılışta önbelleğe girer; Tahmin Arenası'nı yavaşlatmasın diye baştan indirilmez.
 // Uygulama kabuğu: önce ağ, ağ yoksa son kopya. Oda verisi (/api) hiç önbelleğe alınmaz.
-const CACHE = "arena-online-v29";
+const CACHE = "arena-online-v30";
 const SHELL = ["/", "/style.css", "/app.js", "/qrcode.mjs", "/avatars.js", "/catalog.js", "/fx.js", "/ilerleme.js", "/lig.js", "/kart.js", "/giris.js", "/girisKural.js", "/gece.js", "/sezon.js", "/konus.js", "/paket.js", "/duello.js", "/kulup.js", "/etkinlik.js", "/ayril.js", "/ozel.js", "/dans.js", "/dans.css", "/ses.js", "/icons/logo.svg", "/fonts/paytone-one-latin-400-normal.woff2", "/fonts/paytone-one-latin-ext-400-normal.woff2", "/manifest.webmanifest", "/icons/icon-192.png",
   "/fonts/rubik-latin-wght-normal.woff2", "/fonts/rubik-latin-ext-wght-normal.woff2",
   "/sounds/lock.wav", "/sounds/reveal.wav", "/sounds/countdown.wav"];
@@ -25,6 +25,8 @@ self.addEventListener("fetch", (e) => {
     }
   })());
 });
+// Kızma Birader sayfası dosyalarının listesini gönderir: aynı telefonda oyun sonradan internetsiz de açılsın diye saklanır.
+self.addEventListener("message", (e) => { const l = e.data?.sakla; if (!Array.isArray(l)) return; e.waitUntil(caches.open(CACHE).then((c) => Promise.all(l.slice(0, 40).map(async (u) => { const x = new URL(u, location.origin); if (x.origin !== location.origin || x.pathname.startsWith("/api/") || (await c.match(x.pathname))) return; const r = await fetch(x.pathname); if (r.ok) await c.put(x.pathname, r); })).catch(() => {}))); });
 // Uygulama kapalıyken gelen bildirim. Uygulama ekrandaysa bildirim yerine uygulama içi pencere açılır (iPhone her zaman bildirim ister).
 self.addEventListener("push", (e) => e.waitUntil((async () => {
   let d = {}; try { d = e.data.json(); } catch {}
