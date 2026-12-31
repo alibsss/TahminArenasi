@@ -12,7 +12,7 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname === "/version.json" || /^\/tv(\.html)?$/.test(u.pathname)) return;
-  const key = e.request.mode !== "navigate" ? e.request : u.pathname.startsWith("/kizma") ? "/kizma/" : u.pathname.startsWith("/parti") ? "/parti/" : "/";
+  const key = e.request.mode !== "navigate" ? e.request : u.pathname.startsWith("/kizma") ? "/kizma/" : u.pathname.startsWith("/parti") ? "/parti/" : u.pathname.startsWith("/kahve") ? "/kahve/" : "/";
   e.respondWith((async () => {
     try {
       const r = await fetch(e.request);

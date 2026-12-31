@@ -22,7 +22,7 @@ const KAL = (() => { const l = []; for (let s = 1; s <= 13; s++) for (const c of
 /** Eldeki taşlarla açılabilecek en yüksek toplam. Dönen: { top, l: [[taş…]…] } */
 export function enIyi(el, ok, sinir = 14_000) {
   const yer = Array.from({ length: 56 }, () => []), jok = []; for (const t of el) { const x = tas(t, ok); if (x.joker) jok.push(t); else yer[x.r * 14 + x.s].push(t); } const say = yer.map((x) => x.length), J = jok.length; let kal = 0; say.forEach((n, i) => (kal += n * (i % 14)));
-  const A = KAL.filter((k) => { const y = k.k.filter((i) => !say[i]).length; return y <= J && y < k.k.length - (J > 1 ? 1 : 0); }); let en = 0, sec = [], d = 0; const yol = [];
+  const A = KAL.filter((k) => { const y = k.k.filter((i) => !say[i]).length; return y <= J && y < k.k.length; }); let en = 0, sec = [], d = 0; const yol = [];
   const ara = (i, top, j, kalan) => {
     if (top > en) { en = top; sec = yol.map((x) => ({ k: x.k, e: [...x.e] })); } if (d++ > sinir || top + kalan + j * 13 <= en) return;
     for (; i < A.length; i++) { const k = A[i]; if (top + kalan + j * 13 <= en) return; let y = 0; const e = []; for (const q of k.k) if (say[q]) e.push(q); else y++; if (y > j) continue; let c = 0; for (const q of e) { say[q]--; c += q % 14; } yol.push({ k: k.k, e }); ara(i, top + k.top, j - y, kalan - c); yol.pop(); for (const q of e) say[q]++; if (d > sinir) return; }
