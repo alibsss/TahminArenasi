@@ -227,3 +227,7 @@ test("aile ligi: kur, katıl, puan, ay sonu kupası, ayrıl", () => {
   a.kizBitti("f3", [R(A, 0), R(B, 1)]); a.kizBitti("f4", [R(A, 0), R(B, 1)]); const t0 = T; T += 40 * 864e5; const tl = a.kizMe(A).tl, f = a.kizAile(B).aile[0]; eq([f.son.kim, f.son.puan, f.son.kupa], [["ALİ"], 9, true]); eq(f.uye.map((u) => [u.puan, u.kupa]), [[0, 1], [0, 0]]); a.kizAile(A); eq(a.kizMe(A).tl, tl + 150, "kupa ödülü bir kez"); T = t0 + 40 * 864e5;
   eq(a.kizAile(A, { act: "ayril", kod }).aile, []); eq(a.kizAile(B).aile[0].kur, true); a.kizAile(B, { act: "ayril", kod }); assert.ok(a.kizAile(A, { act: "bak", kod }).error); T = t0; assert.ok(!JSON.stringify(a.kizAile(C)).includes(C));
 });
+test("macera: rakibin kralı tahta oturunca kral bölümü biter, nedeni yazılır", async () => {
+  const x = await oda(); x.a.ensure(A, "ALİ"); for (let i = 1; i < 14; i++) x.a.kizMacera(A, "z" + i, i, 1); x.o.r = null; assert.ok(await x.o.createMacera("ABCD", 14)); const w = await x.gir(A), S = x.o.r.S, p = S.players[1]; S.turn = 1; S.phase = "move"; S.die = 2; p.pcs = [-1, -1, -1, -1]; p.pcs[p.kral] = 39; S.players[0].pcs = [1, 3, -1, -1]; await x.o.oyna(p.kral);
+  eq([w.son.faz, w.son.sonuc.mac.y], ["bitti", 0]); const b = MC.bolum(14); eq(MC.neden(b, { kral: 0 }, false), "Rakibin kralı kırılmadan tahtına oturdu."); for (let n = 1; n <= 40; n++) assert.ok(MC.neden(MC.bolum(n), { kir: 0, kiril: 9, el: 99, kral: 0, teslim: 0 }, false).length > 10);
+});

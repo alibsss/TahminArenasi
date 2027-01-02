@@ -1,5 +1,5 @@
 // Yeni ekranların çizimleri: macera haritası, günün bulmacası, aile ligi, ev süsleri. Yalnızca HTML üretir; düğmeleri oyun.js dinler.
-import { BOLGE, BOLUM_N, MAC_TL, MAC_YILDIZ_TL, PATRON_ODUL, PATRON_TL, bolum, hedefYaz, sart } from "/kizma/macera.js";
+import { BOLGE, BOLUM_N, MAC_TL, MAC_YILDIZ_TL, PATRON_ODUL, PATRON_TL, bolum, hedefYaz, neden, sart } from "/kizma/macera.js";
 import { BUL_TAM, BUL_TL } from "/kizma/bulmaca.js";
 import { LAF, MOD, OLAY, YET, yetenek } from "/kizma/motor.js";
 
@@ -25,7 +25,7 @@ export function hedefSerit(n, z, bitir) {
   return `<div class="hds">${[b.hedef, ...b.yildiz].map((h, i) => `<span class="${ok(h) ? "d" : yok(h) ? "x" : ""}"><i>★</i>${hedefYaz(h, !i)}${s(h) ? ` <b>${s(h)}</b>` : ""}</span>`).join("")}${bitir ? '<button class="btn ana" data-do="macbitir">Bölümü bitir</button>' : ""}</div>`;
 }
 export function macSonucHtml(m, urunYaz) {
-  const b = bolum(m.n), H = [b.hedef, ...b.yildiz]; return `<div class="msn">${yildizYaz(m.y)}<ul class="hdf">${H.map((h, i) => `<li class="${m.y && sart(h, m.z, m.w) ? "d" : ""}"><i>★</i>${i ? hedefYaz(h) : `<b>${hedefYaz(h, true)}</b>`}</li>`).join("")}</ul>${m.tl ? `<p class="atla"><b>+${m.tl} TL</b>${m.ilk ? " bölümü geçtin" : " yeni yıldız"}</p>` : ""}${m.urun ? `<p class="atla">Yeni ev süsün: <b>${urunYaz(m.urun)}</b></p>` : ""}</div>`;
+  const b = bolum(m.n), H = [b.hedef, ...b.yildiz]; return `<div class="msn">${yildizYaz(m.y)}${m.y ? "" : `<p class="alt1">${neden(b, m.z, m.w)}</p>`}<ul class="hdf">${H.map((h, i) => `<li class="${m.y && sart(h, m.z, m.w) ? "d" : ""}"><i>★</i>${i ? hedefYaz(h) : `<b>${hedefYaz(h, true)}</b>`}</li>`).join("")}</ul>${m.tl ? `<p class="atla"><b>+${m.tl} TL</b>${m.ilk ? " bölümü geçtin" : " yeni yıldız"}</p>` : ""}${m.urun ? `<p class="atla">Yeni ev süsün: <b>${urunYaz(m.urun)}</b></p>` : ""}</div>`;
 }
 
 /* ---------- günün bulmacası ---------- */

@@ -65,5 +65,12 @@ export const hedefYaz = ([t, n], ana) => (ana && t === "saglam" ? (n ? `En çok 
 export const sart = ([t, n], z, w) => (t === "kazan" ? w : t === "tur" ? (w && z.el <= n) : t === "kir" ? z.kir >= n : t === "saglam" ? z.kiril <= n : t === "sandik" ? !!z.teslim : z.kral > 0);
 /** Maç sürerken bölümün gidişi: false artık olamaz, true hedef tamam (yıldızlar için sürdürülebilir), null belli değil. */
 export function gidis(b, z) { const [t, n] = b.hedef; if (t === "kir" || t === "kral" || t === "sandik") return sart(b.hedef, z, false) || null; if (t === "tur" && z.el >= n) return false; if (t === "saglam" && z.kiril > n) return false; return null; }
+/** Kral hedefi, bütün rakip krallar kırılmadan hedefe girince artık tamamlanamaz. */
+export const kralKacti = (b, z, S) => b.hedef[0] === "kral" && !z.kral && S.players.every((p, t) => !t || !!p.tac);
+/** Bölüm neden geçilemedi. */
+export function neden(b, z, w) {
+  const [t, n] = b.hedef; if (t === "kir") return `${n} piyon kırman gerekiyordu, ${z.kir ? `${z.kir} kırdın` : "hiç kıramadın"}.`; if (t === "sandik") return w ? "Maçı kazandın ama hazineyi evine götüremedin." : "Hazineyi evine götüremedin."; if (t === "kral") return w ? "Maçı kazandın ama rakibin kralı kırılmadı." : "Rakibin kralı kırılmadan tahtına oturdu.";
+  if (t === "tur" && z.el >= n) return `${n} ellik sınır doldu.`; if (t === "saglam" && z.kiril > n) return n ? `${z.kiril} piyonun kırıldı, sınır ${n} idi.` : "Bir piyonun kırıldı."; return "Rakibin senden önce bitirdi.";
+}
 /** 0: olmadı, 1-3: yıldız. Kırma, kral ve sandık hedefleri maçı kaybetsen de sayılır. */
 export function yildizla(b, z, w) { const [t] = b.hedef, ok = t === "saglam" ? w && sart(b.hedef, z, w) : sart(b.hedef, z, w); return ok ? 1 + b.yildiz.filter((y) => sart(y, z, w)).length : 0; }

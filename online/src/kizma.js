@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { HAFTA_KOD } from "../public/kizma/yol.js";
-import { bolum, bolumKur, gidis, yildizla } from "../public/kizma/macera.js";
+import { bolum, bolumKur, gidis, kralKacti, yildizla } from "../public/kizma/macera.js";
 import { bulDene } from "../public/kizma/bulmaca.js";
 import { bulBugun } from "./kizmaEk.js";
 import { EK, IDDIA, KART, KISI_EN, KRAL_TL, LAF, LAF_SURE, MOD, SANDIK_TL, SEAT, SOZ, botYet, gizle, olayVar, olayYap, yetKullan, yetOlur, yetenek, urun, SURE, SURE_HIZ, SURE_SEC, kart, kartOlur, botPick, botTarget, choose, kapat, mate, move, newGame, olaySure, roll, targets, uz } from "../public/kizma/motor.js";
@@ -264,7 +264,7 @@ export class Kizma extends DurableObject {
     // Süre dolunca başlanan tur bitirilir ki herkes eşit sayıda oynamış olsun; sonra en ilerideki kazanır.
     if (r.sonAn && t >= r.sonAn && S.phase === "roll" && S.turn !== e.t) { const N = S.players.length, x = (q) => (q - r.ilkO + N) % N; if (x(S.turn) <= x(e.t)) { r.sureBitti = true; kapat(S); } }
     const oz = r.oy[e.t]?.oz; if (oz && S.turn !== e.t) oz.el++;
-    if (r.mac && S.phase !== "over" && gidis(bolum(r.mac.n), r.oy[0].oz) === false) { r.macErken = true; kapat(S, 1); }
+    if (r.mac && S.phase !== "over" && (gidis(bolum(r.mac.n), r.oy[0].oz) === false || kralKacti(bolum(r.mac.n), r.oy[0].oz, S))) { r.macErken = true; kapat(S, 1); }
     r.bosta = Math.max(t, r.bosta - 400) + olaySure(e); r.son = r.bosta + (S.phase === "pick" ? SURE_SEC + 700 : this.sure()); if (S.phase === "over") await this.bitir();
     this.olayYay({ t: "olay", n: r.n, e, S, kalan: r.son - t, ...(r.mac ? { z: r.oy[0].oz } : {}) });
     if (S.phase !== "over" && olayVar(S)) { const o = olayYap(S, rnd); if (o) return this.yay({ t: S.turn, ...o }); }
