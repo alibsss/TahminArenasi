@@ -1,0 +1,49 @@
+// Yeni ekranların çizimleri: macera haritası, günün bulmacası, aile ligi, ev süsleri. Yalnızca HTML üretir; düğmeleri oyun.js dinler.
+import { BOLGE, BOLUM_N, MAC_TL, MAC_YILDIZ_TL, PATRON_ODUL, PATRON_TL, bolum, hedefYaz, sart } from "/kizma/macera.js";
+import { BUL_TAM, BUL_TL } from "/kizma/bulmaca.js";
+import { LAF, MOD, OLAY, YET, yetenek } from "/kizma/motor.js";
+
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const YOL = [[11, 46], [31, 32], [51, 50], [71, 32], [89, 64], [77, 130], [57, 146], [37, 128], [16, 150], [50, 220]];
+export const yildizYaz = (y, n = 3) => `<span class="yz" aria-label="${y} yıldız">${Array.from({ length: n }, (_, i) => `<i class="${i < y ? "d" : ""}">★</i>`).join("")}</span>`;
+export const macSira = (mc) => { let n = 1; while (n <= BOLUM_N && mc[n]) n++; return n; };
+export const yildizTop = (mc) => Object.values(mc).reduce((a, b) => a + b, 0);
+
+/** Harita: dört bölge, her bölgede on bölüm. */
+export function haritaHtml(mc, ust) {
+  const sira = macSira(mc); return `<div class="sutun harita">${ust}<p class="alt1">${sira > BOLUM_N ? "Bütün bölümleri geçtin!" : `${sira}. bölümdesin`} · <b>${yildizTop(mc)} / ${BOLUM_N * 3}</b> yıldız</p>${BOLGE.map(([ad, masa, r1, r2], b) => `<section class="bolge" style="--a:${r1};--b:${r2}"><i class="bz" data-r="tahta/${masa}"></i><h3>${ad}</h3><div class="hy"><svg viewBox="0 0 100 260" preserveAspectRatio="none" aria-hidden="true"><polyline points="${YOL.map((p) => p.join()).join(" ")}"/></svg>${YOL.map(([x, y], i) => { const n = b * 10 + i + 1, B = bolum(n), yl = mc[n] ?? 0, acik = n <= sira; return `<button data-do="bolumac" data-n="${n}" ${acik ? "" : "disabled"} class="${B.patron ? "pt" : ""} ${yl ? "ok" : n === sira ? "sira" : ""}" style="left:${x}%;top:${y}px" aria-label="${n}. bölüm, ${esc(B.ad)}${acik ? `, ${yl} yıldız` : ", kilitli"}">${B.patron ? `<i data-r="tas/${B.rakip[0].tas}"></i>` : `<b>${acik ? n : "🔒"}</b>`}${yl ? yildizYaz(yl) : ""}</button>`; }).join("")}</div></section>`).join("")}</div>`;
+}
+const ETIKET = { yet: "Yetenekli", kral: "Kraliyet", olay: "Canlı tahta", hazine: "Hazine avı" };
+export function bolumHtml(n, mc, urunAd) {
+  const b = bolum(n), y = mc[n] ?? 0, od = PATRON_ODUL[n], et = [b.opts.mode === "surpriz" ? "Sürprizli" : "Klasik", `${b.opts.tas} piyon`, ...MOD.filter(([k]) => b.opts[k]).map(([k]) => ETIKET[k])];
+  return `<p class="etk">${et.map((x) => `<span>${x}</span>`).join("")}</p><div class="rakipler">${b.rakip.map((r) => `<div><i data-r="tas/${r.tas}"></i><b>${esc(r.ad)}</b><small>${["Acemi", "Orta", "Usta"][r.zor]}${b.opts.yet ? `<br>${YET[yetenek(r.tas)][0]}${r.hak > 1 ? ` ×${r.hak}` : ""}` : ""}</small></div>`).join("")}</div>
+    <ul class="hdf"><li class="${y > 0 ? "d" : ""}"><i>★</i><b>${hedefYaz(b.hedef, true)}</b></li>${b.yildiz.map((x) => `<li><i>★</i>${hedefYaz(x)}</li>`).join("")}</ul>${y ? `<p>En iyi sonucun: ${yildizYaz(y)}</p>` : ""}<p class="kucuk">${y ? (y < 3 ? `Her yeni yıldız ${MAC_YILDIZ_TL} TL.` : "Bütün yıldızları aldın. İstersen yeniden oyna.") : `İlk geçişte ${b.patron ? PATRON_TL : MAC_TL} TL, her yıldız için ${MAC_YILDIZ_TL} TL daha.${od ? ` Patronu yenince <b>${esc(urunAd(od))}</b> ev süsünü alırsın, markette satılmaz.` : ""}`}</p>${b.opts.yet ? '<p class="kucuk">Piyon yeteneğin, seçili piyonuna göre değişir.</p>' : ""}`;
+}
+/** Maç sürerken görünen hedef satırı. */
+export function hedefSerit(n, z, bitir) {
+  const b = bolum(n), s = ([t, k]) => (t === "kir" ? `${Math.min(z.kir ?? 0, k)}/${k}` : t === "tur" ? `${z.el ?? 0}/${k} el` : t === "saglam" ? `${z.kiril ?? 0}/${k} kayıp` : ""), ok = (h) => ["kir", "kral", "sandik"].includes(h[0]) && sart(h, z, false), yok = (h) => (h[0] === "tur" && z.el >= h[1]) || (h[0] === "saglam" && z.kiril > h[1]);
+  return `<div class="hds">${[b.hedef, ...b.yildiz].map((h, i) => `<span class="${ok(h) ? "d" : yok(h) ? "x" : ""}"><i>★</i>${hedefYaz(h, !i)}${s(h) ? ` <b>${s(h)}</b>` : ""}</span>`).join("")}${bitir ? '<button class="btn ana" data-do="macbitir">Bölümü bitir</button>' : ""}</div>`;
+}
+export function macSonucHtml(m, urunYaz) {
+  const b = bolum(m.n), H = [b.hedef, ...b.yildiz]; return `<div class="msn">${yildizYaz(m.y)}<ul class="hdf">${H.map((h, i) => `<li class="${m.y && sart(h, m.z, m.w) ? "d" : ""}"><i>★</i>${i ? hedefYaz(h) : `<b>${hedefYaz(h, true)}</b>`}</li>`).join("")}</ul>${m.tl ? `<p class="atla"><b>+${m.tl} TL</b>${m.ilk ? " bölümü geçtin" : " yeni yıldız"}</p>` : ""}${m.urun ? `<p class="atla">Yeni ev süsün: <b>${urunYaz(m.urun)}</b></p>` : ""}</div>`;
+}
+
+/* ---------- günün bulmacası ---------- */
+const NOK = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+export const zarSvg = (n, c = "") => `<svg class="zr ${c}" viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7"/>${NOK[n].map((k) => `<circle cx="${7.5 + (k % 3) * 7.5}" cy="${7.5 + Math.floor(k / 3) * 7.5}" r="2.8"/>`).join("")}</svg>`;
+const sn = (s) => (s < 60 ? `${s} sn` : s < 3600 ? `${Math.floor(s / 60)} dk ${s % 60} sn` : `${Math.floor(s / 3600)} sa ${Math.floor((s % 3600) / 60)} dk`);
+export const bulSira = (d) => (d.sira.length ? `<h3>Bugünün en iyileri</h3><ol class="derece">${d.sira.map((x, i) => `<li class="${x.ben ? "ben" : ""}"><span>${i + 1}.</span><b>${esc(x.ad || "Oyuncu")}</b><small>${x.hamle} zar, ${sn(x.sn)}</small></li>`).join("")}</ol>${d.ben && d.ben.yer > 10 ? `<p>Sen ${d.say} kişi içinde <b>${d.ben.yer}.</b> sıradasın: ${d.ben.hamle} zar, ${sn(d.ben.sn)}.</p>` : ""}` : '<p class="kucuk">Bugün henüz çözen yok. İlk sen ol.</p>');
+export const bulAnlat = (b) => `<p>Zarlar hazır ve sırası belli. Aynı tahta bugün herkeste var. Hangi piyonu oynayacağını seç, zarlar bitmeden <b>bütün rakip piyonları kır</b>.</p><p class="kucuk">En az <b>${b.o} zarla</b> çözülür. Çözünce ${BUL_TL} TL, en az zarla çözersen ${BUL_TAM} TL daha alırsın. Sıralama önce zar sayısına, sonra süreye bakar; süre bulmacayı ilk açtığında başlar.</p>`;
+
+/* ---------- aile ligi ---------- */
+export function aileHtml(d, ayAd, wa) {
+  return `<p class="kucuk">Ailenle ya da arkadaşlarınla grup kur. Aynı gruptan en az iki kişi aynı masada maçı bitirince puan gelir: birinci 3, sonuncu 1, aradakiler 2. Ay sonunda en çok puanı olan kupayı ve 150 TL’yi alır. Kupa için o ay grupta toplam en az 6 oyuncu-maç gerekir.</p>${d.aile.map((a) => `<section class="aile"><div class="bas"><h3>${esc(a.ad)}</h3><span class="kucuk">${ayAd(a.ay)}</span></div>${a.son ? `<p class="kucuk">${ayAd(a.son.ay)} birincisi: <b>${a.son.kim.map(esc).join(" ve ")}</b>, ${a.son.puan} puan${a.son.kupa ? " 🏆" : ""}</p>` : ""}<ol class="derece">${a.uye.map((u, i) => `<li class="${u.ben ? "ben" : ""}"><span>${i + 1}.</span><button class="link" data-do="kisi" data-p="${u.pid}">${esc(u.ad || "Oyuncu")}</button>${u.kupa ? `<small>🏆 ${u.kupa}</small>` : ""}<small>${u.mac} maç</small><strong>${u.puan}</strong></li>`).join("")}</ol>${wa(a)}<div class="bas"><p class="kucuk" style="flex:1">Kod: <b>${a.kod}</b></p><button class="btn sade" data-do="aileayrilsor" data-k="${a.kod}" data-ad="${esc(a.ad)}">Gruptan ayrıl</button></div></section>`).join("")}
+    ${d.aile.length < 3 ? `<form class="satir" data-form="ailekur"><label for="aad">Yeni grup</label><div><input id="aad" maxlength="20" autocomplete="off" placeholder="Örnek: Yılmaz ailesi"><button class="btn ana" type="submit">Kur</button></div></form><form class="satir" data-form="ailekod"><label for="akd">Kodla katıl</label><div><input id="akd" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 harf"><button class="btn" type="submit">Bul</button></div></form>` : '<p class="kucuk">En çok 3 grupta olabilirsin.</p>'}`;
+}
+
+/* ---------- yeni modlar ---------- */
+export const modSec = (o, kur, tekPiyon) => `<div class="ayar"><span>Özel modlar</span><div class="kartlar">${MOD.map(([k, n, a]) => { const kapali = k === "kral" && tekPiyon; return `<button data-do="ayar" data-k="${k}" data-v="${!o[k]}" aria-pressed="${!!o[k] && !kapali}" ${kur && !kapali ? "" : "disabled"}><b>${n}</b><small>${kapali ? "Tek piyonla oynanmaz." : a}</small></button>`; }).join("")}</div></div>`;
+export const yetSatir = (tas) => { const [n, a, s] = YET[yetenek(tas)]; return `<p class="yets"><i>${s}</i><span><b>${n}</b> ${a}</span></p>`; };
+export const modKural = () => `<h3>Özel modlar</h3><p class="kucuk">Masa kurucusu istediğini açar, birkaçı birlikte de oynanır.</p>${MOD.map(([, n, a]) => `<p><b>${n}:</b> ${a}</p>`).join("")}<h3>Piyon yetenekleri</h3><p class="kucuk">Her özel piyonun gücü farklıdır, klasik piyonun da vardır. Maçta bir kez, zar atmadan önce kullanılır.</p>${Object.values(YET).map(([n, a, s]) => `<p class="kucuk"><b>${s} ${n}:</b> ${a}</p>`).join("")}<h3>Canlı tahta olayları</h3>${Object.values(OLAY).map(([n, a]) => `<p class="kucuk"><b>${n}:</b> ${a}</p>`).join("")}<h3>Hazine avı</h3><p>Sandığın karesine gelen onu başında taşır. Taşıyanı kıran sandığı alır. Hedefe götüren 25 TL kazanır. 4 piyonlu maçta iki sandık, diğerlerinde bir sandık maçı kazandırır.</p><h3>Kraliyet</h3><p>Kralını yalnızca sen görürsün. Kralı kırılan bir tur bekler; kıran bir zar daha atar ve 15 TL alır. Kralını hedefe sokarsan bir zar daha atarsın.</p><h3>Macera</h3><p>40 bölüm, dört bölge. Her bölümün bir hedefi ve iki ek yıldızı vardır. Onuncu bölümlerde patronlar bekler.</p><h3>Günün bulmacası</h3><p>Herkese aynı tahta ve aynı zarlar. Gece yarısı değişir.</p><h3>Laf atma</h3><p>Rakibini kırınca ya da kırılınca birkaç saniye içinde hazır bir laf söyleyebilirsin.</p>`;
+export const lafSoz = (ne, x) => LAF[ne]?.find((l) => l[0] === x)?.[1] ?? "";
+export const lafDugme = (ne) => LAF[ne].map(([k, s]) => `<button class="btn" data-do="laf" data-x="${k}">${s}</button>`).join("");

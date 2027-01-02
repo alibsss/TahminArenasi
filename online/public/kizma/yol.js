@@ -26,10 +26,11 @@ export const ALBUM = [
   ["neon", "Neon", ["iz/neon", "zar/neon", "kir/neon", "kazan/neon", "tahta/neon"], 500],
   ["uzay", "Uzay", ["tas/roket", "tas/ufo", "tas/gezegen", "iz/galaksi", "tahta/uzay"], 800],
   ["ates", "Ateş", ["tas/ejder", "iz/lav", "zar/lav", "kir/meteor", "tahta/lav", "ses/ejder"], 900],
+  ["ev", "Hayalimdeki ev", ["evz/cini", "evo/cesme", "evk/isik", "evb/turk"], 300],
   ["anka", "Anka", ["tas/anka", "iz/anka", "kir/anka", "kazan/anka"], 1000],
 ];
 /** Sahip olunmayan, fiyatı sınırı aşmayan rastgele ürün. */
-export function hediyeUrun(own, en, rnd) { const l = Object.entries(ITEM).flatMap(([c, x]) => x.filter((u) => u[2] > 0 && u[2] <= en && !own.includes(`${c}/${u[0]}`)).map((u) => `${c}/${u[0]}`)); return l.length ? l[Math.floor(rnd() * l.length)] : null; }
+export function hediyeUrun(own, en, rnd) { const l = Object.entries(ITEM).flatMap(([c, x]) => x.filter((u) => u[2] !== null && u[2] > 0 && u[2] <= en && !own.includes(`${c}/${u[0]}`)).map((u) => `${c}/${u[0]}`)); return l.length ? l[Math.floor(rnd() * l.length)] : null; }
 export const urunAd = (id) => { const [c, k] = id.split("/"); return urun(c, k)?.[1] ?? id; };
 
 /** Haftalık turnuva: cumartesi 21.00, Türkiye saati. Başladıktan sonraki iki saat boyunca aynı turnuva gösterilir. */

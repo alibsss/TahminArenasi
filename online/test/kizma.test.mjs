@@ -99,7 +99,8 @@ test("turnuva: 8 kişilik eleme, iki gerçek oyuncu finalde buluşur, ödül bir
 });
 const U = await import("../public/kizma/urun.js");
 test("ürünler: her türden 28-30 çeşit, fiyat nadirlikle artar", () => {
-  for (const [c] of U.CAT) { const l = U.ITEM[c].filter((x) => !/sezonu$/.test(x[3] ?? "")); assert.ok(l.length >= (c === "ses" ? 20 : 28) && l.length <= 30, `${c}: ${l.length}`); eq(new Set(l.map((x) => x[0])).size, l.length); eq(new Set(l.map((x) => x[1])).size, l.length, c + " adları"); for (const n of [0, 1, 2, 3]) assert.ok(l.filter((x) => U.nadir(x) === n).length >= (c === "ses" ? 2 : 4), c + n); eq(l[0][2], 0); }
+  for (const c of U.EV) { const l = U.ITEM[c]; assert.ok(l.length >= 7, c); eq(new Set(l.map((x) => x[0])).size, l.length); eq(l[0][2], 0); assert.ok(l.every((x) => x[2] !== null || x[3])); }
+  for (const [c] of U.CAT) { if (U.EV.includes(c)) continue; const l = U.ITEM[c].filter((x) => !/sezonu$/.test(x[3] ?? "")); assert.ok(l.length >= (c === "ses" ? 20 : 28) && l.length <= 30, `${c}: ${l.length}`); eq(new Set(l.map((x) => x[0])).size, l.length); eq(new Set(l.map((x) => x[1])).size, l.length, c + " adları"); for (const n of [0, 1, 2, 3]) assert.ok(l.filter((x) => U.nadir(x) === n).length >= (c === "ses" ? 2 : 4), c + n); eq(l[0][2], 0); }
 });
 test("aynı piyondan masada bir tane olur: çekiliş eşit, seçilen piyon kapılmaz", async () => {
   Date.now = gercek; const say = [0, 0, 0, 0], K = [A, B, C, "d".repeat(24)];
@@ -191,4 +192,38 @@ test("lig ve ezeli rakip: gerçek maçlar sayılır, bırakan puan kaybeder, ilk
   o = a.kizBitti("l4", [R(B, 0)], [A]); eq([P(A), o[B].lig.d], [100, 20]); o = a.kizBitti("l5", [R(B, 0), R(A, 1)]); eq([o[A].lig.ad, o[A].lig.yon], ["Bronz", -1]); a.sql.exec("UPDATE kizma SET lig=95 WHERE k=?", A); o = a.kizBitti("l6", [R(A, 0), R(B, 1)]); eq(o[A].lig.tl, 0, "ödül bir kez");
   eq(a.kizKart(pid(B), A).ara, { sen: 3, o: 2 }); eq(a.kizKart(pid(A), A).rakip.map((x) => [x.ad, x.sen, x.o]), [["MEHMET", 3, 2], ["CAN", 1, 0]]); eq(a.kizArada(B, [pid(A)])[pid(A)], { sen: 2, o: 3 }); a.kizBitti("l7", [R(A, 0, true), R(B, 1, true)]); eq(a.kizKart(pid(B), A).ara.sen, 3, "takım maçı sayılmaz"); assert.ok(a.kizSira().lig.length);
   assert.ok(a.kizma(A, { act: "adver", l: ["orospu"] }).error); assert.ok(a.kizma(A, { act: "adver", l: ["<b>x"] }).error); assert.ok(a.kizma(A, { act: "adver", l: ["x".repeat(15)] }).error); eq(a.kizma(A, { act: "adver", l: [" Kara  Murat ", "", "Paşa", "Dört", "Beş"] }).padl, ["Kara Murat", "", "Paşa", "Dört"]); eq(a.kizGiren(A).padl.length, 4);
+});
+
+/* ---------- 4.3: özel modlar, macera, bulmaca, aile ligi, ev ---------- */
+const MC = await import("../public/kizma/macera.js"), BL = await import("../public/kizma/bulmaca.js"), { bulBugun } = await import("../src/kizmaEk.js");
+test("saat", () => { Date.now = () => T; });
+const sonaKadar = async (x) => { let i = 0; while (x.o.r.faz === "oyun") { assert.ok(i++ < 8000); T = Math.max(T, x.o.isAt()) + 1; await x.o.zaman(); } };
+test("özel modlar: bütün birleşimler biter, piyonlar üst üste gelmez", () => {
+  for (let g = 0; g < 1600; g++) { const n = 2 + (g % 5), tas = [1, 2, 4][g % 3], P = ["kurt", "kedi", "cay", "tavsan", "kule", "ufo"], s = E.newGame(E.SEAT[n].map((seat, i) => ({ seat, yet: g & 1 ? E.yetenek(P[(i + g) % 6]) : null, yetn: 1 })), { ...BAZ, mode: g % 2 ? "surpriz" : "klasik", tas, quick: tas === 1, yet: !!(g & 1), kral: !!(g & 2), olay: !!(g & 4), hazine: !!(g & 8), team: n % 2 === 0 && n > 2 && g % 7 === 0 }); let a = 0;
+    while (s.phase !== "over") { assert.ok(a++ < 20000); if (E.olayVar(s)) E.olayYap(s); if (E.botYet(s)) { assert.ok(E.yetKullan(s)); continue; } if (s.phase === "roll") E.roll(s, 1 + Math.floor(Math.random() * 6)); else if (s.phase === "pick") { const x = E.botTarget(s); E.choose(s, x.q, x.i); } else assert.ok(E.move(s, E.botPick(s))); const L = E.uz(s), y = s.players.flatMap((p) => p.pcs.filter((v) => v >= 0 && v < L).map((v) => E.abs(p, v, L))); eq(new Set(y).size, y.length, "aynı karede iki piyon"); } eq([...s.rank].sort(), s.players.map((_, i) => i)); }
+});
+test("kraliyet: rakibin kralı hiçbir iletide görünmez, düşünce açılır", async () => {
+  const x = await oda(), a = await x.gir(A), b = await x.gir(B); await x.de(a, { t: "ayar", s: { kral: true, tas: 4, yet: true, olay: true } }); await x.de(a, { t: "basla" }); for (let i = 0; i < 400 && x.o.r.faz === "oyun"; i++) { T = Math.max(T, x.o.isAt()) + 1; await x.o.zaman(); }
+  let n = 0; for (const [w, ben] of [[a, 0], [b, 1]]) for (const m of w.l) if (m.S && m.S.phase !== "over") { const p = m.S.players[1 - ben]; if (!p.dus && !p.tac) { eq(p.kral, null); n++; } assert.ok(m.S.players[ben].kral != null); } assert.ok(n > 20);
+});
+test("laf: yalnız kıran ve kırılan, birer kez, listedeki sözü söyler", async () => {
+  const x = await oda(), a = await x.gir(A), b = await x.gir(B), c = await x.gir(C); await x.de(a, { t: "ayar", s: { mode: "klasik", bot: false, tas: 2 } }); await x.de(a, { t: "basla" }); const S = x.o.r.S, L = () => a.l.filter((m) => m.t === "laf"); await x.de(a, { t: "laf", x: "selam" }); eq(L().length, 0);
+  S.turn = 0; S.phase = "move"; S.die = 3; S.players[0].pcs = [7, -1]; S.players[1].pcs = [(E.abs(S.players[0], 10) - S.players[1].seat * 10 + 40) % 40, -1]; await x.de(a, { t: "oyna", n: x.o.r.n, i: 0 }); eq(x.o.r.laf.q, 1);
+  await x.de(c, { t: "laf", x: "selam" }); await x.de(a, { t: "laf", x: "küfür" }); await x.de(a, { t: "laf", x: "hesap" }); eq(L().length, 0); await x.de(a, { t: "laf", x: "selam" }); await x.de(a, { t: "laf", x: "yol" }); await x.de(b, { t: "laf", x: "gor" }); eq(L().map((m) => [m.i, m.ne, m.x]), [[0, "kir", "selam"], [1, "kiril", "gor"]]);
+});
+test("macera: sırayla açılır, yıldız ve patron ödülü bir kez gelir, oda oynanır", async () => {
+  eq(MC.BOLUM_N, 40); for (let n = 1; n <= 40; n++) { const s = MC.bolumKur(n, E.yetenek); eq(s.turn, 0); eq(s.players.length, MC.bolum(n).rakip.length + 1); } const a = arena(); a.ensure(A, "ALİ"); eq(a.kizMacAcik(A, 2), false); eq(a.kizMacera(A, "g0", 2, 3), null);
+  eq(a.kizMacera(A, "g1", 1, 1).tl, 25); eq(a.kizMacera(A, "g1", 1, 3), null, "aynı maç"); eq(a.kizMacera(A, "g2", 1, 1).tl, 0); eq(a.kizMacera(A, "g3", 1, 3).tl, 10); eq(a.kizMe(A).mc, { 1: 3 }); for (let n = 2; n <= 9; n++) a.kizMacera(A, "h" + n, n, 1); const o = a.kizMacera(A, "p1", 10, 2); eq([o.tl, o.urun], [110, "evo/altinzar"]); eq(a.kizMacera(A, "p2", 10, 3).urun, null); assert.ok(a.kizMe(A).own.includes("evo/altinzar")); assert.ok(a.kizma(A, { act: "al", c: "evo", u: "taht" }).error, "patron ürünü satılmaz"); eq(a.kizma(A, { act: "kus", c: "evo", u: "altinzar" }).eq.evo, "altinzar");
+  const y = a.kimlikYenile(A); eq(a.kizMe(y).mc[10], 3);
+  for (const n of [1, 4, 7, 14, 22, 40]) { const x = await oda(); for (let i = 1; i < n; i++) { x.a.ensure(A, "ALİ"); x.a.kizMacera(A, "k" + i, i, 1); } x.o.r = null; assert.ok(await x.o.createMacera("ABCD", n)); const w = await x.gir(A); eq([w.son.faz, w.son.ben, w.son.mac.n], ["oyun", 0, n]); await sonaKadar(x); const m = w.son.sonuc.mac; assert.ok(m.y >= 0 && m.y <= 3); eq(x.a.kizMe(A).mc[n] ?? 0, m.y); eq(x.a.kizSira().kaz, []); await x.de(w, { t: "tekrar" }); eq(w.son.faz, "oyun"); }
+});
+test("bulmaca: sunucu hamleleri kendisi oynatır, ödül günde bir kez", () => {
+  const a = arena(); a.ensure(A, "ALİ"); a.ensure(B, "CAN"); const { gun, b } = bulBugun(), coz = (S, n, l) => { if (BL.bulBitti(S)) return l; if (n >= b.o) return null; const L = E.legal(S); for (const i of L.length ? L.map((x) => x.i) : [-1]) { const t = structuredClone(S); BL.bulOyna(t, b, n, i); const r = coz(t, n + 1, [...l, i]); if (r) return r; } return null; }, l = coz(BL.bulKur(b), 0, []); eq(BL.bulDene(b, l), b.o); eq(BL.bulDene(b, l.slice(0, -1)), 0); eq(BL.bulDene(b, [9, 9]), 0); eq(BL.bulDene(b, "x"), 0);
+  eq(a.kizBulmaca(A, 0, gun).ben, null); T += 30e3; let r = a.kizBulmaca(A, b.o + 1, gun); eq([r.tl, r.ben.sn], [40, 30]); r = a.kizBulmaca(A, b.o, gun); eq(r.tl, 20); eq(a.kizBulmaca(A, b.o, gun).tl, 0); r = a.kizBulmaca(B, b.o, gun); eq([r.tl, r.ben.yer, r.sira.length], [60, 1, 2]); assert.ok(a.kizBulmaca(A, 1, "2020-01-01").error);
+});
+test("aile ligi: kur, katıl, puan, ay sonu kupası, ayrıl", () => {
+  const a = arena(); a.ensure(A, "ALİ"); a.ensure(B, "CAN"); a.ensure(C, "ECE"); assert.ok(a.kizAile(A, { act: "kur", ad: "orospu" }).error); assert.ok(a.kizAile(A, { act: "kur", ad: "ab" }).error); const kod = a.kizAile(A, { act: "kur", ad: "Yılmaz ailesi" }).acik; eq(a.kizAile(B, { act: "bak", kod }).bak, { kod, ad: "Yılmaz ailesi", say: 1, kur: "ALİ", var: false }); assert.ok(a.kizAile(B, { act: "katil", kod: "QQQQQ" }).error); a.kizAile(B, { act: "katil", kod }); a.kizAile(B, { act: "katil", kod }); eq(a.kizAile(A).aile[0].uye.length, 2);
+  const R = (k, sira) => ({ k, sira, kazandi: !sira, takim: false, tl: 0, say: {} }); let o = a.kizBitti("f1", [R(A, 0), R(B, 1), R(C, 2)]); eq(o[A].aile, [{ ad: "Yılmaz ailesi", p: 3 }]); eq(o[B].aile[0].p, 1); eq(o[C].aile, undefined); a.kizBitti("f2", [R(A, 1), R(C, 0)]); eq(a.kizAile(A).aile[0].uye.map((u) => [u.ad, u.puan, u.mac]), [["ALİ", 3, 1], ["CAN", 1, 1]]);
+  a.kizBitti("f3", [R(A, 0), R(B, 1)]); a.kizBitti("f4", [R(A, 0), R(B, 1)]); const t0 = T; T += 40 * 864e5; const tl = a.kizMe(A).tl, f = a.kizAile(B).aile[0]; eq([f.son.kim, f.son.puan, f.son.kupa], [["ALİ"], 9, true]); eq(f.uye.map((u) => [u.puan, u.kupa]), [[0, 1], [0, 0]]); a.kizAile(A); eq(a.kizMe(A).tl, tl + 150, "kupa ödülü bir kez"); T = t0 + 40 * 864e5;
+  eq(a.kizAile(A, { act: "ayril", kod }).aile, []); eq(a.kizAile(B).aile[0].kur, true); a.kizAile(B, { act: "ayril", kod }); assert.ok(a.kizAile(A, { act: "bak", kod }).error); T = t0; assert.ok(!JSON.stringify(a.kizAile(C)).includes(C));
 });

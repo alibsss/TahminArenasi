@@ -17,7 +17,7 @@ import { geceBolum } from "/gece.js";
 import { sezonBolum } from "/sezon.js";
 import { konusBolum } from "/konus.js";
 
-const VERSION = "4.2.0";
+const VERSION = "4.3.0";
 const KIZMA = `<a class="kizmak" href="/kizma/"><img src="/kizma/kapak.webp" alt="" width="900" height="360"><span><b>Kızma Birader</b><small>Arkadaşlarınla ya da botlarla oyna</small></span></a><a class="kizmak" href="/parti/"><img src="/parti/kapak.webp" alt="" width="900" height="360"><span><b>Parti Oyunları</b><small>Arkadaş grubuyla dört oyun</small></span></a><a class="kizmak" href="/kahve/"><img src="/kahve/kapak.webp" alt="" width="900" height="360"><span><b>Kahvehane</b><small>Yeni: Batak, Pişti, King, 101 Okey</small></span></a>`;
 
 /* ---------- yardımcılar ---------- */

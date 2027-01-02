@@ -14,6 +14,7 @@ import { Yedek } from "./yedek.js";
 import { PartiHesap } from "./partiHesap.js";
 import { KahveHesap } from "./kahveHesap.js";
 import { KizmaHesap } from "./kizmaHesap.js";
+import { KizmaEk } from "./kizmaEk.js";
 import { newKeys, sendPush, validSub } from "./push.js";
 
 const START_GOLD = 200;
@@ -451,4 +452,4 @@ class Cekirdek extends DurableObject {
 }
 
 /** Hesabın bölümleri ayrı dosyalardadır; hepsi aynı veritabanını kullanır. */
-export class Arena extends Yedek(KahveHesap(PartiHesap(KizmaHesap(Gece(Sezon(Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek)))))))))))) {}
+export class Arena extends Yedek(KahveHesap(PartiHesap(KizmaEk(KizmaHesap(Gece(Sezon(Giris(Ozel(Kulup(Duello(Paket(Lig(Cekirdek))))))))))))) {}

@@ -2,7 +2,9 @@
 // [kod, ad, TL, özel]. Fiyat nadirliği belirler: 100'e kadar Sıradan, 250'ye kadar Nadir, 500'e kadar Destansı, üstü Efsane.
 export const NADIR = ["Sıradan", "Nadir", "Destansı", "Efsane"];
 export const nadir = (it) => (!it ? 0 : it[2] === null || it[2] > 500 ? 3 : it[2] > 250 ? 2 : it[2] > 100 ? 1 : 0);
-export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Masa"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"], ["ses", "Kırma sesi"]];
+export const CAT = [["tas", "Piyon"], ["iz", "Arkadan gelen iz"], ["zar", "Zar"], ["tahta", "Masa"], ["kir", "Kırma efekti"], ["kazan", "Kazanma efekti"], ["ses", "Kırma sesi"], ["evz", "Ev zemini"], ["evo", "Evin ortası"], ["evk", "Evin çevresi"], ["evb", "Ev bayrağı"]];
+/** Ev süsleri markette tek sekmede durur. */
+export const EV = ["evz", "evo", "evk", "evb"];
 
 /* Parçacıklar. s: şekil, c: renkler, n: adet, b: ışıklı, z: boy (baştan sona), o: ömür, u: yükselme, w: yayılma, g: yer çekimi */
 export const IZ = {
@@ -56,6 +58,10 @@ export const ITEM = {
     ["aslan", "Aslan", 300], ["hayalet", "Hayalet", 320], ["ahtapot", "Ahtapot", 340], ["robot", "Robot", 380], ["roket", "Roket", 420], ["ufo", "Uzay gemisi", 480],
     ["kristal", "Kristal", 650], ["gezegen", "Gezegen", 800], ["ejder", "Ejderha", 950], ["anka", "Anka kuşu", 1100], ["tac", "Şampiyon tacı", null, "Turnuva kazanana"], ...AYLIK.map(([k, n, a]) => [k, n, null, `${a} sezonu`])],
   iz: l(IZ, [["yok", "İz yok", 0]]), zar: l(ZAR), tahta: l(MASA), kir: l(KIR), kazan: l(KAZ), ses: l(SES, [["yok", "Sessiz", 0]]),
+  evz: [["yok", "Düz renk", 0], ["cim", "Çim", 60], ["tas", "Taş döşeme", 80], ["kum", "Kumsal", 90], ["ahsap", "Ahşap", 110], ["hali", "Halı", 160], ["cini", "Çini", 240], ["mermer", "Mermer", 320]],
+  evo: [["yok", "Boş", 0], ["saksi", "Saksı", 50], ["agac", "Zeytin ağacı", 120], ["ates", "Kamp ateşi", 160], ["gul", "Gül ağacı", 200], ["cesme", "Çeşme", 260], ["havuz", "Fıskiye", 420], ["heykel", "Altın aslan", 750], ["altinzar", "Altın zar", null, "10. bölüm patronu"], ["semaver", "Semaver", null, "20. bölüm patronu"], ["taht", "Taht", null, "40. bölüm patronu"]],
+  evk: [["yok", "Boş", 0], ["cit", "Beyaz çit", 60], ["cicek", "Çiçekler", 100], ["fener", "Fenerler", 180], ["isik", "Işık zinciri", 280], ["sutun", "Sütunlar", 380], ["neon", "Neon çerçeve", 550]],
+  evb: [["yok", "Boş", 0], ["renk", "Takım bayrağı", 40], ["turk", "Türk bayrağı", 50], ["flama", "Flamalar", 90], ["gulek", "Rüzgârgülü", 170], ["sancak", "Yıldızlı sancak", 300], ["korsan", "Korsan bayrağı", null, "30. bölüm patronu"]],
 };
 for (const c in ITEM) ITEM[c].sort((a, b) => (a[2] ?? 1e9) - (b[2] ?? 1e9));
 export const urun = (c, k) => ITEM[c]?.find((x) => x[0] === k) ?? null;
